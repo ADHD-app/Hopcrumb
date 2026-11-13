@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.braindump
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -342,8 +343,8 @@ private fun LineHint(text: String) {
                 if (reduced) {
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    (slideInVertically(motionTween(Motion.SHORT)) { it } + fadeIn(motionTween(Motion.SHORT))) togetherWith
-                        (slideOutVertically(motionTween(Motion.SHORT)) { -it } + fadeOut(motionTween(Motion.SHORT)))
+                    (slideInVertically(tween(Motion.SHORT)) { it } + fadeIn(tween(Motion.SHORT))) togetherWith
+                        (slideOutVertically(tween(Motion.SHORT)) { -it } + fadeOut(tween(Motion.SHORT)))
                 }
             },
             label = "lineHint",

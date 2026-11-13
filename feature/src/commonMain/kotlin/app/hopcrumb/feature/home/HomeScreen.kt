@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.home
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -363,8 +364,8 @@ private fun DoneTodayBadge(count: Int, modifier: Modifier = Modifier) {
                 if (reduced) {
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    (slideInVertically(Motion.bouncyOffset) { it } + fadeIn(motionTween(Motion.SHORT))) togetherWith
-                        (slideOutVertically(motionTween(Motion.SHORT)) { -it } + fadeOut(motionTween(Motion.SHORT)))
+                    (slideInVertically(Motion.bouncyOffset) { it } + fadeIn(tween(Motion.SHORT))) togetherWith
+                        (slideOutVertically(tween(Motion.SHORT)) { -it } + fadeOut(tween(Motion.SHORT)))
                 }
             },
             label = "doneToday",

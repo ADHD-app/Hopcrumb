@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.reminder
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
@@ -106,14 +107,15 @@ fun ReminderSheetContent(state: ReminderUiState, onEvent: (ReminderEvent) -> Uni
             }
         }
 
+        val reducedMotion = HopcrumbTheme.reducedMotion
         AnimatedContent(
             targetState = state.picker,
             contentKey = { it != null },
             transitionSpec = {
-                if (HopcrumbTheme.reducedMotion) {
+                if (reducedMotion) {
                     EnterTransition.None togetherWith ExitTransition.None
                 } else {
-                    fadeIn(motionTween(Motion.MEDIUM)) togetherWith fadeOut(motionTween(Motion.SHORT))
+                    fadeIn(tween(Motion.MEDIUM)) togetherWith fadeOut(tween(Motion.SHORT))
                 }
             },
             label = "reminderPicker",
