@@ -1,0 +1,5 @@
+[USER]
+<task>do my taxes</task>
+<step>Gather the documents you need</step>
+Before: none
+After: Open the tax website

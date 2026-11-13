@@ -1,0 +1,8 @@
+[USER]
+<dump>ok so i need to call mom back, also laundry. and email jen about the slides</dump>
+---
+[ASSISTANT]
+Sure! Here are your tasks
+---
+[USER]
+That reply could not be used. Reply again with JSON only.

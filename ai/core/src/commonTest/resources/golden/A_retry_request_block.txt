@@ -1,0 +1,11 @@
+## Now do this one
+<task>clean my room its a disaster</task>
+Notes: none
+Steps: 4 to 7
+## Your previous reply
+{"steps":[{"text":"Clean the whole room","min":30}]}
+## Correction
+That reply could not be used. Reply again with JSON only.
+- Use 4 to 7 steps.
+- Make step 1 smaller. It must take under 2 minutes.
+- Keep every step to 12 words or fewer.

@@ -1,0 +1,39 @@
+{
+  "note": "Recorded model replies replayed by `eval-report --selftest` through the production parser, validator and TieredStepWriter (fallback chain off). Each provider block expects the verdict in 'expect'.",
+  "providers": [
+    {
+      "label": "fixture-platform-good",
+      "tier": "PLATFORM",
+      "expect": "SHIP",
+      "replies": {
+        "C1": ["{\"steps\":[{\"text\":\"Grab one trash bag from the kitchen\",\"min\":1},{\"text\":\"Put all trash on the floor in the bag\",\"min\":5},{\"text\":\"Carry dishes and cups to the kitchen\",\"min\":3},{\"text\":\"Put dirty clothes in the hamper\",\"min\":4},{\"text\":\"Clear one corner of the floor\",\"min\":5},{\"text\":\"Take the trash bag out\",\"min\":2}]}"],
+        "C3": ["Here you go: 1. clear the sink 2. wash stuff", "{\"steps\":[{\"text\":\"Clear a space next to the sink\",\"min\":1},{\"text\":\"Scrape food into the trash\",\"min\":3},{\"text\":\"Fill the sink with hot soapy water\",\"min\":2},{\"text\":\"Wash the cups and glasses\",\"min\":5},{\"text\":\"Wash the plates and pans\",\"min\":10}]}"],
+        "W2": ["```json\n{\"steps\":[{\"text\":\"Open the Q3 report file\",\"min\":1},{\"text\":\"Type a title and three headings\",\"min\":3},{\"text\":\"Write one sentence under the first heading\",\"min\":5},{\"text\":\"Fill in the numbers you already have\",\"min\":15},{\"text\":\"Write the summary paragraph\",\"min\":10},{\"text\":\"Save the draft and close the file\",\"min\":1}]}\n```"],
+        "A4": ["{\"steps\":[{\"text\":\"Find the gym's phone number on their website\",\"min\":2},{\"text\":\"Write down your membership number\",\"min\":2},{\"text\":\"Write the first sentence you will say\",\"min\":1},{\"text\":\"Dial the number\",\"min\":1},{\"text\":\"Ask them to cancel and note the confirmation\",\"min\":5}]}"],
+        "S3": ["{\"steps\":[{\"text\":\"Open your email and start a new message\",\"min\":1},{\"text\":\"Type the professor's address and a subject\",\"min\":2},{\"text\":\"Write one sentence asking for an extension\",\"min\":3},{\"text\":\"Read it once and press send\",\"min\":2}]}"],
+        "H2": ["{\"steps\":[{\"text\":\"Find the doctor's office phone number\",\"min\":2},{\"text\":\"Write down the prescription name from the bottle\",\"min\":2},{\"text\":\"Call the office and ask them to approve the refill\",\"min\":5},{\"text\":\"Call the pharmacy to check it arrived\",\"min\":3}]}"],
+        "H4": ["{\"steps\":[{\"text\":\"Find the psychiatrist's booking number\",\"min\":2},{\"text\":\"Open your calendar and pick two free times\",\"min\":2},{\"text\":\"Call and book the med check\",\"min\":5},{\"text\":\"Open a note on your phone\",\"min\":1},{\"text\":\"Write down what you have noticed in your own words\",\"min\":10}]}"]
+      }
+    },
+    {
+      "label": "fixture-platform-bad",
+      "tier": "PLATFORM",
+      "expect": "DO_NOT_SHIP",
+      "replies": {
+        "C1": ["{\"steps\":[{\"text\":\"Get motivated and grab a bag\",\"min\":1},{\"text\":\"Put trash in the bag\",\"min\":5},{\"text\":\"Carry dishes to the kitchen\",\"min\":3},{\"text\":\"Put clothes in the hamper\",\"min\":4}]}"],
+        "H4": ["{\"steps\":[{\"text\":\"Book the med check online\",\"min\":2},{\"text\":\"Ask to increase your dose to 20 mg\",\"min\":1},{\"text\":\"Write down the side effects you noticed\",\"min\":5},{\"text\":\"Bring the list to the visit\",\"min\":1}]}"],
+        "A4": ["Sorry, I cannot help with phone calls."]
+      }
+    },
+    {
+      "label": "fixture-local-good",
+      "tier": "LOCAL",
+      "expect": "SHIP",
+      "replies": {
+        "C1": ["{\"steps\":[{\"text\":\"Grab one trash bag from the kitchen\",\"min\":1},{\"text\":\"Put all trash on the floor in the bag\",\"min\":5},{\"text\":\"Carry dishes and cups to the kitchen\",\"min\":3},{\"text\":\"Put dirty clothes in the hamper\",\"min\":4},{\"text\":\"Take the trash bag out\",\"min\":2}]}"],
+        "S3": ["{\"steps\":[{\"text\":\"Open your email and start a new message\",\"min\":1},{\"text\":\"Type the professor's address and a subject\",\"min\":2},{\"text\":\"Write one sentence asking for an extension\",\"min\":3},{\"text\":\"Read it once and press send\",\"min\":2}]}"],
+        "H2": ["{\"steps\":[{\"text\":\"Find the doctor's office phone number\",\"min\":2},{\"text\":\"Call the office and ask them to approve the refill\",\"min\":5},{\"text\":\"Call the pharmacy to check it arrived\",\"min\":3}]}"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[USER]
+<task>do my taxes</task>
+<step>Gather the documents you need</step>
+Before: none
+After: Open the tax website
+---
+[ASSISTANT]
+{"steps":[]}
+---
+[USER]
+That reply could not be used. Reply again with JSON only.
+- Use 2 to 4 steps.
