@@ -1,0 +1,87 @@
+{
+    "schemaVersion": 1,
+    "exportedAt": "2026-11-13T10:00:00Z",
+    "app": {
+        "name": "Hopcrumb",
+        "version": "1.0.0"
+    },
+    "brainDumps": [
+        {
+            "id": "d1",
+            "rawText": "clean my room\n# not a heading\n\ncall the dentist",
+            "inputMethod": "TYPED",
+            "createdAt": "2026-11-13T09:00:00Z"
+        }
+    ],
+    "tasks": [
+        {
+            "id": "t1",
+            "title": "Clean my room",
+            "notes": "Bedroom only",
+            "status": "IN_PROGRESS",
+            "brainDumpId": "d1",
+            "createdAt": "2026-11-13T09:01:00Z",
+            "completedAt": null,
+            "steps": [
+                {
+                    "position": 0,
+                    "text": "Grab one trash bag",
+                    "estimateMin": 1,
+                    "status": "DONE",
+                    "source": "TEMPLATE"
+                },
+                {
+                    "position": 1,
+                    "text": "Put all visible trash in the bag",
+                    "estimateMin": 5,
+                    "status": "TODO",
+                    "source": "TEMPLATE"
+                },
+                {
+                    "position": 2,
+                    "text": "Clear one surface",
+                    "estimateMin": null,
+                    "status": "SKIPPED",
+                    "source": "TEMPLATE"
+                }
+            ]
+        },
+        {
+            "id": "t2",
+            "title": "Call the dentist",
+            "notes": null,
+            "status": "DONE",
+            "brainDumpId": null,
+            "createdAt": "2026-11-13T09:02:00Z",
+            "completedAt": "2026-11-13T09:03:00Z",
+            "steps": [
+                {
+                    "position": 0,
+                    "text": "Dial the number",
+                    "estimateMin": 1,
+                    "status": "DONE",
+                    "source": "TEMPLATE"
+                }
+            ]
+        }
+    ],
+    "userTemplates": [
+        {
+            "name": "Water plants",
+            "steps": [
+                {
+                    "text": "Fill the can",
+                    "estimateMin": 2
+                },
+                {
+                    "text": "Water each plant",
+                    "estimateMin": null
+                }
+            ]
+        }
+    ],
+    "stats": {
+        "tasksCompleted": 1,
+        "stepsCompleted": 2
+    }
+}

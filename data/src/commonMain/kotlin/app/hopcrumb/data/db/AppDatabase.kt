@@ -7,10 +7,30 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlin.coroutines.CoroutineContext
 
-@Database(entities = [TaskEntity::class], version = 1, exportSchema = true)
+/** Schema v1 (plan §5.2). Exported to `data/schemas/`; every change bumps the version (plan §5.4). */
+@Database(
+    entities = [
+        BrainDumpEntity::class,
+        TaskEntity::class,
+        StepEntity::class,
+        FocusSessionEntity::class,
+        StepRunEntity::class,
+        ReminderEntity::class,
+        UserTemplateEntity::class,
+        LocalStatsEntity::class,
+    ],
+    version = 1,
+    exportSchema = true,
+)
 @ConstructedBy(AppDatabaseConstructor::class)
 abstract class AppDatabase : RoomDatabase() {
+    abstract fun brainDumpDao(): BrainDumpDao
     abstract fun taskDao(): TaskDao
+    abstract fun stepDao(): StepDao
+    abstract fun focusSessionDao(): FocusSessionDao
+    abstract fun reminderDao(): ReminderDao
+    abstract fun userTemplateDao(): UserTemplateDao
+    abstract fun localStatsDao(): LocalStatsDao
 
     companion object {
         const val FILE_NAME = "hopcrumb.db"

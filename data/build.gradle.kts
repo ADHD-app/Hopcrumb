@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+
 plugins {
     alias(libs.plugins.hopcrumb.kmp.library)
     alias(libs.plugins.kotlin.serialization)
@@ -8,6 +10,19 @@ plugins {
 kotlin {
     // Extra JVM target so DAO tests run on the Linux CI runner (plan §4.2).
     jvm()
+
+    // Default hierarchy plus a `nonAndroid` group (jvm + iOS): DAO/repository tests live in `nonAndroidTest` so they
+    // run on the JVM host and the iOS simulator. The bundled SQLite driver has no host-JVM binary in the Android
+    // artifact, so they cannot run as Android host tests.
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    applyDefaultHierarchyTemplate {
+        common {
+            group("nonAndroid") {
+                withJvm()
+                group("ios") { withIos() }
+            }
+        }
+    }
 
     compilerOptions {
         // `expect object AppDatabaseConstructor` (Room @ConstructedBy pattern).
@@ -23,7 +38,9 @@ kotlin {
             implementation(libs.datastore.preferences.core)
             implementation(libs.okio)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.koin.core)
+            implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
