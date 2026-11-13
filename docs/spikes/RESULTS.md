@@ -131,3 +131,178 @@ Room writes `AppDatabaseConstructor` actuals under `data/build/generated/ksp/{an
 | `scripts/check-privacy.sh <release apk>` | OK, with finding 3 |
 | Emulator `Pixel_9_Pro_16k` (API 36, 16 KB pages) | Home shows the Room row "Room is working"; test tags appear as resource ids (`home_screen`, `home_task_row`, …); Home → Task → Focus → back → back works. Screenshot: `docs/spikes/s0/android-home-pixel9pro16k-api36.png` |
 | Simulator iPhone 17, iOS 26.5 | Home shows the Room row. Screenshot: `docs/spikes/s0/ios-home-iphone17-ios26.5.png` |
+
+## Provider scaffolds: confirmed API surfaces (2026-11-13)
+
+These sections hold what was **confirmed from the resolved artifacts** for the three AI providers (compile-ready, unit
+tested; device behaviour is still open). Method: `javap` on the AARs in `~/.gradle/caches`, `klib dump-metadata` on the
+Llamatik iOS klib, the Llamatik `core-2.2.2-sources.jar` (SHA-256 matches the Gradle module metadata) plus its native
+`llama_embed.cpp` at tag `v2.2.2`, and `FoundationModels.swiftinterface` from Xcode 26.6 (`iPhoneOS26.5.sdk`).
+
+### S1 · API surface: Llamatik `com.llamatik:core:2.2.2` (LOCAL)
+
+`LlamaBridge` is a common `expect object` (package `com.llamatik.core.platform`). Members used by `LlamatikEngine`:
+
+| Member | Confirmed behaviour |
+|---|---|
+| `updateGenerateParams(temperature, maxTokens, topP, topK, repeatPenalty, contextLength, numThreads, useMmap, flashAttention, batchSize, gpuLayers = 0)` | Stores globals. `contextLength`, `numThreads`, `batchSize`, `gpuLayers` are read only by `initGenerateModel`, so **call it before init**. Sampling values are read at each generation. `useMmap` is stored but not applied; llama.cpp's default (`use_mmap = true`, no mlock) applies, which is what plan §6.6.1 wants |
+| `initGenerateModel(path): Boolean` | Loads the model and creates the context. Fails (false) when the file is missing. Re-init with the same path is a no-op; a different path frees the old model first (iOS), so the engine always calls `shutdown()` before switching |
+| `generateJsonStream(prompt, jsonSchema, GenStream)` | **Blocking**; callbacks run on the calling thread. `json_schema_to_grammar` → `llama_sampler_init_grammar`. **Clears the KV cache on every call** (`session_hard_reset_context`), so there is no prefix reuse on the JSON path. Sampler chain: grammar → penalties(repeat, present 0.10) → top-k → top-p → temp → `dist(LLAMA_DEFAULT_SEED)`, so the **seed is fixed** |
+| prompt wrapping | The JSON path does **not** apply the chat template. A prompt that already looks chat-formatted (contains `user\n`, `<start_of_turn>`, …) is used as is; otherwise it appends "Return ONLY valid JSON…" to raw text. `LlamatikEngine` therefore renders with `applyChatTemplate(messages, addAssistantPrefix = true)` (the GGUF's template), with a ChatML fallback, and strips a leading textual BOS (`<|startoftext|>`) because tokenization adds BOS |
+| `generateStream(prompt, GenStream)` | Same as above without grammar (used for warm-up and the speed probe) |
+| `applyChatTemplate(List<Pair<role, text>>, addAssistantPrefix): String?` | Uses the GGUF's embedded template; null without a loaded model or template |
+| `nativeCancelGenerate()` | Sets a global flag that the decode loop checks per token. The **next call resets it**, and a cancelled stream ends with `onComplete`, not `onError`. The engine repeats the cancel from `onDelta` if a cancel raced the start of a call |
+| `GenStream.onError(message)` | Messages seen in source: `generator not ready`, grammar build error, `tokenize failed`, `decode prompt failed`, `sampler init failed` |
+| `shutdown()` | Frees embed + generate models; resets the Kotlin-side "initialized" flags |
+| KV / session APIs | `sessionSave/Load/Reset`, `generateContinue(Stream)`, `createSession()` → `LlamaSession` exist, but **none takes a grammar**. Not used |
+| Context limits | Prompt truncated from the front if longer than `n_ctx - 8`; output = `min(n_ctx - prompt - 16, maxTokens)` |
+
+Consequences in code: `LocalLlmEngine.supportsPrefixCache = false`; `warmUp()` runs a 1-token generation to page the
+weights in; every manifest entry uses `PromptVariant.COMPACT` (plan §6.6.3 item 6); a retry halves the temperature
+instead of changing the seed. **S1 on devices must re-measure G5 with COMPACT.** Llamatik `v2.3.0` exists on GitHub (not
+on Maven Central at the time of writing); check whether it adds grammar + KV reuse before the contingency.
+
+Android packaging (finding 1 of S0, re-measured on today's debug APK, which stores `.so` uncompressed):
+
+| ABI | `.so` files | Uncompressed |
+|---|---|---|
+| arm64-v8a | 18 (16 Llamatik + sqlite + graphics) | 58.6 MB (Llamatik 57.3 MB, of which `libllama_jni.so` 39.5 MB) |
+| armeabi-v7a | 12 | 47.2 MB |
+| x86 | 12 | 55.0 MB |
+| x86_64 | 12 | 54.7 MB |
+| total | 54 | 215.5 MB |
+
+`readelf -d` / `javap -c` findings that decide what can go:
+- `libllama_jni.so` has `DT_NEEDED libwhisper.so` → **`libwhisper.so` cannot be excluded** (UnsatisfiedLinkError).
+- Stable Diffusion and multimodal code are **statically linked into `libllama_jni.so`** (39.5 MB) → not excludable by
+  packaging; only a source build of Llamatik without them, or the §6.6.4 lean JNI (5–7 MB), removes them.
+- `libparakeet.so` is not `DT_NEEDED` by anything and no class calls `System.loadLibrary("parakeet")` (all four bridges
+  load only `llama_jni`) → **safe to exclude** (0.15 MB per ABI).
+- `libggml-cpu-android_armv8.0_1 … armv9.2_2.so` (7 × ~0.9 MB) are picked at runtime by ggml's backend loader → keep.
+- `libomp.so` is needed by `libggml-base.so` → keep.
+
+Recommendation for `androidApp/build.gradle.kts` (owned by the platform agent; AGP has no consumer-side packaging excludes
+or ABI filters for libraries, so this cannot live in `:ai:provider-local`):
+
+```kotlin
+android {
+    packaging {
+        jniLibs {
+            // Never loaded (not DT_NEEDED, no System.loadLibrary).
+            excludes += "**/libparakeet.so"
+            // LOCAL requires arm64 (eligibility NOT_ARM64), so 32-bit ABIs keep the app but drop Llamatik (~100 MB).
+            // LlamatikEngine maps the UnsatisfiedLinkError to LOAD_FAILED if anything ever reaches it there.
+            for (abi in listOf("armeabi-v7a", "x86")) {
+                excludes += listOf("libllama*.so", "libggml*.so", "libwhisper.so", "libomp.so").map { "lib/$abi/$it" }
+            }
+        }
+    }
+}
+// Release only: x86_64 devices are not arm64 either; keep x86_64 Llamatik in debug for emulator tests.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { v ->
+        listOf("libllama*.so", "libggml*.so", "libwhisper.so", "libomp.so")
+            .forEach { v.packaging.jniLibs.excludes.add("lib/x86_64/$it") }
+    }
+}
+```
+
+With an AAB, Play's ABI splits already limit each user's download to one ABI; the excludes shrink the 32-bit and
+x86_64 splits and the universal/sideload APK. Plain `abiFilters += "arm64-v8a"` would also work but makes the app
+uninstallable on 32-bit-only devices, which plan §6.3.2 treats as "no LOCAL", not "no app".
+
+Model files (plan §6.7), from the Hugging Face API file listing (`lfs.oid` = SHA-256), pinned commits:
+
+| Entry | File | Bytes | SHA-256 | Commit |
+|---|---|---|---|---|
+| LFM2.5-1.2B-Instruct (primary) | `LFM2.5-1.2B-Instruct-Q4_K_M.gguf` | 730,895,168 | `b1b3de11…4b19b4f5` | `8ed28802…` |
+| LFM2.5-350M (low-RAM) | `LFM2.5-350M-Q4_K_M.gguf` | 229,312,224 | `7e6f7264…95a6aed4` | `657e078c…` |
+| Qwen3-1.7B (alt) | `Qwen3-1.7B-Q4_K_M.gguf` | 1,107,409,472 | `b139949c…fa181897` | `d7f544ee…` |
+| Qwen3-0.6B (alt) | `Qwen3-0.6B-Q4_K_M.gguf` | 396,705,472 | `ac2d9771…780d524a` | `50968a44…` |
+
+Full values are in `ModelManifest.kt`. Still TODO: R2 URLs (S5), Apple asset pack ids (S5b), bundled licence text
+(Phase 6), Qwen3 sampling (S6).
+
+#### Side-loading a GGUF on a real Android phone (debug build, channel E)
+
+`DebugModelDelivery` watches `AppPaths.modelsDir` = `noBackupFilesDir/models` (D-21) and delivers the file once its size
+equals the manifest size; `ModelManager` then verifies the SHA-256 exactly as for any channel.
+
+```bash
+# 1. Download the file once on the computer (pinned commit; the app never contacts Hugging Face):
+curl -L -o LFM2.5-350M-Q4_K_M.gguf \
+  https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/resolve/657e078c94084481950a2d555a941481f715536b/LFM2.5-350M-Q4_K_M.gguf
+shasum -a 256 LFM2.5-350M-Q4_K_M.gguf   # 7e6f7264…a6aed4
+# 2. Copy it into the debug app's private models dir (run-as works for debuggable builds):
+adb push LFM2.5-350M-Q4_K_M.gguf /data/local/tmp/
+adb shell run-as app.hopcrumb.debug mkdir -p no_backup/models
+adb shell run-as app.hopcrumb.debug cp /data/local/tmp/LFM2.5-350M-Q4_K_M.gguf no_backup/models/
+adb shell rm /data/local/tmp/LFM2.5-350M-Q4_K_M.gguf
+# 3. In the app: Settings → helper → Download (or LocalModelController.download(id)). It verifies, then INSTALLED.
+```
+
+Use the 1.2B file (`LFM2.5-1.2B-Instruct-Q4_K_M.gguf`, commit `8ed28802…`) on a phone with ≥ 5.2 GiB total RAM; the RAM
+gate offers only the 350M model below that. The file may be pushed before or after tapping Download (the delivery polls
+every 2 s for 15 minutes).
+
+### S2 · API surface: ML Kit `com.google.mlkit:genai-prompt:1.0.0-beta5` (PLATFORM, Android)
+
+Confirmed with `javap` (`genai-prompt-1.0.0-beta5.aar`, `genai-common-1.0.0-beta5.aar`):
+
+| Plan assumption (§6.4.1, 01 §1.2) | Confirmed |
+|---|---|
+| `Generation.getClient()` | `Generation.INSTANCE.getClient()` and `getClient(GenerationConfig)`; also `clearSessionTurnCount(String)` |
+| `GenerativeModel` | interface; suspend `checkStatus(): Int`, `getBaseModelName(): String`, `getTokenLimit(): Int`, `isCachingFeatureAvailable()`, `isSystemPromptAvailable()`, `isStructuredOutputFeatureAvailable()`, `isThinkingModeAvailable()`, `getAvailableFeatures(): List<Int>`, `warmup()`, `countTokens(request)`, `generateContent(…)`, `clearImplicitCaches()`; `download(): Flow<DownloadStatus>`; `generateContentStream(request): Flow<GenerateContentResponse>`; `getCaches(): Caches`; `close()` |
+| `generateContentRequest(TextPart(text)) { … }` | Builder (Kotlin DSL) properties: `temperature: Float?`, `seed: Int?`, `topK: Int?`, `candidateCount: Int?`, `maxOutputTokens: Int?`, **`promptPrefix: PromptPrefix?`** (confirmed), `cachedContextName`, `systemInstruction`, `enableThinking`, `sessionId`, `dynamicTools` |
+| `PromptPrefix(text)` | `PromptPrefix(String)`; also `(String, cacheSystemInstruction, cacheTools)` |
+| Response | `GenerateContentResponse.candidates: List<Candidate>`; `Candidate.text: String`, `finishReason: Int?`, `functionCalls` |
+| `FeatureStatus` | `UNAVAILABLE 0`, `DOWNLOADABLE 1`, `DOWNLOADING 2`, `AVAILABLE 3` |
+| `DownloadStatus` | `DownloadStarted(bytesToDownload: Long)`, `DownloadProgress(totalBytesDownloaded: Long)`, `DownloadCompleted` (object), `DownloadFailed(e: GenAiException)` |
+| `GenAiException` | `getErrorCode(): Int`, plus `getRetryDelay(): Duration?`, `getAiCoreErrorCode()`, `getAiCoreErrorType()` |
+| `Feature` | `SYSTEM_PROMPT`, `THINKING_MODE`, `PREFIX_CACHING`, `STRUCTURED_OUTPUT`, `FUNCTION_CALLING` |
+| `ModelReleaseStage` | `STABLE`, `PREVIEW` (default config = STABLE) |
+
+`GenAiException.ErrorCode` constants (all match the plan table): `UNKNOWN 0`, `REQUEST_PROCESSING_ERROR 4`,
+`CANCELLED 7`, `NOT_AVAILABLE 8`, `BUSY 9`, `RESPONSE_PROCESSING_ERROR 11`, `REQUEST_TOO_LARGE 12`,
+`RESPONSE_GENERATION_ERROR 15`, `NOT_SUPPORTED 16`, `PER_APP_BATTERY_USE_QUOTA_EXCEEDED 27`,
+`BACKGROUND_USE_BLOCKED 30`, `NOT_ENOUGH_DISK_SPACE 501`, `NEEDS_SYSTEM_UPDATE 604`, `REQUEST_TOO_SMALL -100`,
+`AICORE_INCOMPATIBLE -101`, and new ones the plan does not list: `INVALID_INPUT_IMAGE -102`, `CACHE_PROCESSING_ERROR -103`,
+`STRUCTURED_OUTPUT_* -104…-106`, `AUDIO_BUFFER_OVERFLOW -107`, `MAX_TURNS_EXCEEDED -112` (all → UNKNOWN). Codes `601`
+and `606` from the plan are **not named** in the AAR; they stay mapped to UNAVAILABLE. Not yet seen: whether
+`getRetryDelay()` is set for BUSY (could replace the fixed 0.5/1/2 s backoff; check in S2 on device).
+
+Still for S2 on a device: the exact `getBaseModelName()` strings for the allow-list (`ModelAllowList.androidModelPrefixes`
+is empty, so Nano is "not yet supported" until a version passes the gate), whether `isCachingFeatureAvailable()` is
+true on Nano v2/v3, `getTokenLimit()`, and the first-inference delay after `download()`.
+
+How to check Nano on a real phone (debug build, `-Phopcrumb.includeNano=true`): install, open the app. Whenever `:ai:core` resolves tiers (app start / resume / before a request, via
+`AiStatusRepository.refresh()`), the provider's `capability()` runs; in debug builds logcat tag `MlKitNano` then prints
+`Nano base model=… tokenLimit=… prefixCaching=…` when the status is AVAILABLE. If the status is DOWNLOADABLE, "Set it up" (`AiStatusRepository.setUpPlatformModel()`)
+starts the AICore download (Wi-Fi). Use a phone on Google's Gemini Nano / ML Kit GenAI supported-device list with AICore up to
+date; UNAVAILABLE can be transient (fresh device, AICore config not fetched yet, unlocked bootloader), so re-check after
+a while (plan §6.3.1).
+
+### S3 · API surface: Foundation Models, iOS 26 SDK (PLATFORM, iOS)
+
+Confirmed in `FoundationModels.swiftinterface` (Xcode 26.6) and by compiling `iosApp/iosApp/Bridges/*.swift`
+(`swiftc -typecheck`, Swift 5 mode, iOS 26.0 simulator and device targets, zero diagnostics) and an `xcodebuild` of the
+app with those files (BUILD SUCCEEDED):
+
+| Plan item marked "must be checked in S3" | Confirmed |
+|---|---|
+| `SystemLanguageModel.default.availability` | `.available` / `.unavailable(UnavailableReason)` with `deviceNotEligible`, `appleIntelligenceNotEnabled`, `modelNotReady` (`@frozen` Availability; the reason enum is not frozen, so the bridge has a catch-all `case .unavailable`) |
+| `supportsLocale(_:)` | `supportsLocale(_ locale: Locale = .current) -> Bool` |
+| `contextSize` | `var contextSize: Int`, **back-deployed to iOS 26.0** (`@backDeployed(before: iOS 26.4)`); no `#available` needed. `tokenCount(for:)` is 26.4+ only |
+| `prewarm()` | `prewarm(promptPrefix: Prompt? = nil)` on `LanguageModelSession` |
+| `LanguageModelSession(instructions:)` | `init(model: = .default, tools: = [], instructions: String?)` |
+| `GenerationOptions` | `init(sampling: SamplingMode? = nil, temperature: Double? = nil, maximumResponseTokens: Int? = nil)` |
+| streaming | `streamResponse(to: String, generating: T.Type, includeSchemaInPrompt: = true, options:) -> ResponseStream<T>`; elements are `ResponseStream.Snapshot` with **`rawContent: GeneratedContent`**, and `GeneratedContent.jsonString` exists |
+| `@Guide` argument order | `@Guide(description: String? = nil, _ guides: GenerationGuide<T>...)` — plan order is right; `.minimumCount`, `.maximumCount`, `.range(ClosedRange<Int>)` exist |
+| `GenerationError` case names | `exceededContextWindowSize`, `assetsUnavailable`, `guardrailViolation`, `unsupportedGuide`, `unsupportedLanguageOrLocale`, `decodingFailure`, `rateLimited`, `concurrentRequests`, `refusal(Refusal, Context)`. The bridge matches them with a `switch` (not string matching); `unsupportedGuide` was missing from the plan list (→ UNKNOWN) |
+
+Bridge behaviour: `prewarm(instructions)` creates and pre-warms a session that the next request with the same
+instructions uses once (so the cached prefix is real; `supportsPrefixCache = true`); every request otherwise gets a fresh
+session. `rateLimited` → BUSY_OR_QUOTA with `isQuota = true` (60-minute pause), `concurrentRequests` → busy.
+
+Not verifiable in the simulator: actual availability (`deviceNotEligible` there), snapshot cadence, latency, and the
+guided-JSON shape. I1/I2 devices with Apple Intelligence on are needed.

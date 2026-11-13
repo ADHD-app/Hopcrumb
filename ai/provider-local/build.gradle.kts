@@ -12,8 +12,10 @@ kotlin {
             implementation(libs.koin.core)
             implementation(libs.llamatik.core)
         }
-        iosMain.dependencies {
-            implementation(projects.bridge)
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+            implementation("com.squareup.okio:okio-fakefilesystem:${libs.versions.okio.get()}")
         }
     }
 }
