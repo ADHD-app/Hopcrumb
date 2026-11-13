@@ -109,16 +109,3 @@ fun WelcomeScreen(state: WelcomeUiState, onEvent: (WelcomeEvent) -> Unit, modifi
         )
     }
 }
-
-/** Temporary nav entry until the ViewModel agent wires WelcomeViewModel; keeps :shared compiling. */
-@Composable
-fun WelcomeScreen(onStart: () -> Unit) {
-    var state by remember { mutableStateOf(WelcomeUiState()) }
-    WelcomeScreen(state = state, onEvent = { event ->
-        when (event) {
-            WelcomeEvent.Start, WelcomeEvent.Skip, WelcomeEvent.Back -> onStart()
-            WelcomeEvent.OpenDisclaimer -> state = state.copy(disclaimerOpen = true)
-            WelcomeEvent.CloseDisclaimer -> state = state.copy(disclaimerOpen = false)
-        }
-    })
-}

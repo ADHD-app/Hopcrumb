@@ -187,16 +187,3 @@ private fun HowItWorksButtons(state: HowItWorksUiState, onEvent: (HowItWorksEven
         }
     }
 }
-
-/** Temporary nav entry until the ViewModel agent wires HowItWorksViewModel; keeps :shared compiling. */
-@Composable
-fun HowItWorksScreen(onBack: () -> Unit, onContinue: () -> Unit) {
-    var state by remember { mutableStateOf(HowItWorksUiState(variant = HowItWorksVariant.NONE)) }
-    HowItWorksScreen(state = state, onEvent = { event ->
-        when (event) {
-            HowItWorksEvent.Back -> onBack()
-            is HowItWorksEvent.WifiOnlyChanged -> state = state.copy(offer = state.offer?.copy(wifiOnly = event.wifiOnly))
-            else -> onContinue()
-        }
-    })
-}

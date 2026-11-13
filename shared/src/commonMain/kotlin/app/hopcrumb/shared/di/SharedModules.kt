@@ -3,10 +3,50 @@ package app.hopcrumb.shared.di
 import app.hopcrumb.ai.core.aiCoreModule
 import app.hopcrumb.core.common.AppConfig
 import app.hopcrumb.core.common.AppDispatchers
+import app.hopcrumb.core.domain.logic.ReminderPlanner
+import app.hopcrumb.core.domain.usecase.AddStep
+import app.hopcrumb.core.domain.usecase.AdjustTimer
+import app.hopcrumb.core.domain.usecase.ApplyTemplate
+import app.hopcrumb.core.domain.usecase.BreakDownTask
+import app.hopcrumb.core.domain.usecase.BringBackTask
+import app.hopcrumb.core.domain.usecase.CancelReminder
+import app.hopcrumb.core.domain.usecase.CompleteCurrentStep
+import app.hopcrumb.core.domain.usecase.CompleteTask
+import app.hopcrumb.core.domain.usecase.DeleteAllData
+import app.hopcrumb.core.domain.usecase.DeleteStep
+import app.hopcrumb.core.domain.usecase.EditStep
+import app.hopcrumb.core.domain.usecase.ExportData
+import app.hopcrumb.core.domain.usecase.GetStuckNudge
+import app.hopcrumb.core.domain.usecase.HandleReminderEvent
+import app.hopcrumb.core.domain.usecase.LetGoTask
+import app.hopcrumb.core.domain.usecase.MakeStepSmaller
+import app.hopcrumb.core.domain.usecase.MatchTemplate
+import app.hopcrumb.core.domain.usecase.MergeWithNext
+import app.hopcrumb.core.domain.usecase.ObserveHome
+import app.hopcrumb.core.domain.usecase.PauseFocus
+import app.hopcrumb.core.domain.usecase.PlanDailyCheckIn
+import app.hopcrumb.core.domain.usecase.ProcessDump
+import app.hopcrumb.core.domain.usecase.ReconcileReminders
+import app.hopcrumb.core.domain.usecase.ReopenTask
+import app.hopcrumb.core.domain.usecase.ReorderStep
+import app.hopcrumb.core.domain.usecase.SaveAsTemplate
+import app.hopcrumb.core.domain.usecase.SaveDumpDraft
+import app.hopcrumb.core.domain.usecase.SaveReviewedTasks
+import app.hopcrumb.core.domain.usecase.SetEstimate
+import app.hopcrumb.core.domain.usecase.SetReminder
+import app.hopcrumb.core.domain.usecase.SkipCurrentStep
+import app.hopcrumb.core.domain.usecase.SnoozeReminder
+import app.hopcrumb.core.domain.usecase.SplitStepAtCursor
+import app.hopcrumb.core.domain.usecase.StartOrResumeFocus
+import app.hopcrumb.core.domain.usecase.ToggleStepDone
+import app.hopcrumb.core.domain.usecase.UndoStepChange
+import app.hopcrumb.core.domain.usecase.WriteOwnSteps
 import app.hopcrumb.data.dataModule
 import app.hopcrumb.feature.featureModule
 import app.hopcrumb.platform.platformModule
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
 
 /**
@@ -19,10 +59,54 @@ fun commonModules(config: AppConfig): List<Module> = listOf(
     dataModule,
     aiCoreModule,
     localTierModule,
+    useCaseModule,
     featureModule,
 )
 
 private fun appModule(config: AppConfig): Module = module {
     single { config }
     single { AppDispatchers() }
+}
+
+/** Every domain use case (plan §5.1); stateless, so a new instance per injection. */
+val useCaseModule: Module = module {
+    singleOf(::ReminderPlanner)
+
+    factoryOf(::SaveDumpDraft)
+    factoryOf(::ProcessDump)
+    factoryOf(::SaveReviewedTasks)
+    factoryOf(::BreakDownTask)
+    factoryOf(::ApplyTemplate)
+    factoryOf(::WriteOwnSteps)
+    factoryOf(::EditStep)
+    factoryOf(::AddStep)
+    factoryOf(::DeleteStep)
+    factoryOf(::ReorderStep)
+    factoryOf(::MergeWithNext)
+    factoryOf(::SplitStepAtCursor)
+    factoryOf(::MakeStepSmaller)
+    factoryOf(::SetEstimate)
+    factoryOf(::ToggleStepDone)
+    factoryOf(::UndoStepChange)
+    factoryOf(::StartOrResumeFocus)
+    factoryOf(::CompleteCurrentStep)
+    factoryOf(::SkipCurrentStep)
+    factoryOf(::PauseFocus)
+    factoryOf(::AdjustTimer)
+    factoryOf(::GetStuckNudge)
+    factoryOf(::CompleteTask)
+    factoryOf(::LetGoTask)
+    factoryOf(::BringBackTask)
+    factoryOf(::ReopenTask)
+    factoryOf(::SetReminder)
+    factoryOf(::SnoozeReminder)
+    factoryOf(::CancelReminder)
+    factoryOf(::HandleReminderEvent)
+    factoryOf(::ReconcileReminders)
+    factoryOf(::PlanDailyCheckIn)
+    factoryOf(::ObserveHome)
+    factoryOf(::ExportData)
+    factoryOf(::DeleteAllData)
+    factoryOf(::SaveAsTemplate)
+    factoryOf(::MatchTemplate)
 }

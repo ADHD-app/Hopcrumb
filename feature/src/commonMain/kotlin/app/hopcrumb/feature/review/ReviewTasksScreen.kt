@@ -223,24 +223,3 @@ private fun ReviewRowItem(
 
 /** Title cap of the rule splitter (plan §6.5.6). */
 private const val MAX_TITLE = 120
-
-/** Temporary nav entry until the ViewModel agent wires ReviewTasksViewModel; keeps :shared compiling. */
-@Composable
-fun ReviewTasksScreen(onBack: () -> Unit, onSaved: () -> Unit) {
-    var state by remember { mutableStateOf(ReviewSamples.populated) }
-    ReviewTasksScreen(state = state, onEvent = { event ->
-        when (event) {
-            ReviewEvent.Back -> onBack()
-            ReviewEvent.Save -> onSaved()
-            is ReviewEvent.TitleChanged -> state = state.copy(
-                rows = state.rows.map { if (it.key == event.key) it.copy(title = event.title) else it },
-            )
-            ReviewEvent.AddTask -> {
-                val key = (state.rows.maxOfOrNull { it.key } ?: 0L) + 1
-                state = state.copy(rows = state.rows + ReviewRow(key, ""), focusRowKey = key)
-            }
-            is ReviewEvent.Delete -> state = state.copy(rows = state.rows.filterNot { it.key == event.key })
-            else -> Unit
-        }
-    })
-}

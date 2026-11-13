@@ -1,0 +1,442 @@
+package app.hopcrumb.feature.focus
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import app.hopcrumb.core.domain.logic.FocusTimerEngine
+import app.hopcrumb.core.domain.logic.StepRules
+import app.hopcrumb.core.domain.model.CelebrationLevel
+import app.hopcrumb.core.domain.model.FocusSession
+import app.hopcrumb.core.domain.model.FocusSessionState
+import app.hopcrumb.core.domain.model.Settings
+import app.hopcrumb.core.domain.model.Step
+import app.hopcrumb.core.domain.model.StepStatus
+import app.hopcrumb.core.domain.model.Task
+import app.hopcrumb.core.domain.model.TaskId
+import app.hopcrumb.core.domain.port.AppForegroundState
+import app.hopcrumb.core.domain.port.Clock
+import app.hopcrumb.core.domain.port.DeviceStateRepository
+import app.hopcrumb.core.domain.port.FocusSessionRepository
+import app.hopcrumb.core.domain.port.FocusSurfaceState
+import app.hopcrumb.core.domain.port.FocusTimerSurface
+import app.hopcrumb.core.domain.port.NotificationPermission
+import app.hopcrumb.core.domain.port.NotificationScheduler
+import app.hopcrumb.core.domain.port.SettingsRepository
+import app.hopcrumb.core.domain.port.TaskRepository
+import app.hopcrumb.core.domain.usecase.AdjustTimer
+import app.hopcrumb.core.domain.usecase.CompleteCurrentStep
+import app.hopcrumb.core.domain.usecase.CompleteTask
+import app.hopcrumb.core.domain.usecase.CompletionSummary
+import app.hopcrumb.core.domain.usecase.EditStep
+import app.hopcrumb.core.domain.usecase.FocusAdvance
+import app.hopcrumb.core.domain.usecase.GetStuckNudge
+import app.hopcrumb.core.domain.usecase.MakeSmallerProgress
+import app.hopcrumb.core.domain.usecase.MakeStepSmaller
+import app.hopcrumb.core.domain.usecase.PauseFocus
+import app.hopcrumb.core.domain.usecase.SkipCurrentStep
+import app.hopcrumb.core.domain.usecase.StartOrResumeFocus
+import app.hopcrumb.core.domain.usecase.TimerAdjustment
+import app.hopcrumb.feature.common.AppScope
+import app.hopcrumb.feature.common.UiMessage
+import app.hopcrumb.feature.common.UiMessageRelay
+import app.hopcrumb.feature.navigation.DoneMoment
+import app.hopcrumb.feature.navigation.Focus
+import app.hopcrumb.feature.navigation.Home
+import app.hopcrumb.feature.navigation.NavAction
+import app.hopcrumb.feature.navigation.NavEffects
+import app.hopcrumb.platform.Haptics
+import app.hopcrumb.platform.KeepScreenOn
+import app.hopcrumb.platform.PermissionRequester
+import app.hopcrumb.platform.SoundPlayer
+import app.hopcrumb.platform.ExternalActions
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** The Focus use cases, grouped. */
+class FocusUseCases(
+    val startOrResumeFocus: StartOrResumeFocus,
+    val completeCurrentStep: CompleteCurrentStep,
+    val skipCurrentStep: SkipCurrentStep,
+    val pauseFocus: PauseFocus,
+    val adjustTimer: AdjustTimer,
+    val getStuckNudge: GetStuckNudge,
+    val editStep: EditStep,
+    val makeStepSmaller: MakeStepSmaller,
+    val completeTask: CompleteTask,
+)
+
+/** The platform capabilities Focus uses (plan §8.2, §8.7). */
+class FocusCapabilities(
+    val timerSurface: FocusTimerSurface,
+    val foreground: AppForegroundState,
+    val keepScreenOn: KeepScreenOn,
+    val haptics: Haptics,
+    val sound: SoundPlayer,
+    val scheduler: NotificationScheduler,
+    val permissions: PermissionRequester,
+    val externalActions: ExternalActions,
+)
+
+/**
+ * F1 Focus (F6). The session lives in Room ([StartOrResumeFocus] resumes it, so process death or a reboot reopens the
+ * same step with the right time, AC-F6-12); the timer is derived from the stored [app.hopcrumb.core.domain.model.TimerState]
+ * once a second while the screen is visible (plan §8.2 item 1). The ongoing timer surface shows while the app is in the
+ * background with a running timer and is cleared on return (items 2 and 6).
+ */
+class FocusViewModel(
+    private val key: Focus,
+    private val tasks: TaskRepository,
+    private val sessions: FocusSessionRepository,
+    private val settings: SettingsRepository,
+    private val deviceState: DeviceStateRepository,
+    private val clock: Clock,
+    private val useCases: FocusUseCases,
+    private val caps: FocusCapabilities,
+    private val relay: UiMessageRelay,
+    private val appScope: AppScope,
+) : ViewModel() {
+    private val taskId = TaskId(key.taskId)
+    private val nav = NavEffects()
+    val navigation: Flow<NavAction> = nav.actions
+
+    private val now = MutableStateFlow(clock.nowMs())
+    private val local = MutableStateFlow(Local())
+    private val settingsState: StateFlow<Settings> = settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
+
+    private val data = combine(
+        tasks.observeTask(taskId),
+        tasks.observeSteps(taskId),
+        sessions.observeActive(taskId),
+    ) { task, steps, session -> Triple(task, StepRules.sorted(steps), session) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val uiState: StateFlow<FocusUiState> = combine(data, local, now, settingsState) { d, l, t, s -> build(d, l, t, s) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyState())
+
+    private val ops = Mutex()
+    private var ticker: Job? = null
+    private var visible = false
+    private var lastRemaining: Int? = null
+    private var pendingAdvance: FocusAdvance? = null
+    private var leaving = false
+
+    init {
+        viewModelScope.launch {
+            ops.withLock {
+                val session = useCases.startOrResumeFocus(taskId)
+                if (session == null) {
+                    nav.send(NavAction.Back)
+                } else {
+                    local.update { it.copy(started = true) }
+                    offerPermissionCard()
+                }
+            }
+        }
+        viewModelScope.launch {
+            caps.foreground.isForeground.collect { foreground -> if (foreground) caps.timerSurface.clear() else showSurface() }
+        }
+        viewModelScope.launch {
+            data.map { it?.third?.timer?.running == true }.distinctUntilChanged().collect { updateKeepScreenOn() }
+        }
+    }
+
+    private fun emptyState() = FocusUiState(
+        taskId = taskId, taskTitle = "", stepId = null, stepText = "", stepNumber = 0, stepCount = 0,
+        totalSeconds = 0, remainingSeconds = 0, running = false, loading = true,
+    )
+
+    private fun build(d: Triple<Task?, List<Step>, FocusSession?>?, l: Local, t: Long, s: Settings): FocusUiState {
+        val (task, steps, session) = d ?: return emptyState()
+        if (task == null || !l.started) return emptyState()
+        val current = steps.firstOrNull { it.id == session?.currentStepId }
+        val skipped = if (current == null && session != null && steps.none { it.status == StepStatus.TODO }) {
+            steps.filter { it.status == StepStatus.SKIPPED }.map { SkippedStepItem(it.id, it.text, it.estimateMin) }
+        } else {
+            emptyList()
+        }
+        val timer = session?.timer
+        val snapshot = timer?.let { FocusTimerEngine.snapshot(it, t) }
+        return FocusUiState(
+            taskId = taskId,
+            taskTitle = task.title,
+            stepId = current?.id,
+            stepText = current?.text.orEmpty(),
+            stepNumber = current?.let { steps.indexOf(it) + 1 } ?: 0,
+            stepCount = steps.size,
+            totalSeconds = timer?.plannedSec ?: 0,
+            remainingSeconds = snapshot?.remainingSec ?: 0,
+            running = snapshot?.running ?: false,
+            showDigits = s.showTimerDigits,
+            twoMinuteMode = l.twoMinuteStepId != null && l.twoMinuteStepId == current?.id,
+            acknowledging = l.acknowledging,
+            skippedLeft = skipped,
+            permissionCard = l.permissionCard,
+            editingText = l.editingText,
+            stuckSheet = l.stuck,
+            loading = session == null && skipped.isEmpty(),
+        )
+    }
+
+    // ── Lifecycle from the entry ──────────────────────────────────────────────────────────────────
+
+    /** The Focus screen is visible: tick once a second and keep the screen on (AC-F6-13). */
+    fun onStart() {
+        visible = true
+        ticker?.cancel()
+        ticker = viewModelScope.launch {
+            while (true) {
+                tick()
+                delay(TICK_MS)
+            }
+        }
+        updateKeepScreenOn()
+    }
+
+    fun onStop() {
+        visible = false
+        ticker?.cancel()
+        caps.keepScreenOn.set(false)
+    }
+
+    private fun tick() {
+        now.value = clock.nowMs()
+        val remaining = uiState.value.remainingSeconds
+        val previous = lastRemaining
+        lastRemaining = remaining
+        if (uiState.value.running && previous != null && previous >= 0 && remaining < 0) timerEnded()
+    }
+
+    /** AC-F6-6: one soft chime and one short vibration, following Settings; then it counts up. */
+    private fun timerEnded() {
+        val s = settingsState.value
+        if (s.timerSound) caps.sound.playTimerEnd()
+        if (s.haptics) caps.haptics.tick()
+    }
+
+    private fun updateKeepScreenOn() {
+        val running = data.value?.third?.timer?.running == true
+        caps.keepScreenOn.set(visible && running && settingsState.value.keepScreenOnInFocus)
+    }
+
+    private fun showSurface() {
+        val (task, steps, session) = data.value ?: return
+        val timer = session?.timer ?: return
+        if (task == null || !timer.running || session.state != FocusSessionState.RUNNING) return
+        val step = steps.firstOrNull { it.id == session.currentStepId } ?: return
+        val snap = FocusTimerEngine.snapshot(timer, clock.nowMs())
+        caps.timerSurface.show(
+            FocusSurfaceState(
+                taskId = taskId.value, taskTitle = task.title, stepText = step.text, stepIndex = steps.indexOf(step),
+                stepCount = steps.size, endAtMs = snap.endAtMs, paused = !snap.running, remainingSec = snap.remainingSec,
+            ),
+        )
+    }
+
+    // ── Events ────────────────────────────────────────────────────────────────────────────────────
+
+    fun onEvent(event: FocusEvent) {
+        when (event) {
+            FocusEvent.Done -> op {
+                if (local.value.acknowledging) return@op
+                local.update { it.copy(acknowledging = true) }
+                if (settingsState.value.haptics) caps.haptics.stepDone()
+                pendingAdvance = useCases.completeCurrentStep(taskId)
+            }
+            FocusEvent.DoneAcknowledged -> op {
+                val advance = pendingAdvance
+                pendingAdvance = null
+                local.update { it.copy(acknowledging = false) }
+                if (advance != null) applyAdvance(advance)
+            }
+            FocusEvent.TogglePause -> adjust(TimerAdjustment.TogglePause)
+            is FocusEvent.AddMinutes -> adjust(TimerAdjustment.AddMinutes(event.minutes))
+            FocusEvent.OpenStuck -> openStuck()
+            FocusEvent.Skip, StuckSheetEvent.SkipForNow -> op {
+                local.update { it.copy(stuck = null) }
+                applyAdvance(useCases.skipCurrentStep(taskId))
+            }
+            FocusEvent.EditStep -> local.update { it.copy(editingText = uiState.value.stepText) }
+            is FocusEvent.EditTextChanged -> local.update { it.copy(editingText = event.text.take(StepRules.MAX_STEP_CHARS)) }
+            FocusEvent.EditSave -> op {
+                val text = local.value.editingText
+                val stepId = uiState.value.stepId
+                local.update { it.copy(editingText = null) }
+                if (text != null && stepId != null) useCases.editStep(taskId, stepId, text)
+            }
+            FocusEvent.EditDismiss -> local.update { it.copy(editingText = null) }
+            FocusEvent.SeeAllSteps, FocusEvent.EndForNow -> op { endForNow() }
+            is FocusEvent.DoSkippedStep -> op { useCases.startOrResumeFocus(taskId, event.stepId) }
+            FocusEvent.FinishWithoutSkipped -> op {
+                val summary = useCases.completeTask(taskId) ?: return@op
+                finishTask(summary)
+            }
+            is FocusEvent.PermissionAllow -> op { permissionAllow(event.card) }
+            is FocusEvent.PermissionDismiss -> op { permissionDismiss(event.card) }
+            StuckSheetEvent.TwoMinutesOnly -> {
+                local.update { it.copy(stuck = null, twoMinuteStepId = uiState.value.stepId) }
+                adjust(TimerAdjustment.TwoMinutesOnly)
+            }
+            StuckSheetEvent.MakeSmaller -> makeSmaller()
+            StuckSheetEvent.Dismiss -> local.update { it.copy(stuck = null) }
+        }
+    }
+
+    private fun adjust(adjustment: TimerAdjustment) = op {
+        useCases.adjustTimer(taskId, adjustment)
+        now.value = clock.nowMs()
+        lastRemaining = null
+    }
+
+    private suspend fun applyAdvance(advance: FocusAdvance) {
+        lastRemaining = null
+        when (advance) {
+            is FocusAdvance.NextStep, is FocusAdvance.OnlySkippedLeft -> now.value = clock.nowMs()
+            is FocusAdvance.TaskCompleted -> finishTask(advance.summary)
+            FocusAdvance.NoSession -> {
+                leaving = true
+                nav.send(NavAction.PopToHome)
+            }
+        }
+    }
+
+    private suspend fun finishTask(summary: CompletionSummary) {
+        leaving = true
+        caps.timerSurface.clear()
+        relay.putCompletion(summary)
+        val s = settings.settings.first()
+        if (s.celebration == CelebrationLevel.OFF) {
+            // AC-F7-2: no Done moment; Home shows "Done: {task}".
+            relay.post(UiMessage.TaskDone(taskId, summary.taskTitle, null))
+            nav.send(NavAction.PopToHome)
+        } else {
+            nav.send(NavAction.ResetTo(listOf(Home, DoneMoment(taskId.value))))
+        }
+    }
+
+    private suspend fun endForNow() {
+        leaving = true
+        val result = useCases.pauseFocus(taskId)
+        caps.timerSurface.clear()
+        if (result != null && result.stepsDoneInSession >= 1) relay.post(UiMessage.StepsDone(taskId, result.stepsDoneInSession))
+        nav.send(NavAction.Back)
+    }
+
+    private fun openStuck() {
+        local.update { it.copy(stuck = StuckSheetUiState(nudgeLoading = true)) }
+        viewModelScope.launch {
+            val nudge = withTimeoutOrNull(NUDGE_TIMEOUT_MS) { runCatching { useCases.getStuckNudge(taskId) }.getOrNull() }
+            local.update { l ->
+                if (l.stuck == null) l else l.copy(stuck = StuckSheetUiState(nudgeText = nudge, cannedNudgeIndex = l.cannedIndex, nudgeLoading = false), cannedIndex = if (nudge == null) l.cannedIndex + 1 else l.cannedIndex)
+            }
+        }
+    }
+
+    /**
+     * "Make it smaller" from F2: AI tiers replace the step in place (Focus moves to the first new step); on NONE (or
+     * any failure) the session pauses and T1 opens the manual editor for this step (AC-F5-8).
+     */
+    private fun makeSmaller() {
+        val stepId = uiState.value.stepId ?: return
+        local.update { it.copy(stuck = null) }
+        op {
+            var replaced = false
+            runCatching {
+                useCases.makeStepSmaller(taskId, stepId).collect { if (it is MakeSmallerProgress.Replaced) replaced = true }
+            }
+            if (!replaced) {
+                leaving = true
+                useCases.pauseFocus(taskId)
+                relay.post(UiMessage.MakeSmaller(taskId, stepId))
+                nav.send(NavAction.Back)
+            }
+        }
+    }
+
+    // ── Permission cards (plan §8.2 item 7) ───────────────────────────────────────────────────────
+
+    private suspend fun offerPermissionCard() {
+        val device = deviceState.state.first()
+        val permission = caps.scheduler.permission.value
+        val card = when {
+            permission == NotificationPermission.NOT_ASKED && !device.notificationsAsked -> FocusPermissionCard.SHOW_TIMER_OUTSIDE
+            permission == NotificationPermission.GRANTED && !caps.scheduler.canScheduleExact.value && !device.exactAlarmCardDismissed ->
+                FocusPermissionCard.EXACT_ALARM
+            else -> null
+        }
+        local.update { it.copy(permissionCard = card) }
+    }
+
+    private suspend fun permissionAllow(card: FocusPermissionCard) {
+        when (card) {
+            FocusPermissionCard.SHOW_TIMER_OUTSIDE -> {
+                deviceState.update { it.copy(notificationsAsked = true) }
+                local.update { it.copy(permissionCard = null) }
+                val granted = runCatching { caps.permissions.requestNotifications() }.getOrDefault(false)
+                if (granted && !caps.scheduler.canScheduleExact.value && !deviceState.state.first().exactAlarmCardDismissed) {
+                    local.update { it.copy(permissionCard = FocusPermissionCard.EXACT_ALARM) }
+                }
+            }
+            FocusPermissionCard.EXACT_ALARM -> {
+                deviceState.update { it.copy(exactAlarmCardDismissed = true) }
+                local.update { it.copy(permissionCard = null) }
+                caps.externalActions.openExactAlarmSettings()
+            }
+        }
+    }
+
+    private suspend fun permissionDismiss(card: FocusPermissionCard) {
+        when (card) {
+            FocusPermissionCard.SHOW_TIMER_OUTSIDE -> deviceState.update { it.copy(notificationsAsked = true) }
+            FocusPermissionCard.EXACT_ALARM -> deviceState.update { it.copy(exactAlarmCardDismissed = true) }
+        }
+        local.update { it.copy(permissionCard = null) }
+    }
+
+    private fun op(block: suspend () -> Unit) {
+        viewModelScope.launch { ops.withLock { block() } }
+    }
+
+    /**
+     * The entry was popped without "End for now" (system Back): pause the session like AC-F6-10. Runs after the
+     * ViewModel scope is gone, so it uses the app scope.
+     */
+    override fun onCleared() {
+        caps.keepScreenOn.set(false)
+        if (leaving) return
+        appScope.scope.launch {
+            val result = useCases.pauseFocus(taskId)
+            caps.timerSurface.clear()
+            if (result != null && result.stepsDoneInSession >= 1) relay.post(UiMessage.StepsDone(taskId, result.stepsDoneInSession))
+        }
+    }
+
+    private data class Local(
+        val started: Boolean = false,
+        val acknowledging: Boolean = false,
+        val editingText: String? = null,
+        val stuck: StuckSheetUiState? = null,
+        val cannedIndex: Int = 0,
+        val twoMinuteStepId: app.hopcrumb.core.domain.model.StepId? = null,
+        val permissionCard: FocusPermissionCard? = null,
+    )
+
+    private companion object {
+        const val TICK_MS = 1_000L
+
+        /** AC-F6-9: a canned line after 3 s. */
+        const val NUDGE_TIMEOUT_MS = 3_000L
+    }
+}

@@ -218,20 +218,3 @@ fun BrainDumpScreen(
         }
     }
 }
-
-/** Temporary nav entry until the ViewModel agent wires BrainDumpViewModel; keeps :shared compiling. */
-@Composable
-fun BrainDumpScreen(onBack: () -> Unit, onSortItOut: () -> Unit) {
-    var state by remember { mutableStateOf(BrainDumpUiState()) }
-    BrainDumpScreen(state = state, onEvent = { event ->
-        when (event) {
-            is BrainDumpEvent.TextChanged -> state = state.copy(text = event.text)
-            is BrainDumpEvent.TryExample -> state = state.copy(text = event.exampleText)
-            BrainDumpEvent.SortItOut, BrainDumpEvent.SaveAsOneTask -> onSortItOut()
-            BrainDumpEvent.Back -> onBack()
-            BrainDumpEvent.DismissMicMessage -> state = state.copy(micMessage = null)
-            BrainDumpEvent.CancelSorting -> state = state.copy(sorting = false)
-            BrainDumpEvent.MicTapped, BrainDumpEvent.MicReasonContinue -> Unit
-        }
-    })
-}

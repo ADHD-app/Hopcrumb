@@ -30,6 +30,8 @@ kotlin {
                 if (localTierEnabled) implementation(projects.ai.providerLocal)
                 implementation(libs.navigation3.ui)
                 implementation(libs.lifecycle.viewmodel.navigation3)
+                implementation(libs.lifecycle.runtime.compose)
+                implementation(libs.lifecycle.viewmodel.compose)
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose)
                 implementation(libs.koin.compose.viewmodel)
@@ -37,6 +39,15 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.koin.android)
+        }
+        commonTest.dependencies {
+            implementation(projects.core.testing)
+            implementation(libs.kotlinx.datetime) // NoOpCapabilities: LocalTimeCalculator
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.koin.test)
+        }
+        getByName("androidHostTest").dependencies {
+            implementation(libs.junit4)
         }
         iosMain.dependencies {
             api(projects.bridge)

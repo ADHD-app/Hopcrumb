@@ -876,25 +876,3 @@ private fun ReadyAnnouncer(count: Int?) {
         },
     )
 }
-
-// ── Temporary nav entry ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Temporary nav entry until the ViewModel agent wires TaskDetailViewModel; keeps :shared compiling.
- * Renders sample state with a tiny local reducer so the screen can be walked through by hand.
- * (The `TaskDetail` key's `autoBreakdown` flag is not passed here yet; the VM starts the breakdown.)
- */
-@Composable
-fun TaskDetailScreen(taskId: String, onBack: () -> Unit, onStart: () -> Unit) {
-    var state by remember(taskId) { mutableStateOf(TaskDetailSamples.noStepsNone) }
-    TaskDetailScreen(
-        state = state,
-        onEvent = { event ->
-            when (event) {
-                TaskDetailEvent.Back -> onBack()
-                TaskDetailEvent.Start -> onStart()
-                else -> state = TaskDetailSamples.reduceLocally(state, event)
-            }
-        },
-    )
-}

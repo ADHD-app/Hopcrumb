@@ -21,6 +21,8 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
         }
         commonTest.dependencies {
+            // ViewModel tests run against the in-memory fakes (checkModuleRules ignores test configurations).
+            implementation(projects.core.testing)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.compose.ui.test)
         }

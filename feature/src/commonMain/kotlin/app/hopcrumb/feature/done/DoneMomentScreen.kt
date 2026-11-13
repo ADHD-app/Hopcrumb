@@ -114,20 +114,3 @@ private fun CelebrationMark(animate: Boolean) {
             .semantics { contentDescription = cd },
     )
 }
-
-/**
- * Temporary nav entry until the ViewModel agent wires DoneMomentViewModel; keeps :shared compiling.
- */
-@Composable
-fun DoneMomentScreen(taskId: String, onBack: () -> Unit, onFinish: () -> Unit) {
-    val state = remember(taskId) { DoneMomentSamples.full.copy(taskId = TaskId(taskId)) }
-    DoneMomentScreen(
-        state = state,
-        onEvent = { event ->
-            when (event) {
-                DoneMomentEvent.BackToList -> onFinish()
-                DoneMomentEvent.WhatsNext -> onBack()
-            }
-        },
-    )
-}
