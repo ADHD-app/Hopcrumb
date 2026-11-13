@@ -17,4 +17,9 @@
     <string name="dump_mic_denied">You can still use your keyboard's mic.</string>
     <string name="dump_speech_error">Didn't catch that. What you have so far is safe.</string>
     <string name="dump_sorting">Sorting your dump…</string>
+    <string name="dump_helper">Tasks, worries, half-ideas. Put it all here and I'll sort it into tasks.</string>
+    <plurals name="dump_line_hint">
+        <item quantity="one">%1$s line so far</item>
+        <item quantity="other">%1$s lines so far</item>
+    </plurals>
 </resources>

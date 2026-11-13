@@ -171,4 +171,9 @@
     <string name="licences_collapse_cd">Hide licence text</string>
     <string name="settings_expanded">Expanded</string>
     <string name="settings_collapsed">Collapsed</string>
+
+    <!-- Brand redesign: S1 groups -->
+    <string name="settings_group_app">Make it yours</string>
+    <string name="settings_group_more">More</string>
+    <string name="about_tagline">One tiny step at a time.</string>
 </resources>

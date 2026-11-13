@@ -43,4 +43,9 @@
     <string name="home_plus_card">Like Hopcrumb? Plus is a one-time %1$s. No subscription.</string>
     <string name="home_plus_card_open">See what's in it</string>
     <string name="home_card_dismiss_cd">Dismiss</string>
+
+    <!-- Brand redesign: hero header -->
+    <string name="home_greeting">Hi there.</string>
+    <string name="home_done_today_badge_cd">Done today: %1$s</string>
+    <string name="home_tagline">One tiny step at a time.</string>
 </resources>

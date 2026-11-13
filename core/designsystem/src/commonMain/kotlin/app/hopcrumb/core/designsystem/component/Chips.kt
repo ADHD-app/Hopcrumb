@@ -1,20 +1,37 @@
 package app.hopcrumb.core.designsystem.component
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.hopcrumb.core.designsystem.brand.pressScale
 import app.hopcrumb.core.designsystem.resources.Res
 import app.hopcrumb.core.designsystem.resources.source_ai_local
 import app.hopcrumb.core.designsystem.resources.source_ai_platform
@@ -24,14 +41,18 @@ import app.hopcrumb.core.designsystem.resources.time_about_min
 import app.hopcrumb.core.designsystem.resources.time_add_estimate
 import app.hopcrumb.core.designsystem.resources.time_chip_cd
 import app.hopcrumb.core.designsystem.resources.time_chip_empty_cd
+import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
+import app.hopcrumb.core.designsystem.theme.Motion
+import app.hopcrumb.core.designsystem.theme.PillShape
 import app.hopcrumb.core.designsystem.theme.Sizes
 import app.hopcrumb.core.designsystem.theme.Spacing
+import app.hopcrumb.core.designsystem.theme.motionTween
 import app.hopcrumb.core.domain.model.StepSource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Time guess of a step: "about 5 min", or "Add time" with no estimate (plan §7.1: every guess says "about").
- * Tappable when [onClick] is set (AC-F5-9: one tap to change). 48 dp touch target.
+ * A soft pill inside a 48 dp touch target; tappable when [onClick] is set (AC-F5-9: one tap to change).
  */
 @Composable
 fun TimeChip(minutes: Int?, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
@@ -39,37 +60,49 @@ fun TimeChip(minutes: Int?, onClick: (() -> Unit)?, modifier: Modifier = Modifie
     else stringResource(Res.string.time_add_estimate)
     val cd = if (minutes != null) stringResource(Res.string.time_chip_cd, minutes.toString())
     else stringResource(Res.string.time_chip_empty_cd)
-    val shape = MaterialTheme.shapes.small
-    val content = @Composable {
+    val ext = HopcrumbTheme.extendedColors
+    val pill = @Composable {
         Box(
             modifier = Modifier.heightIn(min = Sizes.minTouch).widthIn(min = Sizes.minTouch),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Spacing.sm),
-            )
+            Row(
+                modifier = Modifier
+                    .clip(PillShape)
+                    .background(if (minutes != null) ext.heroWash else MaterialTheme.colorScheme.surfaceContainerHigh)
+                    .then(
+                        if (minutes == null) Modifier.border(1.dp, ext.cardBorder, PillShape) else Modifier,
+                    )
+                    .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+            ) {
+                if (minutes != null) CrumbDot(size = 7.dp, color = ext.crumb)
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+            }
         }
     }
     if (onClick != null) {
         Surface(
             onClick = onClick,
-            shape = shape,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            shape = PillShape,
+            color = Color.Transparent,
             modifier = modifier.semantics {
                 contentDescription = cd
                 role = Role.Button
             },
-            content = content,
+            content = pill,
         )
     } else {
         Surface(
-            shape = shape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = PillShape,
+            color = Color.Transparent,
             modifier = modifier.semantics { contentDescription = cd },
-            content = content,
+            content = pill,
         )
     }
 }
@@ -83,40 +116,104 @@ fun sourceLabelText(source: StepSource, templateName: String?): String = when (s
     StepSource.MANUAL -> stringResource(Res.string.source_manual)
 }
 
-/** Source label under every step list (AC-F4-9). Not interactive. */
+/** Source label under every step list (AC-F4-9): a soft butter pill with a crumb. Not interactive. */
 @Composable
 fun SourceLabelChip(source: StepSource, templateName: String?, modifier: Modifier = Modifier) {
+    val ext = HopcrumbTheme.extendedColors
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.small,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(width = androidx.compose.ui.unit.Dp.Hairline, color = MaterialTheme.colorScheme.outlineVariant),
+        shape = PillShape,
+        color = ext.crumb.copy(alpha = if (ext.isDark) 0.18f else 0.28f),
+        border = BorderStroke(width = 1.dp, color = ext.crumb.copy(alpha = 0.55f)),
     ) {
-        Text(
-            text = sourceLabelText(source, templateName),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        Row(
             modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.sm),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            CrumbDot(size = 8.dp)
+            Text(
+                text = sourceLabelText(source, templateName),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
     }
 }
 
-/** A tappable suggestion chip ("Try an example", starter chips of AC-F5-8). ≥ 48 dp high. */
+/** A tappable suggestion chip ("Try an example", starter chips of AC-F5-8): a Peach pill with a crumb. ≥ 48 dp high. */
 @Composable
-fun SuggestionChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun SuggestionChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    val ext = HopcrumbTheme.extendedColors
+    val interaction = remember { MutableInteractionSource() }
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = Sizes.minTouch),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = modifier.heightIn(min = Sizes.minTouch).pressScale(interaction),
+        shape = PillShape,
+        color = ext.heroWash,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, ext.cardBorder),
+        interactionSource = interaction,
     ) {
-        Box(Modifier.heightIn(min = Sizes.minTouch), contentAlignment = Alignment.Center) {
-            Text(
-                text = text,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-            )
+        Row(
+            modifier = Modifier.heightIn(min = Sizes.minTouch).padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+            else CrumbDot()
+            Text(text = text, style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+/**
+ * A selectable pill (filters, quick picks). Selected = Butter fill with Ink text; unselected = card with a hairline.
+ * One target ≥ 48 dp; announces as [role] (radio button by default) with its selected state.
+ */
+@Composable
+fun SelectableChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    role: Role = Role.RadioButton,
+    icon: ImageVector? = null,
+    enabled: Boolean = true,
+) {
+    val ext = HopcrumbTheme.extendedColors
+    val interaction = remember { MutableInteractionSource() }
+    val container by animateColorAsState(
+        if (selected) ext.crumb else ext.card,
+        animationSpec = motionTween(Motion.SHORT),
+        label = "chipContainer",
+    )
+    val borderColor by animateColorAsState(
+        if (selected) ext.crumb else ext.cardBorder,
+        animationSpec = motionTween(Motion.SHORT),
+        label = "chipBorder",
+    )
+    val content = if (selected) ext.onCrumb else MaterialTheme.colorScheme.onSurface
+    Row(
+        modifier = modifier
+            .heightIn(min = Sizes.minTouch)
+            .pressScale(interaction)
+            .clip(PillShape)
+            .background(container)
+            .border(1.dp, borderColor, PillShape)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = role,
+                interactionSource = interaction,
+                indication = ripple(),
+                onClick = onClick,
+            )
+            .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        if (icon != null) Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(18.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = content)
     }
 }
