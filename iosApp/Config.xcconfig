@@ -1,0 +1,4 @@
+// App version (plan §13.3). Updated together with gradle.properties by scripts/bump-version.sh.
+// CURRENT_PROJECT_VERSION = versionCode = major*1000000 + minor*10000 + patch*100 + build.
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1000001

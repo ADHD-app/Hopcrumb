@@ -1,0 +1,38 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+local.properties
+*.hprof
+
+# IDE
+.idea/
+*.iml
+.fleet/
+.vscode/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Secrets and signing
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+google-services.json
+
+# Model files (fetched by scripts/fetch-models.sh)
+*.gguf
+models/
+
+# Xcode
+iosApp/build/
+xcuserdata/
+DerivedData/
+*.xcuserstate
+iosApp/iosApp.xcodeproj/project.xcworkspace/xcuserdata/
+
+# macOS
+.DS_Store

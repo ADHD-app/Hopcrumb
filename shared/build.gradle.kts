@@ -1,0 +1,46 @@
+plugins {
+    alias(libs.plugins.steps.kmp.compose)
+}
+
+// D-31 / OD-9: LOCAL tier compiled in or out. `-Psteps.localTierEnabled=false` swaps src/localOn for src/localOff
+// and drops :ai:provider-local (and Llamatik's native code) from the build.
+val localTierEnabled = providers.gradleProperty("steps.localTierEnabled").map(String::toBoolean).getOrElse(true)
+
+kotlin {
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared" // what Swift imports
+            isStatic = true
+            binaryOption("bundleId", "com.example.steps.shared")
+            export(projects.bridge) // Swift sees the bridge interfaces with clean names
+        }
+    }
+
+    sourceSets {
+        commonMain {
+            kotlin.srcDir(if (localTierEnabled) "src/localOn/kotlin" else "src/localOff/kotlin")
+            dependencies {
+                implementation(projects.core.domain)
+                implementation(projects.core.common)
+                implementation(projects.core.designsystem)
+                implementation(projects.data)
+                implementation(projects.ai.core)
+                implementation(projects.platform)
+                implementation(projects.feature)
+                if (localTierEnabled) implementation(projects.ai.providerLocal)
+                implementation(libs.navigation3.ui)
+                implementation(libs.lifecycle.viewmodel.navigation3)
+                implementation(libs.koin.core)
+                implementation(libs.koin.compose)
+                implementation(libs.koin.compose.viewmodel)
+            }
+        }
+        androidMain.dependencies {
+            implementation(libs.koin.android)
+        }
+        iosMain.dependencies {
+            api(projects.bridge)
+            implementation(projects.ai.providerApple)
+        }
+    }
+}

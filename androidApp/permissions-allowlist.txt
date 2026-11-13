@@ -1,0 +1,9 @@
+# Permissions allowed in the merged release manifest (scripts/check-privacy.sh compares exactly).
+# One permission per line. Update only with a reason in docs/spikes/RESULTS.md (S5 records the ML Kit / billing set).
+# S0 baseline (steps.includeNano=true, 2026-11-13). INTERNET, ACCESS_NETWORK_STATE and the AICore bind permission are
+# merged from com.google.mlkit:genai-prompt (plan 0.3: never strip INTERNET while ML Kit is in the build).
+# DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION is merged from androidx.core.
+android.permission.ACCESS_NETWORK_STATE
+android.permission.INTERNET
+com.example.steps.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+com.google.android.apps.aicore.service.BIND_SERVICE

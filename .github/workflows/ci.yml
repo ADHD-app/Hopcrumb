@@ -1,0 +1,71 @@
+# Plan §13.1. Third-party actions are pinned to commit SHAs.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["android-v*", "ios-v*"]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: zulu
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - name: Android SDK platform 37
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;37.0.0" > /dev/null
+      - name: Module rules
+        run: ./gradlew checkModuleRules
+      - name: Host tests
+        run: ./gradlew jvmTest testAndroidHostTest
+      - name: Lint and assemble
+        # Phase 1 item 2 follow-up: add :androidApp:verifyRoborazziDebug once screenshot tests exist.
+        run: ./gradlew :androidApp:lintDebug :androidApp:assembleDebug
+      - name: Release build (unsigned, HTTP model delivery so no model files are needed)
+        # Phase 8: switch to a signed :androidApp:bundleRelease with the CI-only upload key.
+        run: ./gradlew :androidApp:assembleRelease -Psteps.modelDelivery=http
+      - name: 16 KB page size
+        run: scripts/check-16kb.sh androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+      - name: Privacy
+        run: scripts/check-privacy.sh androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+
+  ios:
+    if: github.event_name == 'pull_request' || startsWith(github.ref, 'refs/tags/')
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      XCODE_VERSION: "26.6"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select Xcode
+        # Never rely on the runner's default Xcode (plan §13.1).
+        run: sudo xcode-select -s "/Applications/Xcode_${XCODE_VERSION}.app" && xcodebuild -version
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        with:
+          distribution: zulu
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: iOS simulator tests
+        run: ./gradlew iosSimulatorArm64Test
+      - name: Build iosApp
+        run: xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build

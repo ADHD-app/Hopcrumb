@@ -1,0 +1,54 @@
+package com.example.steps.feature.navigation
+
+import androidx.navigation3.runtime.NavKey
+import kotlinx.serialization.Serializable
+
+/** One key per screen of plan §7.3. Sheets (T2, F2, R1, X1, P1) are not keys. */
+@Serializable sealed interface Screen : NavKey
+
+/** O1 */
+@Serializable data object Welcome : Screen
+
+/** O2 */
+@Serializable data class HowItWorks(val fromSettings: Boolean = false) : Screen
+
+/** H1 */
+@Serializable data object Home : Screen
+
+/** D1 */
+@Serializable data object BrainDump : Screen
+
+/** D2 */
+@Serializable data class ReviewTasks(val dumpId: String? = null, val fromTaskId: String? = null) : Screen
+
+/** T1 */
+@Serializable data class TaskDetail(val taskId: String, val autoBreakdown: Boolean = false) : Screen
+
+/** F1 */
+@Serializable data class Focus(val taskId: String) : Screen
+
+/** C1 */
+@Serializable data class DoneMoment(val taskId: String) : Screen
+
+/** S1 */
+@Serializable data object SettingsHome : Screen
+
+/** S2 */
+@Serializable data object SettingsAi : Screen
+
+/** S3 */
+@Serializable data object SettingsNotifications : Screen
+
+/** S4 */
+@Serializable data object SettingsAppearance : Screen
+
+/** S5 */
+@Serializable data object SettingsData : Screen
+
+/** S6 */
+@Serializable data object About : Screen
+
+@Serializable data object Licences : Screen
+
+/** Debug only (plan §6.9.1). */
+@Serializable data object EvalRunner : Screen
