@@ -5,6 +5,7 @@ import app.hopcrumb.core.domain.model.BrainDumpStatus
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.Clock
+import app.hopcrumb.core.domain.port.ExportWriter
 import app.hopcrumb.core.domain.usecase.ExportSnapshot
 import app.hopcrumb.core.domain.usecase.ExportedTask
 import app.hopcrumb.data.db.AppDatabase
@@ -30,13 +31,13 @@ class DataExporter internal constructor(
     private val io: CoroutineDispatcher,
     private val fileSystem: FileSystem = systemFileSystem,
     private val timeZone: () -> TimeZone = { TimeZone.currentSystemDefault() },
-) {
+) : ExportWriter {
     /** "Export everything (JSON)". Returns the absolute path of the written `.json` file. */
-    suspend fun writeJson(snapshot: ExportSnapshot): String =
+    override suspend fun writeJson(snapshot: ExportSnapshot): String =
         write("json", ExportFormat.json(snapshot, appVersion), snapshot.exportedAt)
 
     /** "Export as text (Markdown)". Returns the absolute path of the written `.md` file. */
-    suspend fun writeMarkdown(snapshot: ExportSnapshot): String =
+    override suspend fun writeMarkdown(snapshot: ExportSnapshot): String =
         write("md", ExportFormat.markdown(snapshot, timeZone()), snapshot.exportedAt)
 
     suspend fun exportJson(): String = writeJson(snapshot())

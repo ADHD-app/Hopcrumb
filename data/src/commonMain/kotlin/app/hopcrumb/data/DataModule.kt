@@ -5,12 +5,14 @@ import app.hopcrumb.core.common.AppDispatchers
 import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.BrainDumpRepository
 import app.hopcrumb.core.domain.port.DataEraser
+import app.hopcrumb.core.domain.port.ExportWriter
 import app.hopcrumb.core.domain.port.FocusSessionRepository
 import app.hopcrumb.core.domain.port.ReminderRepository
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.core.domain.port.StatsRepository
 import app.hopcrumb.core.domain.port.TaskRepository
 import app.hopcrumb.core.domain.port.TemplateRepository
+import app.hopcrumb.core.domain.port.TransactionRunner
 import app.hopcrumb.data.datastore.DataStoreDeviceStateRepository
 import app.hopcrumb.data.datastore.DataStoreFiles
 import app.hopcrumb.data.datastore.DataStoreSettingsRepository
@@ -32,6 +34,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 /** Koin qualifiers of the two Preferences DataStores (plan §5.3). */
@@ -49,7 +52,7 @@ val dataModule: Module = module {
 
     // Database
     single<AppDatabase> { get<RoomBuilderFactory>().create().buildHopcrumb(get<AppDispatchers>().io) }
-    single { RoomTransactionRunner(get()) }
+    single { RoomTransactionRunner(get()) } bind TransactionRunner::class
     single { StatsWriter(get<AppDatabase>().localStatsDao(), get()) }
 
     // DataStore files; one instance per file for the whole process.
@@ -89,7 +92,7 @@ val dataModule: Module = module {
         )
     }
 
-    // :data-only services (no domain port yet)
+    // Device state (domain port DeviceStateRepository; :data keeps a typealias of the same name)
     single<DeviceStateRepository> { DataStoreDeviceStateRepository(get(DataQualifiers.deviceStateStore)) }
     single {
         DataExporter(
@@ -99,7 +102,7 @@ val dataModule: Module = module {
             clock = get(),
             io = get<AppDispatchers>().io,
         )
-    }
+    } bind ExportWriter::class
 }
 
 /** Per-platform Room builder (Android needs a Context; iOS and JVM need only the path). */

@@ -1,9 +1,13 @@
 package app.hopcrumb.core.domain.port
 
+import app.hopcrumb.core.domain.model.AiGuards
 import app.hopcrumb.core.domain.model.AiTier
 import app.hopcrumb.core.domain.model.BrainDump
 import app.hopcrumb.core.domain.model.BrainDumpId
+import app.hopcrumb.core.domain.model.DeviceState
+import app.hopcrumb.core.domain.model.Entitlement
 import app.hopcrumb.core.domain.model.EpochMs
+import app.hopcrumb.core.domain.model.LocalModel
 import app.hopcrumb.core.domain.model.FocusSession
 import app.hopcrumb.core.domain.model.FocusSessionId
 import app.hopcrumb.core.domain.model.InputMethod
@@ -121,7 +125,29 @@ enum class StatCounter {
     TASKS_CREATED, TASKS_COMPLETED, STEPS_COMPLETED, MAKE_SMALLER_USES, STUCK_USES, FOCUS_SESSIONS,
 }
 
-/** Deletes every row and file the app owns ("Delete all my data"). [:data] */
+/**
+ * Deletes every row and file the app owns ("Delete all my data", AC-F11-5). Keeps the Plus purchase cache, the
+ * downloaded-model record and the AI crash guards of [DeviceState]. [:data]
+ */
 fun interface DataEraser {
     suspend fun deleteAll()
+}
+
+/**
+ * Device-local state (`device_state.preferences_pb`, plan §5.3): entitlement cache, local model record, AI guards,
+ * permission-prompt flags and the session count. Lets `:ai:core` and `:platform` use it without depending on `:data`.
+ * [:data DataStoreDeviceStateRepository]
+ */
+interface DeviceStateRepository {
+    val state: Flow<DeviceState>
+
+    /** Atomic read-modify-write of the device-state file. */
+    suspend fun update(transform: (DeviceState) -> DeviceState)
+
+    suspend fun setEntitlement(entitlement: Entitlement) = update { it.copy(entitlement = entitlement) }
+    suspend fun setLocalModel(localModel: LocalModel) = update { it.copy(localModel = localModel) }
+    suspend fun updateAiGuards(transform: (AiGuards) -> AiGuards) = update { it.copy(aiGuards = transform(it.aiGuards)) }
+
+    /** Increments [DeviceState.sessionCount] and returns the new value. */
+    suspend fun incrementSessionCount(): Int
 }

@@ -10,64 +10,16 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.hopcrumb.core.domain.model.Entitlement
-import app.hopcrumb.core.domain.model.EpochMs
 import app.hopcrumb.core.domain.model.LocalModel
-import app.hopcrumb.core.domain.model.LocalModelStatus
 import app.hopcrumb.core.domain.model.ModelFailure
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
-/**
- * Contents of `device_state.preferences_pb` (plan §5.3). Never backed up or transferred: everything here is about
- * this device (store cache, the downloaded model, crash guards, which permission prompts were shown).
- */
-data class DeviceState(
-    val entitlement: Entitlement = Entitlement(plus = false, purchasedAt = null, lastVerifiedAt = null, pending = false),
-    val localModel: LocalModel = DEFAULT_LOCAL_MODEL,
-    val aiGuards: AiGuards = AiGuards(),
-    val notificationsAsked: Boolean = false,
-    val exactAlarmCardDismissed: Boolean = false,
-    val micAsked: Boolean = false,
-    /** App sessions started on this device (Plus timing rule 1). */
-    val sessionCount: Int = 0,
-    /** `LocalStats.tasksCompleted` when the Plus card was last shown (Plus timing rule 3). */
-    val completedTasksAtLastPlusCard: Int = 0,
-) {
-    companion object {
-        val DEFAULT_LOCAL_MODEL = LocalModel(
-            status = LocalModelStatus.NOT_INSTALLED, modelId = null, version = null, sizeBytes = null,
-            downloadedBytes = 0L, sha256 = null, failure = null, installedAt = null, measuredTokensPerSec = null,
-        )
-    }
-}
-
-/** AI crash and quota guards (plan §6.3). */
-data class AiGuards(
-    /** True while a LOCAL generation runs; still true at next launch = the process died mid-generation. */
-    val generationInFlight: Boolean = false,
-    val localCrashCount: Int = 0,
-    val localDisabledByGuard: Boolean = false,
-    val platformQuotaBlockedUntil: EpochMs? = null,
-)
-
-/**
- * Device-local state. Lives in `:data`; there is no domain port for it yet, so modules that cannot depend on
- * `:data` (`:ai:core`, `:platform`) need one added to `:core:domain` before they can use it.
- */
-interface DeviceStateRepository {
-    val state: Flow<DeviceState>
-
-    /** Atomic read-modify-write of the device-state file. */
-    suspend fun update(transform: (DeviceState) -> DeviceState)
-
-    suspend fun setEntitlement(entitlement: Entitlement) = update { it.copy(entitlement = entitlement) }
-    suspend fun setLocalModel(localModel: LocalModel) = update { it.copy(localModel = localModel) }
-    suspend fun updateAiGuards(transform: (AiGuards) -> AiGuards) = update { it.copy(aiGuards = transform(it.aiGuards)) }
-
-    /** Increments [DeviceState.sessionCount] and returns the new value. */
-    suspend fun incrementSessionCount(): Int
-}
+/** The device-state model and port live in `:core:domain` (so `:ai:core` and `:platform` can use them). */
+typealias DeviceState = app.hopcrumb.core.domain.model.DeviceState
+typealias AiGuards = app.hopcrumb.core.domain.model.AiGuards
+typealias DeviceStateRepository = app.hopcrumb.core.domain.port.DeviceStateRepository
 
 internal class DataStoreDeviceStateRepository(private val store: DataStore<Preferences>) : DeviceStateRepository {
     override val state: Flow<DeviceState> = store.data.map { it.toDeviceState() }.distinctUntilChanged()

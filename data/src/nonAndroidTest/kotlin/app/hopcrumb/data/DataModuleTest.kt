@@ -7,12 +7,15 @@ import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.BrainDumpRepository
 import app.hopcrumb.core.domain.port.Clock
 import app.hopcrumb.core.domain.port.DataEraser
+import app.hopcrumb.core.domain.port.ExportWriter
 import app.hopcrumb.core.domain.port.FocusSessionRepository
 import app.hopcrumb.core.domain.port.ReminderRepository
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.core.domain.port.StatsRepository
 import app.hopcrumb.core.domain.port.TaskRepository
 import app.hopcrumb.core.domain.port.TemplateRepository
+import app.hopcrumb.core.domain.port.TransactionRunner
+import app.hopcrumb.core.domain.port.DeviceStateRepository as DeviceStatePort
 import app.hopcrumb.data.datastore.DeviceStateRepository
 import app.hopcrumb.data.db.AppDatabase
 import app.hopcrumb.data.export.DataExporter
@@ -67,8 +70,10 @@ class DataModuleTest {
         k.get<SettingsRepository>().update { it.copy(haptics = false) }
         assertEquals(false, k.get<SettingsRepository>().settings.first().haptics)
         assertEquals(1, k.get<DeviceStateRepository>().incrementSessionCount())
-        k.get<RoomTransactionRunner>()
-        k.get<DataExporter>()
+        assertEquals(2, k.get<DeviceStatePort>().incrementSessionCount())
+        assertTrue(k.get<TransactionRunner>() === k.get<RoomTransactionRunner>())
+        assertEquals(42, k.get<TransactionRunner>().inTransaction { 42 })
+        assertTrue(k.get<ExportWriter>() === k.get<DataExporter>())
         k.get<DataEraser>().deleteAll()
         assertTrue(k.get<TaskRepository>().observeTasks().first().isEmpty())
     }

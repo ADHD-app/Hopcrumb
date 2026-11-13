@@ -4,15 +4,16 @@ import androidx.room3.withWriteTransaction
 import app.hopcrumb.core.domain.model.AiTier
 import app.hopcrumb.core.domain.port.Clock
 import app.hopcrumb.core.domain.port.StatCounter
+import app.hopcrumb.core.domain.port.TransactionRunner
 import app.hopcrumb.data.db.AppDatabase
 import app.hopcrumb.data.db.LocalStatsDao
 
 /**
  * Runs [block] in one SQLite write transaction. Every repository call made inside it (and every DAO call) joins the
- * same transaction; nested calls become savepoints. Shaped to implement a domain `TransactionRunner` port.
+ * same transaction; nested calls become savepoints. Implements the domain [TransactionRunner] port.
  */
-class RoomTransactionRunner(private val db: AppDatabase) {
-    suspend fun <R> inTransaction(block: suspend () -> R): R = db.withWriteTransaction { block() }
+class RoomTransactionRunner(private val db: AppDatabase) : TransactionRunner {
+    override suspend fun <R> inTransaction(block: suspend () -> R): R = db.withWriteTransaction { block() }
 }
 
 /**
