@@ -1,0 +1,76 @@
+package app.hopcrumb.platform
+
+import kotlinx.coroutines.flow.StateFlow
+
+/*
+ * UI-side capabilities (plan §4.2 `:platform`, §4.4). `:feature` ViewModels depend on these interfaces only;
+ * Android and iOS implementations are bound in `platformModule`. Contract owner: orchestrator. Implementations may
+ * add members only after agreeing with the ViewModel side.
+ */
+
+/** Short haptic cues. No-op when the user turned haptics off (the caller checks `Settings.haptics`). */
+interface Haptics {
+    fun stepDone()
+    fun taskDone()
+    fun tick()
+}
+
+/** In-app chime (foreground only; the timer-end chime in the background comes from the notification channel, D-28). */
+interface SoundPlayer {
+    fun playTimerEnd()
+    fun playCelebration()
+}
+
+/** Keeps the screen on while Focus is visible (`Settings.keepScreenOnInFocus`). */
+interface KeepScreenOn {
+    fun set(enabled: Boolean)
+}
+
+/** Hands an already written export file to the system (Android: Storage Access Framework create-document; iOS: document picker / share sheet). */
+interface FileExporter {
+    suspend fun export(sourcePath: String, suggestedName: String, mimeType: String): ExportOutcome
+}
+
+enum class ExportOutcome { SAVED, CANCELLED, FAILED }
+
+/** Leaves the app for the system: dialler, SMS, e-mail, browser, settings pages. Each returns false when nothing can handle it. */
+interface ExternalActions {
+    fun dial(number: String): Boolean
+    fun sms(number: String): Boolean
+    fun email(to: String, subject: String, body: String): Boolean
+    fun openUrl(url: String): Boolean
+    fun openNotificationSettings(): Boolean
+    fun openExactAlarmSettings(): Boolean
+    fun openBatterySettings(): Boolean
+    fun openAppStoreListing(): Boolean
+}
+
+/** Runtime permission prompts that need an Activity / UIApplication. */
+interface PermissionRequester {
+    /** Shows the system notification prompt (Android 13+, iOS). Returns true when granted. */
+    suspend fun requestNotifications(): Boolean
+}
+
+/** In-app review (plan §7.6 rating prompt). Never throws; silently does nothing when unavailable. */
+interface ReviewPrompter {
+    suspend fun request()
+}
+
+/** On-device speech recognition (cut line, OD-15). `isAvailable` is false where only network recognition exists. */
+interface SpeechToText {
+    val isAvailable: StateFlow<Boolean>
+    suspend fun listen(onPartial: (String) -> Unit): SpeechResult
+    fun stop()
+}
+
+sealed interface SpeechResult {
+    data class Text(val text: String) : SpeechResult
+    data object PermissionDenied : SpeechResult
+    data object Unavailable : SpeechResult
+    data class Error(val message: String) : SpeechResult
+}
+
+/** Copies plain text to the clipboard ("Copy summary" in Your data). */
+interface Clipboard {
+    fun copy(text: String)
+}
