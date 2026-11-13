@@ -5,129 +5,133 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /*
- * Palette: calm, low-stimulation, high contrast (plan §7.1).
- * - Warm paper background, a muted teal as the only accent, slate secondary, soft amber tertiary.
- * - Body text ≥ 4.5:1 against every surface; outlines, icons and the timer ring ≥ 3:1.
+ * Hopcrumb brand palette (branding/BRAND-GUIDE.md): Ink, Coral, Peach, Butter, Cream, Sage.
+ *
+ * Contrast rules kept from plan §7.1 and the brand guide:
+ * - Body text ≥ 4.5:1 on every surface; outlines, icons, the timer ring and check marks ≥ 3:1.
+ * - Brand Coral (#FF7A50) is a FILL colour: it is only 2.4:1 on Cream, so it never carries text on light
+ *   surfaces. Coral buttons carry Ink text (5.1:1). Text-coloured accents on light surfaces use [Palette.CoralText].
+ * - White on Coral fails AA and is never used.
  * - Red (`error`) is reserved for destructive buttons. Nothing about progress, time or skipping is ever red.
  */
-internal object Palette {
-    // Light
-    val Teal40 = Color(0xFF2B6A64) // 6.1:1 on Paper98
-    val Teal90 = Color(0xFFCDE9E4)
-    val Teal10 = Color(0xFF062B28)
-    val Slate40 = Color(0xFF4C5A70)
-    val Slate90 = Color(0xFFDCE3F0)
-    val Slate10 = Color(0xFF0E1B2C)
-    val Amber40 = Color(0xFF725616)
-    val Amber90 = Color(0xFFF7E3B8)
-    val Amber10 = Color(0xFF261A00)
-    val Paper98 = Color(0xFFF8F6F1)
-    val Paper96 = Color(0xFFF2EFE9)
-    val Paper94 = Color(0xFFEDEAE3)
-    val Paper92 = Color(0xFFE7E4DD)
-    val Paper90 = Color(0xFFE1DED6)
-    val Ink10 = Color(0xFF1C1C1A)
-    val Ink30 = Color(0xFF464540) // 8.9:1 on Paper98
-    val Ink50 = Color(0xFF75736B) // 4.6:1 on Paper98 (outline, ≥ 3:1)
-    val Ink80 = Color(0xFFCBC7BD)
-    val Red40 = Color(0xFFAD2B22)
+object Palette {
+    // Brand
+    val Ink = Color(0xFF17324A)
+    val InkDeep = Color(0xFF132A3D)
+    val InkSoft = Color(0xFF1E3D57)
+    val Coral = Color(0xFFFF7A50)
+    val CoralDark = Color(0xFFE2603A) // 3.3:1 on Cream: rings, check boxes, focus outlines
+    val CoralText = Color(0xFFB8431C) // 5.1:1 on Cream: links, text buttons
+    val Peach = Color(0xFFFFB08A)
+    val PeachSoft = Color(0xFFFFE3D4)
+    val Butter = Color(0xFFFFD166)
+    val ButterSoft = Color(0xFFFFF0C7)
+    val ButterText = Color(0xFF7A5600) // 6:1 on Cream
+    val Cream = Color(0xFFFFF6EC)
+    val Sage = Color(0xFF8FBFA3)
+    val SageSoft = Color(0xFFDDEEE3)
+    val SageText = Color(0xFF2F6E4C) // 5.6:1 on Cream
+    val White = Color(0xFFFFFFFF)
 
-    // Dark
-    val Teal80 = Color(0xFF93D3C9)
-    val Teal20 = Color(0xFF003732)
-    val Teal30 = Color(0xFF1C4F49)
-    val Slate80 = Color(0xFFBAC7DE)
-    val Slate20 = Color(0xFF243142)
-    val Slate30 = Color(0xFF3A4759)
-    val Amber80 = Color(0xFFE6C47A)
-    val Amber20 = Color(0xFF3F2E00)
-    val Amber30 = Color(0xFF5A4300)
-    val Night6 = Color(0xFF121413)
-    val Night10 = Color(0xFF1A1C1B)
-    val Night12 = Color(0xFF1E201F)
-    val Night17 = Color(0xFF292B29)
-    val Night22 = Color(0xFF333634)
-    val Night24 = Color(0xFF383B39)
-    val Fog90 = Color(0xFFE4E2DD) // 13:1 on Night6
-    val Fog80 = Color(0xFFC8C6BE) // 10:1 on Night6
-    val Fog60 = Color(0xFF928F87) // 5.6:1 on Night6
-    val Fog30 = Color(0xFF474641)
-    val Red80 = Color(0xFFF2B8B2)
-    val Red20 = Color(0xFF601410)
+    // Light neutrals (warm, derived from Cream)
+    val Cream96 = Color(0xFFFFF0E2)
+    val Cream93 = Color(0xFFFCEAD9)
+    val Cream90 = Color(0xFFF7E3D0)
+    val Cream87 = Color(0xFFF2DCC7)
+    val Line = Color(0xFFE9D7C4)
+    val InkMuted = Color(0xFF4A5E70) // 6.3:1 on Cream
+    val InkOutline = Color(0xFF6F7F8C) // 3.9:1 on Cream
+
+    // Dark neutrals (derived from Ink)
+    val Night = Color(0xFF0E1F2E)
+    val Night10 = Color(0xFF122636)
+    val Night14 = Color(0xFF162D40)
+    val Night18 = Color(0xFF1B354B)
+    val Night22 = Color(0xFF213E56)
+    val Night26 = Color(0xFF284862)
+    val Mist = Color(0xFFC9D5DF) // 11:1 on Night
+    val MistOutline = Color(0xFF8599AA) // 5.6:1 on Night
+    val NightLine = Color(0xFF2E4C66)
+
+    val Red40 = Color(0xFFB3261E)
+    val Red80 = Color(0xFFFFB4A9)
 }
 
 internal val LightColors: ColorScheme = lightColorScheme(
-    primary = Palette.Teal40,
-    onPrimary = Color.White,
-    primaryContainer = Palette.Teal90,
-    onPrimaryContainer = Palette.Teal10,
-    secondary = Palette.Slate40,
-    onSecondary = Color.White,
-    secondaryContainer = Palette.Slate90,
-    onSecondaryContainer = Palette.Slate10,
-    tertiary = Palette.Amber40,
-    onTertiary = Color.White,
-    tertiaryContainer = Palette.Amber90,
-    onTertiaryContainer = Palette.Amber10,
-    background = Palette.Paper98,
-    onBackground = Palette.Ink10,
-    surface = Palette.Paper98,
-    onSurface = Palette.Ink10,
-    surfaceVariant = Palette.Paper92,
-    onSurfaceVariant = Palette.Ink30,
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Palette.Paper96,
-    surfaceContainer = Palette.Paper94,
-    surfaceContainerHigh = Palette.Paper92,
-    surfaceContainerHighest = Palette.Paper90,
-    outline = Palette.Ink50,
-    outlineVariant = Palette.Ink80,
+    primary = Palette.CoralText,
+    onPrimary = Palette.White,
+    primaryContainer = Palette.Coral,
+    onPrimaryContainer = Palette.Ink,
+    secondary = Palette.Ink,
+    onSecondary = Palette.Cream,
+    secondaryContainer = Color(0xFFE2EBF2),
+    onSecondaryContainer = Palette.Ink,
+    tertiary = Palette.ButterText,
+    onTertiary = Palette.White,
+    tertiaryContainer = Palette.Butter,
+    onTertiaryContainer = Palette.Ink,
+    background = Palette.Cream,
+    onBackground = Palette.Ink,
+    surface = Palette.Cream,
+    onSurface = Palette.Ink,
+    surfaceVariant = Palette.Cream90,
+    onSurfaceVariant = Palette.InkMuted,
+    surfaceTint = Palette.Coral,
+    surfaceContainerLowest = Palette.White,
+    surfaceContainerLow = Palette.Cream96,
+    surfaceContainer = Palette.Cream93,
+    surfaceContainerHigh = Palette.Cream90,
+    surfaceContainerHighest = Palette.Cream87,
+    outline = Palette.InkOutline,
+    outlineVariant = Palette.Line,
     error = Palette.Red40,
-    onError = Color.White,
+    onError = Palette.White,
     errorContainer = Color(0xFFFFDAD5),
     onErrorContainer = Color(0xFF410001),
-    inverseSurface = Color(0xFF31302D),
-    inverseOnSurface = Color(0xFFF3F0EA),
-    inversePrimary = Palette.Teal80,
+    inverseSurface = Palette.Ink,
+    inverseOnSurface = Palette.Cream,
+    inversePrimary = Palette.Coral,
     scrim = Color.Black,
 )
 
 internal val DarkColors: ColorScheme = darkColorScheme(
-    primary = Palette.Teal80,
-    onPrimary = Palette.Teal20,
-    primaryContainer = Palette.Teal30,
-    onPrimaryContainer = Palette.Teal90,
-    secondary = Palette.Slate80,
-    onSecondary = Palette.Slate20,
-    secondaryContainer = Palette.Slate30,
-    onSecondaryContainer = Palette.Slate90,
-    tertiary = Palette.Amber80,
-    onTertiary = Palette.Amber20,
-    tertiaryContainer = Palette.Amber30,
-    onTertiaryContainer = Palette.Amber90,
-    background = Palette.Night6,
-    onBackground = Palette.Fog90,
-    surface = Palette.Night6,
-    onSurface = Palette.Fog90,
+    primary = Palette.Coral, // 6.2:1 on Night
+    onPrimary = Palette.Ink,
+    primaryContainer = Palette.Coral,
+    onPrimaryContainer = Palette.Ink,
+    secondary = Color(0xFFBFD4E6),
+    onSecondary = Palette.Ink,
+    secondaryContainer = Palette.Night26,
+    onSecondaryContainer = Palette.Cream,
+    tertiary = Palette.Butter,
+    onTertiary = Palette.Ink,
+    tertiaryContainer = Palette.Butter,
+    onTertiaryContainer = Palette.Ink,
+    background = Palette.Night,
+    onBackground = Palette.Cream,
+    surface = Palette.Night,
+    onSurface = Palette.Cream,
     surfaceVariant = Palette.Night22,
-    onSurfaceVariant = Palette.Fog80,
-    surfaceContainerLowest = Color(0xFF0D0F0E),
+    onSurfaceVariant = Palette.Mist,
+    surfaceTint = Palette.Coral,
+    surfaceContainerLowest = Color(0xFF0A1824),
     surfaceContainerLow = Palette.Night10,
-    surfaceContainer = Palette.Night12,
-    surfaceContainerHigh = Palette.Night17,
+    surfaceContainer = Palette.Night14,
+    surfaceContainerHigh = Palette.Night18,
     surfaceContainerHighest = Palette.Night22,
-    outline = Palette.Fog60,
-    outlineVariant = Palette.Fog30,
+    outline = Palette.MistOutline,
+    outlineVariant = Palette.NightLine,
     error = Palette.Red80,
-    onError = Palette.Red20,
-    errorContainer = Color(0xFF8C1D18),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF93000A),
     onErrorContainer = Color(0xFFFFDAD5),
-    inverseSurface = Palette.Fog90,
-    inverseOnSurface = Color(0xFF31302D),
-    inversePrimary = Palette.Teal40,
+    inverseSurface = Palette.Cream,
+    inverseOnSurface = Palette.Ink,
+    inversePrimary = Palette.CoralText,
     scrim = Color.Black,
 )
 
@@ -138,28 +142,81 @@ data class HopcrumbExtendedColors(
     val timerTrack: Color,
     /** The ring, in normal time and in overtime alike (AC-F6-6: overtime keeps the same colour). */
     val timerRing: Color,
+    /** Second stop of the ring's sweep gradient (decorative; the ring stays ≥ 3:1 at both ends). */
+    val timerRingEnd: Color,
     /** Skeleton placeholder fill. */
     val skeleton: Color,
     /** Highlight swept over the skeleton when motion is allowed. */
     val skeletonHighlight: Color,
     /** Check mark of a done step. */
     val doneMark: Color,
-)
+    /** Calm/success fill (Sage) and the text that sits on it. */
+    val success: Color,
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    /** Butter "step" accent: crumbs, badges, counters. */
+    val crumb: Color,
+    val onCrumb: Color,
+    /** Soft peach wash behind hero areas. */
+    val heroWash: Color,
+    /** Card surface that floats above the background. */
+    val card: Color,
+    /** Hairline border of cards. */
+    val cardBorder: Color,
+    /** Brand gradient stops for hero headers and the onboarding backdrop. */
+    val gradientTop: Color,
+    val gradientBottom: Color,
+    /** Confetti colours for celebrations (decorative only). */
+    val confetti: List<Color>,
+    /** `true` in the dark theme (for components that swap mascot or loader variants). */
+    val isDark: Boolean,
+) {
+    /** Vertical brand backdrop: a soft wash that fades into the background. */
+    val heroBrush: Brush get() = Brush.verticalGradient(listOf(gradientTop, gradientBottom))
+}
+
+private val ConfettiColors = listOf(Palette.Coral, Palette.Butter, Palette.Peach, Palette.Sage, Palette.CoralDark)
 
 internal val LightExtendedColors = HopcrumbExtendedColors(
-    timerTrack = Palette.Paper90,
-    timerRing = Palette.Teal40,
-    skeleton = Palette.Paper92,
-    skeletonHighlight = Palette.Paper96,
-    doneMark = Palette.Teal40,
+    timerTrack = Palette.Cream87,
+    timerRing = Palette.CoralDark,
+    timerRingEnd = Palette.CoralText,
+    skeleton = Palette.Cream90,
+    skeletonHighlight = Palette.Cream96,
+    doneMark = Palette.SageText,
+    success = Palette.Sage,
+    successContainer = Palette.SageSoft,
+    onSuccessContainer = Palette.Ink,
+    crumb = Palette.Butter,
+    onCrumb = Palette.Ink,
+    heroWash = Palette.PeachSoft,
+    card = Palette.White,
+    cardBorder = Palette.Line,
+    gradientTop = Palette.PeachSoft,
+    gradientBottom = Palette.Cream,
+    confetti = ConfettiColors,
+    isDark = false,
 )
 
 internal val DarkExtendedColors = HopcrumbExtendedColors(
-    timerTrack = Palette.Night24,
-    timerRing = Palette.Teal80,
-    skeleton = Palette.Night17,
-    skeletonHighlight = Palette.Night24,
-    doneMark = Palette.Teal80,
+    timerTrack = Palette.Night26,
+    timerRing = Palette.Coral,
+    timerRingEnd = Palette.Butter,
+    skeleton = Palette.Night18,
+    skeletonHighlight = Palette.Night26,
+    doneMark = Palette.Sage,
+    success = Palette.Sage,
+    successContainer = Color(0xFF1F4A37),
+    onSuccessContainer = Palette.Cream,
+    crumb = Palette.Butter,
+    onCrumb = Palette.Ink,
+    heroWash = Palette.Night18,
+    card = Palette.Night14,
+    cardBorder = Palette.NightLine,
+    gradientTop = Palette.InkSoft,
+    gradientBottom = Palette.Night,
+    confetti = ConfettiColors,
+    isDark = true,
 )
 
 internal val LocalHopcrumbExtendedColors = staticCompositionLocalOf { LightExtendedColors }

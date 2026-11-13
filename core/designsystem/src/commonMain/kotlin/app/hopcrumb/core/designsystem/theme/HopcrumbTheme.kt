@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.TextStyle
 import app.hopcrumb.core.domain.model.ThemeMode
 
 /**
@@ -15,13 +16,15 @@ import app.hopcrumb.core.domain.model.ThemeMode
  */
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
+internal val LocalTimerDigits = staticCompositionLocalOf { TextStyle.Default }
+
 /** Reads the platform's reduced-motion setting. */
 @Composable
 internal expect fun systemReducedMotion(): Boolean
 
 /**
- * App theme: Material 3 with the Hopcrumb palette, typography and shapes, the extended colours and the
- * reduced-motion flag. Light and dark; `ThemeMode.SYSTEM` follows the system.
+ * App theme: Material 3 with the Hopcrumb brand palette (Ink, Coral, Butter, Cream), Fredoka + Nunito, rounded
+ * shapes, the extended colours and the reduced-motion flag. Light and dark; `ThemeMode.SYSTEM` follows the system.
  *
  * @param reducedMotion override for tests and previews; `null` reads the system setting.
  */
@@ -40,10 +43,11 @@ fun HopcrumbTheme(
     CompositionLocalProvider(
         LocalHopcrumbExtendedColors provides if (dark) DarkExtendedColors else LightExtendedColors,
         LocalReducedMotion provides motionOff,
+        LocalTimerDigits provides timerDigitsStyle(),
     ) {
         MaterialTheme(
             colorScheme = if (dark) DarkColors else LightColors,
-            typography = HopcrumbTypography,
+            typography = hopcrumbTypography(),
             shapes = HopcrumbShapes,
             content = content,
         )
@@ -58,6 +62,6 @@ object HopcrumbTheme {
     val reducedMotion: Boolean
         @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
 
-    val timerDigits
-        @Composable @ReadOnlyComposable get() = TimerDigitsStyle
+    val timerDigits: TextStyle
+        @Composable @ReadOnlyComposable get() = LocalTimerDigits.current
 }

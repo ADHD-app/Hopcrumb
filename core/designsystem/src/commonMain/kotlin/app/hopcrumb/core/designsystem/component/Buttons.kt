@@ -1,5 +1,7 @@
 package app.hopcrumb.core.designsystem.component
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -18,12 +20,15 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.hopcrumb.core.designsystem.brand.pressScale
+import app.hopcrumb.core.designsystem.theme.PillShape
 import app.hopcrumb.core.designsystem.theme.Sizes
 import app.hopcrumb.core.designsystem.theme.Spacing
 
@@ -46,12 +51,23 @@ fun PrimaryButton(
     fillWidth: Boolean = true,
     icon: ImageVector? = null,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.then(if (fillWidth) Modifier.fillMaxWidth() else Modifier).heightIn(min = minHeight),
+        modifier = modifier
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
+            .heightIn(min = minHeight)
+            .pressScale(interaction),
         contentPadding = ButtonPadding,
-        shape = MaterialTheme.shapes.large,
+        shape = PillShape,
+        // Brand: Coral fill with Ink text (5.1:1); never white on coral.
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp, pressedElevation = 0.dp),
+        interactionSource = interaction,
     ) {
         ButtonContent(text = text, icon = icon, loading = loading, style = MaterialTheme.typography.titleMedium)
     }
@@ -73,12 +89,16 @@ fun SecondaryButton(
     minHeight: Dp = Sizes.minTouch,
     icon: ImageVector? = null,
 ) {
+    val interaction = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.heightIn(min = minHeight),
+        modifier = modifier.heightIn(min = minHeight).pressScale(interaction),
         contentPadding = ButtonPadding,
-        shape = MaterialTheme.shapes.large,
+        shape = PillShape,
+        border = BorderStroke(1.5.dp, if (enabled) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.outlineVariant),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        interactionSource = interaction,
     ) {
         ButtonContent(text = text, icon = icon, loading = false, style = MaterialTheme.typography.labelLarge)
     }
@@ -98,6 +118,7 @@ fun TertiaryButton(
         enabled = enabled,
         modifier = modifier.heightIn(min = Sizes.minTouch),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        shape = PillShape,
     ) {
         ButtonContent(text = text, icon = icon, loading = false, style = MaterialTheme.typography.labelLarge)
     }
@@ -115,7 +136,7 @@ fun DestructiveButton(text: String, onClick: () -> Unit, modifier: Modifier = Mo
             contentColor = MaterialTheme.colorScheme.onError,
         ),
         contentPadding = ButtonPadding,
-        shape = MaterialTheme.shapes.large,
+        shape = PillShape,
     ) {
         ButtonContent(text = text, icon = null, loading = false, style = MaterialTheme.typography.titleMedium)
     }
