@@ -9,6 +9,9 @@ val includeNano = providers.gradleProperty("hopcrumb.includeNano").map(String::t
 val localTierEnabled = providers.gradleProperty("hopcrumb.localTierEnabled").map(String::toBoolean).getOrElse(true)
 val modelDelivery = providers.gradleProperty("hopcrumb.modelDelivery").getOrElse("aipack")
 
+// Llamatik native libraries (whisper is DT_NEEDED by llama_jni, libomp by ggml-base: all-or-nothing per ABI).
+val llamatikLibs = listOf("libllama*.so", "libggml*.so", "libwhisper.so", "libomp.so")
+
 android {
     namespace = "app.hopcrumb"
     defaultConfig {
@@ -25,10 +28,27 @@ android {
         compose = true
         buildConfig = true
     }
+    packaging {
+        jniLibs {
+            // RESULTS.md "Android packaging": libparakeet.so is never loaded (not DT_NEEDED, no System.loadLibrary).
+            excludes += "**/libparakeet.so"
+            // LOCAL requires arm64 (§6.3.2), so 32-bit ABIs keep the app (NONE tier) but drop Llamatik (~100 MB).
+            for (abi in listOf("armeabi-v7a", "x86")) {
+                excludes += llamatikLibs.map { "lib/$abi/$it" }
+            }
+        }
+    }
     sourceSets {
         getByName("main") {
             kotlin.directories += if (includeNano) "src/nano/kotlin" else "src/noNano/kotlin"
         }
+    }
+}
+
+// Release only: x86_64 devices are not arm64 either; debug keeps x86_64 Llamatik for emulator tests.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { v ->
+        llamatikLibs.forEach { v.packaging.jniLibs.excludes.add("lib/x86_64/$it") }
     }
 }
 

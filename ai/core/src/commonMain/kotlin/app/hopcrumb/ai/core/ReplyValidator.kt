@@ -168,7 +168,7 @@ class ReplyValidator(private val safety: SafetyChecker = SafetyChecker()) {
 
         private val WHITESPACE = Regex("\\s+")
         private val LEADING_MARKER = Regex(
-            "^(?:step\\s*\\d+\\s*[:.)\\-–]?(?=\\s|$)|\\d{1,2}[.):](?=\\s|$)|\\d{1,2}\\s+[-–](?=\\s)|[-*–—](?=\\s)|[•·▪◦])",
+            "^(?:step\\s*\\d+\\s*[.:)\\-–]?(?=\\s|$)|\\d{1,2}[.):](?=\\s|$)|\\d{1,2}\\s+[-–](?=\\s)|[-*–—](?=\\s)|[•·▪◦])",
             RegexOption.IGNORE_CASE,
         )
         private val LEADING_FILLER = Regex(
