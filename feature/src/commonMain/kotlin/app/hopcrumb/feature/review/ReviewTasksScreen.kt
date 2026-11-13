@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
+import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
 import app.hopcrumb.core.designsystem.component.HopcrumbTopBar
 import app.hopcrumb.core.designsystem.component.LabeledIconButton
 import app.hopcrumb.core.designsystem.component.NoticeCard
@@ -189,7 +190,7 @@ private fun ReviewRowItem(
                 onClick = { menuOpen = true },
                 modifier = Modifier.testTag("review_task_menu_$index"),
             )
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.exposeTestTagsInWindow()) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.review_split)) },
                     onClick = {

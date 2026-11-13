@@ -149,8 +149,9 @@ private fun TimeDialog(initialMinuteOfDay: Int, onSet: (Int) -> Unit, onDismiss:
     )
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.exposeTestTagsInWindow(),
         title = { Text(stringResource(Res.string.settings_time_pick_title)) },
-        text = { TimeInput(state = pickerState, modifier = Modifier.exposeTestTagsInWindow().testTag("settings_time_input")) },
+        text = { TimeInput(state = pickerState, modifier = Modifier.testTag("settings_time_input")) },
         confirmButton = {
             TextButton(
                 onClick = { onSet(pickerState.hour * 60 + pickerState.minute) },

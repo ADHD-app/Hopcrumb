@@ -10,7 +10,8 @@ import { claudeCode } from '@e2e-dev/acp';
 // from the package, so only the package is needed. Debug builds carry the
 // applicationIdSuffix ".debug" (plan §0.5); set E2E_ANDROID_RELEASE=1 to test a release build.
 const androidId = process.env.E2E_ANDROID_RELEASE ? 'app.hopcrumb' : 'app.hopcrumb.debug';
-const iosId = 'app.hopcrumb';
+// iOS Debug builds use app.hopcrumb.debug too (iosApp/project.yml); E2E_IOS_RELEASE=1 tests a Release build.
+const iosId = process.env.E2E_IOS_RELEASE ? 'app.hopcrumb' : 'app.hopcrumb.debug';
 
 export default {
   projectId: 'hopcrumb-e2e',
@@ -25,8 +26,9 @@ export default {
     },
     {
       name: 'ios',
-      // E2E_IOS_DEVICE: a simulator name/UDID or a connected iPhone's name.
-      engine: mobile({ platform: 'ios', device: process.env.E2E_IOS_DEVICE }),
+      // E2E_IOS_DEVICE: a simulator name/UDID or a connected iPhone's name. Defaults to the project simulator so a
+      // run never lands on a paired phone by accident (a connected iPhone counts as "booted" for agent-device).
+      engine: mobile({ platform: 'ios', device: process.env.E2E_IOS_DEVICE ?? 'Hopcrumb iPhone 17' }),
       app: { bundleId: iosId, appPath: process.env.E2E_IOS_APP },
     },
   ],

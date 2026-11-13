@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -92,5 +93,15 @@ class ReviewTasksScreenTest : UiTest() {
         onNodeWithTag("review_snackbar_action").performClick()
 
         assertTrue(events.events.contains(ReviewEvent.Undo(7)))
+    }
+
+    @Test
+    fun undo_barSitsAboveTheSaveButton() = uiTest {
+        setThemedContent { ReviewTasksScreen(ReviewSamples.withUndo, EventRecorder()) }
+
+        // The snackbar must never cover the primary action of the bottom bar (found by the e2e suite).
+        val snackbar = onNodeWithTag("review_snackbar").getUnclippedBoundsInRoot()
+        val save = onNodeWithTag("review_save_button").getUnclippedBoundsInRoot()
+        assertTrue(snackbar.bottom <= save.top, "snackbar bottom ${snackbar.bottom} overlaps save top ${save.top}")
     }
 }

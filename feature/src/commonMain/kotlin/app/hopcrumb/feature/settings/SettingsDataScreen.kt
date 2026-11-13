@@ -177,12 +177,13 @@ private fun DeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onCancel,
+        modifier = Modifier.exposeTestTagsInWindow(),
         title = { Text(title) },
-        text = { Text(body, modifier = Modifier.exposeTestTagsInWindow()) },
+        text = { Text(body) },
         confirmButton = {
             TextButton(
                 onClick = onConfirm,
-                modifier = Modifier.heightIn(min = 48.dp).exposeTestTagsInWindow().testTag(confirmTag),
+                modifier = Modifier.heightIn(min = 48.dp).testTag(confirmTag),
             ) { Text(confirm, color = MaterialTheme.colorScheme.error) }
         },
         dismissButton = {

@@ -32,4 +32,5 @@ OUT today (later phases): Play Billing / StoreKit / Plus content, voice input, L
 - Every user-facing string in `:core:designsystem` resources; accessibility rules of plan §7.1 apply.
 - Add stable test tags / content descriptions on interactive elements (`Modifier.testTag("...")` + `semantics { testTagsAsResourceId = true }` at the root on Android) so e2e can locate them. Tag naming: `screen_element`, e.g. `home_add_button`, `dump_text_field`, `focus_done_button`.
 - No analytics/crash SDKs, nothing from plan §3.3.
+- **Android testing runs on the user's real phone (USB or wireless adb), never an emulator.** Current phone: Pixel 6a, serial `2B171JEGR11436`, Android 17 / API 37, ~6 GB RAM. Always pass `-s <serial>` / `ANDROID_SERIAL`; only clear or uninstall `app.hopcrumb.debug`; never change other apps or global settings. iOS uses the simulator until the user's iPhone is set up (always set `E2E_IOS_DEVICE` so runs never land on the paired phone by accident).
 - Commit your work with git when your task is green (message prefix = your area, e.g. `data: …`).

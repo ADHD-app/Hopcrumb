@@ -95,11 +95,11 @@ fun SettingsAiScreen(state: SettingsAiUiState, onEvent: (SettingsAiEvent) -> Uni
     state.mobileDataConfirmBytes?.let { bytes ->
         AlertDialog(
             onDismissRequest = { onEvent(SettingsAiEvent.DismissMobileDataDownload) },
+            modifier = Modifier.exposeTestTagsInWindow(),
             title = { Text(stringResource(Res.string.settings_ai_mobile_data_title)) },
             text = {
                 Text(
                     stringResource(Res.string.settings_ai_mobile_data_body, formatMb(bytes)),
-                    modifier = Modifier.exposeTestTagsInWindow(),
                 )
             },
             confirmButton = {

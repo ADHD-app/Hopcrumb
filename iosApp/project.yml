@@ -42,12 +42,20 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         CODE_SIGN_STYLE: Automatic
+        # Personal development team (free provisioning) for simulator and device builds.
+        DEVELOPMENT_TEAM: AF97PVM7U3
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         FRAMEWORK_SEARCH_PATHS: $(inherited) $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
         OTHER_LDFLAGS: $(inherited) -framework Shared
         # Kotlin/Native builds iosSimulatorArm64 only (no iosX64, plan §3.1).
         "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
+      configs:
+        # Debug builds carry ".debug" like Android's applicationIdSuffix (plan §0.5); Release keeps app.hopcrumb.
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: app.hopcrumb.debug
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: app.hopcrumb
     preBuildScripts:
       - name: Compile Kotlin Framework
         basedOnDependencyAnalysis: false

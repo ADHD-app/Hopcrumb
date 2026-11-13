@@ -35,7 +35,8 @@ import org.jetbrains.compose.resources.stringResource
 /**
  * Screen frame used by every screen: background, safe-drawing insets (edge-to-edge, IME included so the bottom bar
  * rides above the keyboard), optional top bar, content, optional fixed bottom bar (where the primary action lives,
- * plan §7.1) and an overlay slot for the snackbar host. The root carries the screen's test tag.
+ * plan §7.1) and an overlay slot for the snackbar host, laid over the content above the bottom bar so it never
+ * covers the primary action. The root carries the screen's test tag.
  */
 @Composable
 fun ScreenScaffold(
@@ -55,10 +56,11 @@ fun ScreenScaffold(
                     contentAlignment = Alignment.TopCenter,
                 ) {
                     Box(Modifier.widthIn(max = Sizes.maxContentWidth).fillMaxSize(), content = content)
+                    // Over the content but above the bottom bar, so a snackbar never hides the primary action.
+                    overlay?.invoke(this)
                 }
                 if (bottomBar != null) BottomActionBar(content = bottomBar)
             }
-            overlay?.invoke(this)
         }
     }
 }

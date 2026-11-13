@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
 import app.hopcrumb.core.designsystem.component.HopcrumbTopBar
 import app.hopcrumb.core.designsystem.component.LabeledIconButton
 import app.hopcrumb.core.designsystem.component.NavigationRow
@@ -359,7 +360,7 @@ private fun TaskRow(item: HomeTaskItem, section: HomeSection, index: Int, onEven
                     onClick = { menuOpen = true },
                     modifier = Modifier.testTag("home_row_menu_$index"),
                 )
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.exposeTestTagsInWindow()) {
                     DropdownMenuItem(
                         text = { Text(stringResource(Res.string.home_mark_done)) },
                         onClick = {

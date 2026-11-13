@@ -1,5 +1,10 @@
 package app.hopcrumb.feature.task
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -11,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import app.hopcrumb.core.domain.model.StepId
+import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.TemplateId
 import app.hopcrumb.feature.testing.EventRecorder
 import app.hopcrumb.feature.testing.UiTest
@@ -90,6 +96,42 @@ class TaskDetailScreenTest : UiTest() {
         onNodeWithTag("task_finish_writing_button").performClick()
 
         assertEquals(listOf<TaskDetailEvent>(TaskDetailEvent.FinishWritingSteps), events.events)
+    }
+
+    @Test
+    fun editing_lateEchoOfOwnTyping_doesNotDropKeys() = uiTest {
+        val original = "Carry dishes and cups to the kitchen"
+        var state by mutableStateOf(TaskDetailSamples.editing)
+        val events = EventRecorder<TaskDetailEvent>()
+        setThemedContent { TaskDetailScreen(state, events) }
+        val field = onNodeWithTag("task_step_edit_field_2")
+
+        field.performTextInput("a")
+        field.performTextInput("b")
+        assertEquals(
+            listOf(original + "a", original + "ab"),
+            events.events.filterIsInstance<TaskDetailEvent.StepTextChanged>().map { it.text },
+        )
+        // The state catches up one keystroke late: the field must keep "ab" (found by the e2e suite on iOS).
+        state = state.withStepText("s2", original + "a")
+        waitForIdle()
+        assertEquals(original + "ab", field.editableText())
+
+        // A real change from outside (undo) still replaces the text.
+        state = state.withStepText("s2", "Wash the cups")
+        waitForIdle()
+        assertEquals("Wash the cups", field.editableText())
+    }
+
+    @Test
+    fun hasSteps_withoutAnyEstimate_showsNoTotal() = uiTest {
+        val noEstimates = TaskDetailSamples.hasStepsTemplate.let { s ->
+            s.copy(steps = s.steps.map { it.copy(estimateMin = null, status = StepStatus.TODO) })
+        }
+        setThemedContent { TaskDetailScreen(noEstimates, EventRecorder()) }
+
+        onNodeWithTag("task_step_row_0").assertIsDisplayed()
+        onNodeWithTag("task_total_time").assertDoesNotExist()
     }
 
     @Test
@@ -232,3 +274,9 @@ class TaskDetailScreenTest : UiTest() {
         )
     }
 }
+
+private fun TaskDetailUiState.withStepText(id: String, text: String) =
+    copy(steps = steps.map { if (it.id == StepId(id)) it.copy(text = text) else it })
+
+private fun SemanticsNodeInteraction.editableText(): String =
+    fetchSemanticsNode().config[SemanticsProperties.EditableText].text

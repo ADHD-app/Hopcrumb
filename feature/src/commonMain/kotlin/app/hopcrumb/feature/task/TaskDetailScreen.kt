@@ -58,6 +58,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
 import app.hopcrumb.core.designsystem.component.HopcrumbTopBar
 import app.hopcrumb.core.designsystem.component.LabeledIconButton
 import app.hopcrumb.core.designsystem.component.NoticeCard
@@ -140,7 +141,7 @@ private fun TaskOverflowMenu(state: TaskDetailUiState, onEvent: (TaskDetailEvent
             onClick = { open = true },
             modifier = Modifier.testTag("task_overflow_button"),
         )
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.exposeTestTagsInWindow()) {
             overflowEntries(state, hasSteps, generating).forEach { (tag, label, event) ->
                 DropdownMenuItem(
                     text = { Text(stringResource(label)) },
@@ -552,7 +553,8 @@ private fun StepsHeader(state: TaskDetailUiState) {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (state.hasStepToDo) {
+        // No estimate on any step left: nothing to add up (never "About 0 min+").
+        if (state.hasStepToDo && state.totalMinutes > 0) {
             Text(
                 text = stringResource(
                     if (state.totalIsPartial) Res.string.time_total_about_plus else Res.string.time_total_about,
@@ -692,7 +694,7 @@ private fun EditableStepRow(
                     onClick = { menuOpen = true },
                     modifier = Modifier.testTag("task_step_menu_$index"),
                 )
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.exposeTestTagsInWindow()) {
                     entries.forEach { e ->
                         DropdownMenuItem(
                             text = { Text(e.label) },
@@ -709,11 +711,30 @@ private fun EditableStepRow(
     )
 }
 
+/** Sent texts kept to recognise late echoes; far more than the keystrokes a frame can lag behind. */
+private const val MAX_PENDING_ECHOES = 64
+
 @Composable
 private fun StepEditRow(index: Int, step: StepItem, hint: String, onEvent: (TaskDetailEvent) -> Unit) {
     var value by remember(step.id) { mutableStateOf(TextFieldValue(step.text, TextRange(step.text.length))) }
+    // Texts this field already sent up. The state can hand one of them back after newer keystrokes (it lags a frame,
+    // more when typing fast); taking such an echo as an outside change would drop the newer keys.
+    val sent = remember(step.id) { ArrayDeque<String>() }
     LaunchedEffect(step.text) {
-        if (step.text != value.text) value = TextFieldValue(step.text, TextRange(step.text.length))
+        val echo = sent.indexOf(step.text)
+        when {
+            step.text == value.text -> sent.clear()
+            echo >= 0 -> repeat(echo + 1) { sent.removeFirst() }
+            else -> {
+                // Changed from outside (undo, merge, split): show it.
+                sent.clear()
+                value = TextFieldValue(step.text, TextRange(step.text.length))
+            }
+        }
+    }
+    fun sendText(text: String) {
+        sent.addLast(text)
+        if (sent.size > MAX_PENDING_ECHOES) sent.removeFirst()
     }
     val focusRequester = remember { FocusRequester() }
     var hadFocus by remember { mutableStateOf(false) }
@@ -733,11 +754,16 @@ private fun StepEditRow(index: Int, step: StepItem, hint: String, onEvent: (Task
                     val joined = (v.text.substring(0, newline) + v.text.substring(newline + 1)).take(TaskDetailUiState.MAX_STEP_CHARS)
                     val cursor = newline.coerceAtMost(joined.length)
                     value = TextFieldValue(joined.substring(0, cursor), TextRange(cursor))
+                    sendText(joined)
                     onEvent(TaskDetailEvent.SplitStepAt(step.id, joined, cursor))
                 } else {
                     val text = v.text.take(TaskDetailUiState.MAX_STEP_CHARS)
+                    val changed = text != value.text
                     value = if (text == v.text) v else TextFieldValue(text, TextRange(text.length))
-                    if (text != step.text) onEvent(TaskDetailEvent.StepTextChanged(step.id, text))
+                    if (changed) {
+                        sendText(text)
+                        onEvent(TaskDetailEvent.StepTextChanged(step.id, text))
+                    }
                 }
             },
             placeholder = { Text(hint) },
@@ -830,7 +856,7 @@ private fun ReplaceEditsDialog(onEvent: (TaskDetailEvent) -> Unit) {
                 modifier = Modifier.heightIn(min = 48.dp).testTag("task_replace_keep_button"),
             ) { Text(stringResource(Res.string.task_replace_keep)) }
         },
-        modifier = Modifier.testTag("task_replace_dialog"),
+        modifier = Modifier.exposeTestTagsInWindow().testTag("task_replace_dialog"),
     )
 }
 
