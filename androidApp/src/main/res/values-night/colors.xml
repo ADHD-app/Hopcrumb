@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="hc_window_background">@color/hc_night</color>
+    <color name="hc_splash_background">@color/hc_ink_deep</color>
+</resources>

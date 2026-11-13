@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from branding/logo/mark.svg geometry (scratchpad icons/gen.py). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <group android:translateX="55.5" android:translateY="61.5" android:scaleX="0.3" android:scaleY="0.3">
+      <group android:translateX="-120" android:translateY="-250">
+        <group android:rotation="-12" android:pivotX="645.0" android:pivotY="735.0"><path android:fillColor="#000000" android:pathData="M630,700h30a20,20 0 0 1 20,20v30a20,20 0 0 1 -20,20h-30a20,20 0 0 1 -20,-20v-30a20,20 0 0 1 20,-20z"/></group>
+        <group android:rotation="8" android:pivotX="774.0" android:pivotY="651.0"><path android:fillColor="#000000" android:pathData="M757,612h34a22,22 0 0 1 22,22v34a22,22 0 0 1 -22,22h-34a22,22 0 0 1 -22,-22v-34a22,22 0 0 1 22,-22z"/></group>
+        <group android:rotation="-6" android:pivotX="895.0" android:pivotY="559.0"><path android:fillColor="#000000" android:pathData="M876,516h38a24,24 0 0 1 24,24v38a24,24 0 0 1 -24,24h-38a24,24 0 0 1 -24,-24v-38a24,24 0 0 1 24,-24z"/></group>
+        <path android:fillColor="#000000" android:strokeColor="#000000" android:strokeWidth="10" android:strokeLineJoin="round" android:pathData="M236,418L132,356L170,488Z"/>
+        <path android:strokeColor="#000000" android:strokeWidth="20" android:strokeLineCap="round" android:pathData="M370,664L356,720M440,664L452,720"/>
+        <path android:fillColor="#000000" android:pathData="M200,470a200,200 0 1,0 400,0a200,200 0 1,0 -400,0z"/>
+        <path android:fillColor="#000000" android:strokeColor="#000000" android:strokeWidth="14" android:strokeLineJoin="round" android:pathData="M594,432L668,462L594,492Z"/>
+      </group>
+    </group>
+</vector>

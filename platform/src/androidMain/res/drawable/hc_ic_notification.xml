@@ -1,17 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status-bar icon: three crumbs on a path. Single colour (the system tints it). -->
+<!-- Generated from branding/logo/mark.svg geometry (scratchpad icons/gen.py). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M5,17m-2.5,0a2.5,2.5 0,1 1,5 0a2.5,2.5 0,1 1,-5 0" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,12m-2.75,0a2.75,2.75 0,1 1,5.5 0a2.75,2.75 0,1 1,-5.5 0" />
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M19,6.5m-3,0a3,3 0,1 1,6 0a3,3 0,1 1,-6 0" />
+    android:viewportWidth="96"
+    android:viewportHeight="96">
+    <group android:translateX="-8.2" android:translateY="-6.1" android:scaleX="0.105" android:scaleY="0.105">
+      <group android:translateX="-120" android:translateY="-250">
+        <group android:rotation="-12" android:pivotX="645.0" android:pivotY="735.0"><path android:fillColor="#FFFFFF" android:pathData="M630,700h30a20,20 0 0 1 20,20v30a20,20 0 0 1 -20,20h-30a20,20 0 0 1 -20,-20v-30a20,20 0 0 1 20,-20z"/></group>
+        <group android:rotation="8" android:pivotX="774.0" android:pivotY="651.0"><path android:fillColor="#FFFFFF" android:pathData="M757,612h34a22,22 0 0 1 22,22v34a22,22 0 0 1 -22,22h-34a22,22 0 0 1 -22,-22v-34a22,22 0 0 1 22,-22z"/></group>
+        <group android:rotation="-6" android:pivotX="895.0" android:pivotY="559.0"><path android:fillColor="#FFFFFF" android:pathData="M876,516h38a24,24 0 0 1 24,24v38a24,24 0 0 1 -24,24h-38a24,24 0 0 1 -24,-24v-38a24,24 0 0 1 24,-24z"/></group>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="10" android:strokeLineJoin="round" android:pathData="M236,418L132,356L170,488Z"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="20" android:strokeLineCap="round" android:pathData="M370,664L356,720M440,664L452,720"/>
+        <path android:fillColor="#FFFFFF" android:pathData="M200,470a200,200 0 1,0 400,0a200,200 0 1,0 -400,0z"/>
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="14" android:strokeLineJoin="round" android:pathData="M594,432L668,462L594,492Z"/>
+      </group>
+    </group>
 </vector>

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#3A5BA0</color>
+    <!-- Brand (branding/BRAND-GUIDE.md) -->
+    <color name="hc_ink">#17324A</color>
+    <color name="hc_ink_deep">#132A3D</color>
+    <color name="hc_night">#0E1F2E</color>
+    <color name="hc_cream">#FFF6EC</color>
+    <color name="hc_coral">#FF7A50</color>
+    <color name="hc_window_background">@color/hc_cream</color>
+    <color name="hc_splash_background">@color/hc_cream</color>
 </resources>

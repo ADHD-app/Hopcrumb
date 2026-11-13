@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- branding/logo/android-adaptive-background.svg: Ink gradient #1E3D57 → #132A3D. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="432"
+    android:viewportHeight="432">
+    <path android:pathData="M0,0h432v432h-432z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="0" android:endX="0" android:endY="432">
+                <item android:offset="0" android:color="#FF1E3D57"/>
+                <item android:offset="1" android:color="#FF132A3D"/>
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

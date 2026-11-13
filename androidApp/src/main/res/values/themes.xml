@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.Hopcrumb" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Brand window background so the first frame is Cream (light) or Night (dark), never white. -->
+    <style name="Theme.Hopcrumb" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hc_window_background</item>
+        <item name="android:colorAccent">@color/hc_coral</item>
+    </style>
 </resources>

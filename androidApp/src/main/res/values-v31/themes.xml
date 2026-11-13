@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ system splash: the bird on Cream (light) / Ink (dark). -->
+    <style name="Theme.Hopcrumb" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/hc_window_background</item>
+        <item name="android:colorAccent">@color/hc_coral</item>
+        <item name="android:windowSplashScreenBackground">@color/hc_splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_icon</item>
+    </style>
+</resources>
