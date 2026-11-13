@@ -1,7 +1,22 @@
 package app.hopcrumb.feature.focus
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,6 +26,8 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -32,15 +49,24 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
-import app.hopcrumb.core.designsystem.component.CheckBadge
+import app.hopcrumb.core.designsystem.brand.CelebrateStepClip
+import app.hopcrumb.core.designsystem.brand.Mascot
+import app.hopcrumb.core.designsystem.brand.MascotState
 import app.hopcrumb.core.designsystem.component.FocusDoneButton
 import app.hopcrumb.core.designsystem.component.HopcrumbTopBar
 import app.hopcrumb.core.designsystem.component.LabeledIconButton
@@ -60,6 +86,7 @@ import app.hopcrumb.core.designsystem.resources.focus_add_2
 import app.hopcrumb.core.designsystem.resources.focus_add_2_cd
 import app.hopcrumb.core.designsystem.resources.focus_add_5
 import app.hopcrumb.core.designsystem.resources.focus_add_5_cd
+import app.hopcrumb.core.designsystem.resources.focus_ack
 import app.hopcrumb.core.designsystem.resources.focus_do_this
 import app.hopcrumb.core.designsystem.resources.focus_done
 import app.hopcrumb.core.designsystem.resources.focus_edit_hint
@@ -86,13 +113,24 @@ import app.hopcrumb.core.designsystem.resources.focus_stuck
 import app.hopcrumb.core.designsystem.resources.focus_two_minutes_over
 import app.hopcrumb.core.designsystem.resources.loading_generic
 import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
+import app.hopcrumb.core.designsystem.theme.Motion
+import app.hopcrumb.core.designsystem.theme.PillShape
 import app.hopcrumb.core.designsystem.theme.Spacing
-import app.hopcrumb.core.domain.model.TaskId
+import app.hopcrumb.core.designsystem.theme.motionTween
+import app.hopcrumb.core.domain.model.CelebrationLevel
+import app.hopcrumb.core.domain.model.StepId
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
-/** Acknowledgement time after Done (AC-F6-7: ≤ 600 ms; none with animations off). */
-private const val AcknowledgeMillis = 450
+/** Acknowledgement after Done (AC-F6-7: ≤ 600 ms; none with animations off or celebrations off). */
+private const val CelebrateStepMillis = 600L
+private const val SubtleAckMillis = 450L
+
+/** The step text swap stays short so e2e and screen readers see only the new step almost at once. */
+private const val StepSwapMillis = 220
 
 /**
  * F1 Focus (F6): task title (small), progress, the step text (large), the visual timer, +2 / +5, Done, I'm stuck and an
@@ -138,10 +176,10 @@ fun FocusScreen(state: FocusUiState, onEvent: (FocusEvent) -> Unit, modifier: Mo
                         onClick = { onEvent(FocusEvent.OpenStuck) },
                         modifier = Modifier.fillMaxWidth().testTag("focus_stuck_button"),
                     )
+                    // Never disabled or moved by the celebration: a second tap while it plays is ignored by the ViewModel.
                     FocusDoneButton(
                         text = stringResource(Res.string.focus_done),
                         onClick = { onEvent(FocusEvent.Done) },
-                        enabled = !state.acknowledging,
                         modifier = Modifier.testTag("focus_done_button"),
                     )
                 }
@@ -157,7 +195,9 @@ fun FocusScreen(state: FocusUiState, onEvent: (FocusEvent) -> Unit, modifier: Mo
             state.onlySkippedLeft -> OnlySkippedContent(state, onEvent)
             else -> StepContent(state, onEvent)
         }
-        if (state.acknowledging) AcknowledgeOverlay(onFinished = { onEvent(FocusEvent.DoneAcknowledged) })
+        if (state.acknowledging) {
+            StepDoneCelebration(level = state.celebration, onFinished = { onEvent(FocusEvent.DoneAcknowledged) })
+        }
     }
     state.editingText?.let { text -> EditStepDialog(text = text, onEvent = onEvent) }
     state.stuckSheet?.let { sheet -> StuckSheet(state = sheet, onEvent = onEvent) }
@@ -185,14 +225,18 @@ private fun StepContent(state: FocusUiState, onEvent: (FocusEvent) -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            Text(progressText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                progressText,
+                style = MaterialTheme.typography.labelLarge,
+                color = HopcrumbTheme.extendedColors.onCrumb,
+                modifier = Modifier
+                    .background(HopcrumbTheme.extendedColors.crumb, PillShape)
+                    .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+            )
             ProgressDots(current = state.stepNumber - 1, total = state.stepCount)
         }
-        Text(
-            text = state.stepText,
-            style = MaterialTheme.typography.headlineMedium,
-            modifier = Modifier.fillMaxWidth().testTag("focus_step_text").semantics { heading() },
-        )
+        FocusStepText(stepId = state.stepId, text = state.stepText)
+        val halo = HopcrumbTheme.extendedColors.heroWash
         TimerRing(
             totalSeconds = state.totalSeconds,
             remainingSeconds = state.remainingSeconds,
@@ -200,9 +244,32 @@ private fun StepContent(state: FocusUiState, onEvent: (FocusEvent) -> Unit) {
             showDigits = state.showDigits,
             onToggle = { onEvent(FocusEvent.TogglePause) },
             // Capped so the ring stays a calm size in wide or landscape windows.
-            modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = 400.dp).fillMaxWidth(0.72f).testTag("focus_timer"),
+            modifier = Modifier
+                .align(Alignment.CenterHorizontally)
+                .padding(vertical = Spacing.sm)
+                .widthIn(max = 400.dp)
+                .fillMaxWidth(0.72f)
+                // A still, soft wash behind the ring (no motion).
+                .drawBehind {
+                    val r = size.minDimension * 0.68f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0f to halo,
+                            0.62f to halo.copy(alpha = 0.6f),
+                            1f to halo.copy(alpha = 0f),
+                            center = center,
+                            radius = r,
+                        ),
+                        radius = r,
+                    )
+                }
+                .testTag("focus_timer"),
         )
-        if (state.overtime) {
+        AnimatedVisibility(
+            visible = state.overtime,
+            enter = fadeIn(motionTween(Motion.MEDIUM)) + expandVertically(motionTween(Motion.MEDIUM)),
+            exit = fadeOut(motionTween(Motion.SHORT)) + shrinkVertically(motionTween(Motion.SHORT)),
+        ) {
             Paragraph(
                 text = stringResource(if (state.twoMinuteMode) Res.string.focus_two_minutes_over else Res.string.focus_overtime),
                 modifier = Modifier.fillMaxWidth().testTag("focus_overtime_text"),
@@ -320,26 +387,125 @@ private fun FocusOverflowMenu(expanded: Boolean, onDismiss: () -> Unit, onEvent:
     }
 }
 
-/** Brief check mark after Done; skipped entirely with reduced motion (AC-F6-7). */
+/** What [AnimatedContent] swaps on F1: the step id is the key, so editing the text in place does not animate. */
+private data class StepView(val id: StepId?, val text: String)
+
+/**
+ * The current step, large (headlineMedium, Fredoka). A new step slides up and fades in over ≤ 220 ms. Only the
+ * entering text carries `focus_step_text` and semantics, so tests and screen readers never see two steps at once.
+ */
 @Composable
-private fun AcknowledgeOverlay(onFinished: () -> Unit) {
+private fun FocusStepText(stepId: StepId?, text: String) {
     val reduced = HopcrumbTheme.reducedMotion
+    AnimatedContent(
+        targetState = StepView(stepId, text),
+        contentKey = { it.id },
+        transitionSpec = {
+            if (reduced) {
+                EnterTransition.None togetherWith ExitTransition.None
+            } else {
+                (
+                    fadeIn(tween(StepSwapMillis, delayMillis = 40)) +
+                        slideInVertically(tween(StepSwapMillis, easing = Motion.EmphasizedDecelerate)) { it / 3 }
+                    ) togetherWith (
+                    fadeOut(tween(StepSwapMillis / 2)) +
+                        slideOutVertically(tween(StepSwapMillis / 2, easing = Motion.EmphasizedAccelerate)) { -it / 4 }
+                    ) using SizeTransform(clip = false) { _, _ -> tween(StepSwapMillis) }
+            }
+        },
+        label = "focusStep",
+        modifier = Modifier.fillMaxWidth(),
+    ) { step ->
+        val entering = transition.targetState == EnterExitState.Visible
+        Text(
+            text = step.text,
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (entering) {
+                        Modifier.testTag("focus_step_text").semantics { heading() }
+                    } else {
+                        Modifier.clearAndSetSemantics { }
+                    },
+                ),
+        )
+    }
+}
+
+/**
+ * Step-done acknowledgement over the step area (AC-F6-7, ≤ 600 ms), following the Celebrations setting: FULL plays
+ * the short `celebrate` hop (clip `step`) with a small butter crumb pop, SUBTLE shows the bird's still frame, OFF
+ * and reduced motion show nothing and advance at once. No loop and no confetti on F1. The bottom bar (Done) is not
+ * covered and never changes.
+ */
+@Composable
+private fun StepDoneCelebration(level: CelebrationLevel, onFinished: () -> Unit) {
+    val reduced = HopcrumbTheme.reducedMotion
+    val show = !reduced && level != CelebrationLevel.OFF
+    val full = level == CelebrationLevel.FULL
     val finished by rememberUpdatedState(onFinished)
-    val scale = remember { Animatable(0.7f) }
     LaunchedEffect(Unit) {
-        if (!reduced) {
-            scale.animateTo(1f, tween(durationMillis = 250))
-            delay((AcknowledgeMillis - 250).toLong())
-        }
+        if (show) delay(if (full) CelebrateStepMillis else SubtleAckMillis)
         finished()
     }
-    if (!reduced) {
-        Box(
-            modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background.copy(alpha = 0.85f))
-                .testTag("focus_ack"),
-            contentAlignment = Alignment.Center,
-        ) {
-            CheckBadge(modifier = Modifier.scale(scale.value).alpha(scale.value))
+    if (!show) return
+    val appear = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, tween(Motion.SHORT, easing = Motion.EmphasizedDecelerate)) }
+    val scrim = MaterialTheme.colorScheme.background
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .graphicsLayer { alpha = appear.value }
+            .background(scrim.copy(alpha = 0.8f))
+            .testTag("focus_ack"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Box(contentAlignment = Alignment.Center) {
+                if (full) CrumbPop(Modifier.size(220.dp))
+                Mascot(
+                    state = MascotState.Celebrate,
+                    still = !full,
+                    clip = if (full) CelebrateStepClip else null,
+                    modifier = Modifier.width(160.dp),
+                )
+            }
+            Text(
+                text = stringResource(Res.string.focus_ack),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+/** Eight butter and peach crumbs that pop out from the bird and fade (≈ 500 ms, once). Decorative. */
+@Composable
+private fun CrumbPop(modifier: Modifier = Modifier) {
+    val t = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { t.animateTo(1f, tween(520, easing = LinearEasing)) }
+    val colors = listOf(HopcrumbTheme.extendedColors.crumb, HopcrumbTheme.extendedColors.confetti[2])
+    Canvas(modifier) {
+        val p = t.value
+        if (p >= 1f) return@Canvas
+        val ease = 1f - (1f - p) * (1f - p) * (1f - p)
+        val alpha = if (p < 0.6f) 1f else 1f - (p - 0.6f) / 0.4f
+        val reach = size.minDimension * 0.46f
+        val inner = size.minDimension * 0.18f
+        repeat(8) { i ->
+            val angle = (i * PI / 4 + PI / 8).toFloat()
+            val d = inner + (reach - inner) * ease
+            val c = Offset(center.x + cos(angle) * d, center.y + sin(angle) * d)
+            val s = (9f + (i % 3) * 3f) * density * (1f - 0.35f * p)
+            rotate(i * 23f + p * 90f, pivot = c) {
+                drawRoundRect(
+                    color = colors[i % 2].copy(alpha = alpha),
+                    topLeft = Offset(c.x - s / 2, c.y - s / 2),
+                    size = Size(s, s),
+                    cornerRadius = CornerRadius(s * 0.3f),
+                )
+            }
         }
     }
 }

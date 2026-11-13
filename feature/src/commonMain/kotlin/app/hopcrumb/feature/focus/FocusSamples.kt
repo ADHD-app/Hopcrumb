@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.focus
 
+import app.hopcrumb.core.domain.model.CelebrationLevel
 import app.hopcrumb.core.domain.model.StepId
 import app.hopcrumb.core.domain.model.TaskId
 
@@ -21,6 +22,12 @@ internal object FocusSamples {
     val overtime = running.copy(remainingSeconds = -75)
 
     val twoMinutesOver = running.copy(totalSeconds = 120, remainingSeconds = -5, twoMinuteMode = true)
+
+    /** Done was just tapped: the short step hop plays over the step area. */
+    val celebrating = running.copy(acknowledging = true)
+
+    /** Celebrations "Subtle": the bird's still frame instead of the hop. */
+    val celebratingSubtle = celebrating.copy(celebration = CelebrationLevel.SUBTLE)
 
     val stuck = running.copy(stuckSheet = StuckSheetUiState(cannedNudgeIndex = 3))
 

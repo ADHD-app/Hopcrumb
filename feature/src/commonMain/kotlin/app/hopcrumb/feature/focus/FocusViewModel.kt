@@ -182,6 +182,7 @@ class FocusViewModel(
             showDigits = s.showTimerDigits,
             twoMinuteMode = l.twoMinuteStepId != null && l.twoMinuteStepId == current?.id,
             acknowledging = l.acknowledging,
+            celebration = s.celebration,
             skippedLeft = skipped,
             permissionCard = l.permissionCard,
             editingText = l.editingText,

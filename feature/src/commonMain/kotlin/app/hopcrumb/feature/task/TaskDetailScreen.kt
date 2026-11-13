@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.task
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,9 +11,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -22,6 +26,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -59,6 +64,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
+import app.hopcrumb.core.designsystem.brand.CrumbTrail
+import app.hopcrumb.core.designsystem.brand.MascotState
 import app.hopcrumb.core.designsystem.component.HopcrumbTopBar
 import app.hopcrumb.core.designsystem.component.LabeledIconButton
 import app.hopcrumb.core.designsystem.component.NoticeCard
@@ -79,6 +86,7 @@ import app.hopcrumb.core.designsystem.component.sourceLabelText
 import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.resources.*
 import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
+import app.hopcrumb.core.designsystem.theme.PillShape
 import app.hopcrumb.core.designsystem.theme.Spacing
 import app.hopcrumb.core.domain.model.DetailLevel
 import app.hopcrumb.core.domain.model.StepId
@@ -88,6 +96,7 @@ import app.hopcrumb.feature.done.doneSnackbarMessage
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /**
@@ -261,30 +270,48 @@ private class DragState {
 private fun TaskBody(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit) {
     val drag = remember { DragState() }
     val labels = rememberStepLabels()
+    val entrance = remember { ListEntrance() }
+    LaunchedEffect(Unit) {
+        // Rows on screen when the list first appears cascade in; rows added later appear without the stagger delay.
+        delay(EntrancePhaseMillis)
+        entrance.initialPhase = false
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.xxs),
     ) {
-        item(key = "header") { TaskHeader(state, onEvent) }
+        item(key = "header") { TaskHeader(state, onEvent, Modifier.listEntrance(entrance, "header", 0)) }
         if (state.isAiTier && (state.mode == TaskDetailMode.NO_STEPS || state.mode == TaskDetailMode.HAS_STEPS)) {
             item(key = "detail") { DetailControl(state.detailLevel, onEvent) }
         }
         when (state.mode) {
-            TaskDetailMode.NO_STEPS -> item(key = "no_steps") { NoStepsBlock(state, onEvent) }
-            TaskDetailMode.GENERATING -> generatingItems(state)
-            TaskDetailMode.PAUSED -> pausedItems(state, onEvent)
-            TaskDetailMode.HAS_STEPS -> hasStepsItems(state, onEvent, drag, labels)
+            TaskDetailMode.NO_STEPS -> item(key = "no_steps") {
+                NoStepsBlock(state, onEvent, Modifier.listEntrance(entrance, "no_steps", 1))
+            }
+            TaskDetailMode.GENERATING -> generatingItems(state, entrance)
+            TaskDetailMode.PAUSED -> pausedItems(state, onEvent, entrance)
+            TaskDetailMode.HAS_STEPS -> hasStepsItems(state, onEvent, drag, labels, entrance)
             TaskDetailMode.LOADING -> Unit
         }
     }
 }
 
+/** Time the first rows of the list take to cascade in; later rows enter without delay. */
+private const val EntrancePhaseMillis = 700L
+
+/**
+ * Header card: the title in Fredoka, the crumb-trail progress ("2 of 7 done") with the "About N min" total, then the
+ * note and dump links.
+ */
 @Composable
-private fun TaskHeader(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit) {
+private fun TaskHeader(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit, modifier: Modifier = Modifier) {
     var notesOpen by rememberSaveable { mutableStateOf(false) }
     val titleLabel = stringResource(Res.string.task_title_label)
-    Column(Modifier.fillMaxWidth().padding(horizontal = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    DoingCard(
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.xs, vertical = Spacing.xs),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.xs),
+    ) {
         BasicTextField(
             value = state.title,
             onValueChange = { onEvent(TaskDetailEvent.TitleChanged(it.take(TaskDetailUiState.MAX_TITLE_CHARS))) },
@@ -294,11 +321,16 @@ private fun TaskHeader(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> U
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .padding(vertical = Spacing.sm)
+                .padding(top = Spacing.sm, end = Spacing.sm)
                 .semantics { contentDescription = titleLabel; heading() }
                 .testTag("task_title_field"),
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        if (state.steps.isNotEmpty() && state.mode != TaskDetailMode.GENERATING) HeaderProgress(state)
+        Row(
+            modifier = Modifier.padding(start = Spacing.xxs),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        ) {
             val toggleLabel = when {
                 notesOpen -> Res.string.task_notes_hide
                 state.notes.isBlank() -> Res.string.task_notes_add
@@ -324,8 +356,52 @@ private fun TaskHeader(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> U
                 label = { Text(stringResource(Res.string.task_notes_label)) },
                 minLines = 2,
                 maxLines = 6,
+                shape = MaterialTheme.shapes.medium,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth().testTag("task_notes_field"),
+                modifier = Modifier.fillMaxWidth().padding(end = Spacing.sm, bottom = Spacing.sm).testTag("task_notes_field"),
+            )
+        }
+    }
+}
+
+/** Most crumbs the header trail draws; longer lists are scaled onto it (the text gives the exact count). */
+private const val MaxTrailCrumbs = 7
+
+@Composable
+private fun HeaderProgress(state: TaskDetailUiState) {
+    val total = state.steps.size
+    val done = state.steps.count { it.status == StepStatus.DONE }
+    val trail = total.coerceIn(2, MaxTrailCrumbs)
+    val filled = when {
+        done == 0 -> 0
+        done == total -> trail
+        else -> ((done * trail + total / 2) / total).coerceIn(1, trail - 1)
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(end = Spacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        CrumbTrail(filled = filled, total = trail, modifier = Modifier.size(width = (12 * trail + 12).dp, height = 26.dp))
+        Text(
+            text = stringResource(Res.string.task_progress, done.toString(), total.toString()),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
+        // No estimate on any step left: nothing to add up (never "About 0 min+").
+        if (state.mode == TaskDetailMode.HAS_STEPS && state.hasStepToDo && state.totalMinutes > 0) {
+            Text(
+                text = stringResource(
+                    if (state.totalIsPartial) Res.string.time_total_about_plus else Res.string.time_total_about,
+                    state.totalMinutes.toString(),
+                ),
+                style = MaterialTheme.typography.labelLarge,
+                color = HopcrumbTheme.extendedColors.onCrumb,
+                modifier = Modifier
+                    .background(HopcrumbTheme.extendedColors.crumb, PillShape)
+                    .padding(horizontal = Spacing.md, vertical = Spacing.xs)
+                    .testTag("task_total_time"),
             )
         }
     }
@@ -351,6 +427,8 @@ private fun DetailControl(selected: DetailLevel, onEvent: (TaskDetailEvent) -> U
                     selected = level == selected,
                     onClick = { if (level != selected) onEvent(TaskDetailEvent.DetailLevelSelected(level)) },
                     label = { Text(stringResource(label)) },
+                    shape = PillShape,
+                    colors = brandFilterChipColors(),
                     modifier = Modifier.heightIn(min = 48.dp).testTag("task_detail_${level.name.lowercase()}"),
                 )
             }
@@ -358,10 +436,19 @@ private fun DetailControl(selected: DetailLevel, onEvent: (TaskDetailEvent) -> U
     }
 }
 
+/** Pill filter chips: Butter when selected (Ink text), card-coloured otherwise. */
 @Composable
-private fun NoStepsBlock(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit) {
+internal fun brandFilterChipColors() = FilterChipDefaults.filterChipColors(
+    containerColor = HopcrumbTheme.extendedColors.card,
+    selectedContainerColor = HopcrumbTheme.extendedColors.crumb,
+    selectedLabelColor = HopcrumbTheme.extendedColors.onCrumb,
+    selectedLeadingIconColor = HopcrumbTheme.extendedColors.onCrumb,
+)
+
+@Composable
+private fun NoStepsBlock(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit, modifier: Modifier = Modifier) {
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.md).testTag("task_no_steps"),
+        modifier.fillMaxWidth().padding(horizontal = Spacing.sm, vertical = Spacing.md).testTag("task_no_steps"),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Text(
@@ -388,33 +475,50 @@ private fun NoStepsBlock(state: TaskDetailUiState, onEvent: (TaskDetailEvent) ->
 
 @Composable
 private fun TemplateSuggestionCard(suggestion: TemplateSuggestion) {
-    Surface(
-        modifier = Modifier.fillMaxWidth().testTag("task_template_suggestion"),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    DoingCard(modifier = Modifier.fillMaxWidth().testTag("task_template_suggestion")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            CrumbTrail(filled = 3, total = 3, modifier = Modifier.size(width = 40.dp, height = 24.dp))
             Text(
                 sourceLabelText(StepSource.TEMPLATE, suggestion.name),
                 style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f),
             )
-            val shown = suggestion.previewSteps.take(3)
-            shown.forEachIndexed { i, text ->
-                Text("${i + 1}. $text", style = MaterialTheme.typography.bodyMedium)
+        }
+        val shown = suggestion.previewSteps.take(3)
+        shown.forEachIndexed { i, text ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                StepNumberBadge(i + 1)
+                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             }
-            val more = suggestion.stepCount - shown.size
-            if (more > 0) {
-                Text(
-                    pluralStringResource(Res.plurals.task_suggestion_more, more, more.toString()),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        }
+        val more = suggestion.stepCount - shown.size
+        if (more > 0) {
+            Text(
+                pluralStringResource(Res.plurals.task_suggestion_more, more, more.toString()),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 32.dp),
+            )
         }
     }
 }
 
-private fun LazyListScope.generatingItems(state: TaskDetailUiState) {
+/** A small butter disc with the step number (decorative; the row text is what is read). */
+@Composable
+private fun StepNumberBadge(number: Int) {
+    Box(
+        modifier = Modifier.size(24.dp).background(HopcrumbTheme.extendedColors.crumb, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            number.toString(),
+            style = MaterialTheme.typography.labelMedium,
+            color = HopcrumbTheme.extendedColors.onCrumb,
+        )
+    }
+}
+
+private fun LazyListScope.generatingItems(state: TaskDetailUiState, entrance: ListEntrance) {
     item(key = "gen_status") {
         val text = when {
             state.generationStage == GenerationStage.STILL_WRITING && state.steps.isNotEmpty() -> Res.string.task_generating_still
@@ -422,20 +526,21 @@ private fun LazyListScope.generatingItems(state: TaskDetailUiState) {
             state.generationStage == GenerationStage.WAKING_HELPER -> Res.string.task_generating_waking
             else -> Res.string.task_generating_first
         }
-        Text(
-            stringResource(text),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.sm).testTag("task_generating_status"),
+        // The thinking bird loops only while this item exists, i.e. only while steps are being written.
+        WorkingStatus(
+            state = MascotState.Thinking,
+            text = stringResource(text),
+            textTag = "task_generating_status",
+            modifier = Modifier.padding(horizontal = Spacing.xs, vertical = Spacing.sm),
         )
     }
-    readOnlySteps(state)
+    readOnlySteps(state, entrance)
     item(key = "gen_skeleton") {
         if (state.steps.isEmpty()) SkeletonRows(3, Modifier.testTag("task_skeleton")) else SkeletonRow(Modifier.testTag("task_skeleton"))
     }
 }
 
-private fun LazyListScope.pausedItems(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit) {
+private fun LazyListScope.pausedItems(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> Unit, entrance: ListEntrance) {
     item(key = "paused") {
         Column(Modifier.padding(horizontal = Spacing.sm, vertical = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             NoticeCard(text = stringResource(Res.string.task_paused), tag = "task_paused_notice")
@@ -446,11 +551,11 @@ private fun LazyListScope.pausedItems(state: TaskDetailUiState, onEvent: (TaskDe
             )
         }
     }
-    readOnlySteps(state)
+    readOnlySteps(state, entrance)
     if (state.steps.isNotEmpty()) listFooter(state)
 }
 
-private fun LazyListScope.readOnlySteps(state: TaskDetailUiState) {
+private fun LazyListScope.readOnlySteps(state: TaskDetailUiState, entrance: ListEntrance) {
     itemsIndexed(state.steps, key = { _, s -> s.id.value }) { index, step ->
         StepRow(
             text = step.text,
@@ -458,7 +563,8 @@ private fun LazyListScope.readOnlySteps(state: TaskDetailUiState) {
             status = step.status,
             number = index + 1,
             tag = "task_step_row_$index",
-            modifier = if (HopcrumbTheme.reducedMotion) Modifier else Modifier.animateItem(),
+            modifier = (if (HopcrumbTheme.reducedMotion) Modifier else Modifier.animateItem())
+                .listEntrance(entrance, step.id.value, index + 1),
         )
     }
 }
@@ -468,6 +574,7 @@ private fun LazyListScope.hasStepsItems(
     onEvent: (TaskDetailEvent) -> Unit,
     drag: DragState,
     labels: StepLabels,
+    entrance: ListEntrance,
 ) {
     if (state.showFallbackNotice) {
         item(key = "fallback") {
@@ -487,11 +594,11 @@ private fun LazyListScope.hasStepsItems(
             )
         }
     }
-    item(key = "steps_header") { StepsHeader(state) }
+    item(key = "steps_header") { StepsHeader() }
     val count = state.steps.size
     itemsIndexed(state.steps, key = { _, s -> s.id.value }) { index, step ->
         val itemModifier = if (HopcrumbTheme.reducedMotion || drag.stepId != null) Modifier else Modifier.animateItem()
-        Column(itemModifier) {
+        Column(itemModifier.listEntrance(entrance, step.id.value, index + 1)) {
             if (state.editingStepId == step.id) {
                 StepEditRow(
                     index = index,
@@ -542,29 +649,20 @@ private fun LazyListScope.hasStepsItems(
 }
 
 @Composable
-private fun StepsHeader(state: TaskDetailUiState) {
+private fun StepsHeader() {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
         Text(
             stringResource(Res.string.task_steps_header),
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
         )
-        // No estimate on any step left: nothing to add up (never "About 0 min+").
-        if (state.hasStepToDo && state.totalMinutes > 0) {
-            Text(
-                text = stringResource(
-                    if (state.totalIsPartial) Res.string.time_total_about_plus else Res.string.time_total_about,
-                    state.totalMinutes.toString(),
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("task_total_time"),
-            )
-        }
+        Box(
+            Modifier.weight(1f).height(2.dp).background(HopcrumbTheme.extendedColors.cardBorder, PillShape),
+        )
     }
 }
 
@@ -802,11 +900,12 @@ private fun StepEditRow(index: Int, step: StepItem, hint: String, onEvent: (Task
 private fun MakeSmallerExtras(ms: MakeSmallerUi, onEvent: (TaskDetailEvent) -> Unit) {
     Column(Modifier.padding(start = Spacing.xxxl, end = Spacing.sm, bottom = Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
         if (ms.writing) {
-            Text(
-                stringResource(Res.string.task_make_smaller_writing),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.testTag("task_make_smaller_status"),
+            // The pecking bird repeats only while the smaller steps are being written.
+            WorkingStatus(
+                state = MascotState.Peck,
+                text = stringResource(Res.string.task_make_smaller_writing),
+                textTag = "task_make_smaller_status",
+                mascotWidth = 64.dp,
             )
             SkeletonRow()
         }

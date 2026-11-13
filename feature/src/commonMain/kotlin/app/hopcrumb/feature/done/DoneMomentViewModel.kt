@@ -39,7 +39,7 @@ class DoneMomentViewModel(
     private val haptics: Haptics,
 ) : ViewModel() {
     private val taskId = TaskId(key.taskId)
-    private val state = MutableStateFlow(DoneMomentUiState(taskId, taskTitle = "", lineIndex = doneLines.nextIndex(), stepsDone = 0, minutesTaken = 0))
+    private val state = MutableStateFlow(DoneMomentUiState(taskId, taskTitle = "", lineIndex = doneLines.nextIndex(), stepsDone = 0, minutesTaken = 0, loaded = false))
     val uiState: StateFlow<DoneMomentUiState> = state.asStateFlow()
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
@@ -55,6 +55,7 @@ class DoneMomentViewModel(
                 stepsDone = stepsDone,
                 minutesTaken = (summary?.focusedSec ?: 0) / 60,
                 celebration = s.celebration,
+                loaded = true,
             )
             if (s.celebration != CelebrationLevel.OFF && s.celebrationSound) sound.playCelebration()
             if (s.haptics) haptics.taskDone()

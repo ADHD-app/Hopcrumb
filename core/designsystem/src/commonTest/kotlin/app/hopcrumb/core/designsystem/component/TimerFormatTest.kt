@@ -21,4 +21,13 @@ class TimerFormatTest {
         assertEquals(TimerMilestone.ZERO, timerMilestone(600, 0))
         assertEquals(TimerMilestone.ZERO, timerMilestone(600, -30))
     }
+
+    @Test
+    fun ringSweep_emptiesThenGrowsAgainEachOvertimeLap() {
+        assertEquals(1f, ringSweepFraction(1.4f))
+        assertEquals(0.5f, ringSweepFraction(0.5f))
+        assertEquals(0f, ringSweepFraction(0f))
+        assertEquals(0.25f, ringSweepFraction(-0.25f))
+        assertEquals(0.25f, ringSweepFraction(-1.25f))
+    }
 }

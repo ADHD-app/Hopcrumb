@@ -11,6 +11,17 @@
     </plurals>
     <string name="done_facts_under_minute">under a minute</string>
     <string name="done_facts_join">%1$s · %2$s</string>
+    <!-- Stat tiles: a large count-up number above each label. Screen readers hear the facts line (done_facts_join) instead. -->
+    <plurals name="done_stat_steps">
+        <item quantity="one">step</item>
+        <item quantity="other">steps</item>
+    </plurals>
+    <plurals name="done_stat_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <string name="done_stat_under_minute">&lt;1</string>
+    <string name="done_warm_note">Tiny steps add up.</string>
     <string name="done_back_to_list">Back to my list</string>
     <string name="done_whats_next">What's next?</string>
     <string name="done_check_cd">Task finished</string>

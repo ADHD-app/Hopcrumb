@@ -17,8 +17,10 @@ data class DoneMomentUiState(
     val stepsDone: Int,
     /** Real time taken in whole minutes (0 = under a minute). */
     val minutesTaken: Int,
-    /** FULL animates (≤ 1.5 s); SUBTLE (and reduced motion) shows a still check mark. */
+    /** FULL animates (≤ 1.5 s); SUBTLE (and reduced motion) shows the bird's still frame and no confetti. */
     val celebration: CelebrationLevel = CelebrationLevel.FULL,
+    /** False until the facts and the celebration setting are read, so a SUBTLE user never sees FULL start. */
+    val loaded: Boolean = true,
 )
 
 sealed interface DoneMomentEvent {

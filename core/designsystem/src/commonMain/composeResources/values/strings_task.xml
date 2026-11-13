@@ -4,6 +4,7 @@
     <string name="task_loading">Opening your task…</string>
     <string name="task_title_label">Task</string>
     <string name="task_steps_header">Steps</string>
+    <string name="task_progress">%1$s of %2$s done</string>
 
     <!-- Notes and dump link -->
     <string name="task_notes_add">Add a note</string>

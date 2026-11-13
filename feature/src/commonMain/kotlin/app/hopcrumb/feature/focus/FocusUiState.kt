@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.focus
 
 import androidx.compose.runtime.Immutable
+import app.hopcrumb.core.domain.model.CelebrationLevel
 import app.hopcrumb.core.domain.model.StepId
 import app.hopcrumb.core.domain.model.TaskId
 
@@ -29,6 +30,8 @@ data class FocusUiState(
     val twoMinuteMode: Boolean = false,
     /** Done was tapped: show the ≤ 600 ms acknowledgement, then the UI emits [FocusEvent.DoneAcknowledged]. */
     val acknowledging: Boolean = false,
+    /** Settings "Celebrations": FULL plays the short step hop, SUBTLE shows its still frame, OFF shows nothing. */
+    val celebration: CelebrationLevel = CelebrationLevel.FULL,
     /** Non-empty only when every remaining step was skipped (AC-F6-8): shows the short list instead of a step. */
     val skippedLeft: List<SkippedStepItem> = emptyList(),
     /** One inline permission card at a time (plan §8.2 item 7), or none. */
