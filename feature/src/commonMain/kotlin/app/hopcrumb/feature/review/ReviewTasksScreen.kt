@@ -1,6 +1,23 @@
 package app.hopcrumb.feature.review
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import app.hopcrumb.core.designsystem.brand.CrumbTrail
+import app.hopcrumb.core.designsystem.brand.enterStagger
+import app.hopcrumb.core.designsystem.component.HopcrumbCard
+import app.hopcrumb.core.designsystem.component.WorkingStatus
+import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,7 +67,8 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * D2 Review tasks (F3): editable rows with split / merge / remove in a row menu, "Add a task", [Save n tasks].
+ * D2 Review tasks (F3), brand styled: each proposed task is a card (number crumb, borderless field with a pencil hint,
+ * row menu) cascading in with a stagger; the thinking bird while titles arrive. Editable rows with split / merge / remove in a row menu, "Add a task", [Save n tasks].
  * Test tags: `review_screen`, `review_back_button`, `review_list`, `review_intro`, `review_nothing_detected`,
  * `review_task_row_<i>` (text field), `review_task_menu_<i>`, `review_task_split_<i>`, `review_task_merge_<i>`,
  * `review_task_delete_<i>`, `review_sorting`, `review_cancel_button`, `review_add_button`, `review_save_button`,
@@ -75,6 +93,7 @@ fun ReviewTasksScreen(state: ReviewUiState, onEvent: (ReviewEvent) -> Unit, modi
                 else pluralStringResource(Res.plurals.review_save, count, count.toString()),
                 onClick = { onEvent(ReviewEvent.Save) },
                 enabled = count > 0,
+                icon = if (count > 0) HopcrumbIcons.Check else null,
                 modifier = Modifier.testTag("review_save_button"),
             )
         },
@@ -94,17 +113,24 @@ fun ReviewTasksScreen(state: ReviewUiState, onEvent: (ReviewEvent) -> Unit, modi
         LazyColumn(
             modifier = Modifier.fillMaxSize().testTag("review_list"),
             contentPadding = PaddingValues(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             item(key = "intro") {
                 if (state.nothingDetected) {
                     NoticeCard(text = stringResource(Res.string.review_nothing_detected), tag = "review_nothing_detected")
                 } else {
-                    Paragraph(
-                        stringResource(Res.string.review_intro),
-                        muted = true,
-                        modifier = Modifier.testTag("review_intro"),
-                    )
+                    Row(
+                        modifier = Modifier.padding(vertical = Spacing.xs),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                    ) {
+                        CrumbTrail(Modifier.padding(top = 2.dp).size(width = 30.dp, height = 18.dp), showArcs = false)
+                        Paragraph(
+                            stringResource(Res.string.review_intro),
+                            muted = true,
+                            modifier = Modifier.testTag("review_intro"),
+                        )
+                    }
                 }
             }
             itemsIndexed(state.rows, key = { _, row -> row.key }) { index, row ->
@@ -118,10 +144,10 @@ fun ReviewTasksScreen(state: ReviewUiState, onEvent: (ReviewEvent) -> Unit, modi
             }
             if (state.streaming) {
                 item(key = "streaming") {
-                    Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                        Paragraph(
-                            stringResource(Res.string.review_sorting),
-                            modifier = Modifier.testTag("review_sorting").semantics { liveRegion = LiveRegionMode.Polite },
+                    HopcrumbCard(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        WorkingStatus(
+                            text = stringResource(Res.string.review_sorting),
+                            textModifier = Modifier.testTag("review_sorting").semantics { liveRegion = LiveRegionMode.Polite },
                         )
                         SkeletonRows(count = if (state.rows.isEmpty()) 3 else 1)
                         TertiaryButton(
@@ -170,53 +196,96 @@ private fun ReviewRowItem(
     }
     val number = (index + 1).toString()
 
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        OutlinedTextField(
-            value = field,
-            onValueChange = { value ->
-                val capped = if (value.text.length > MAX_TITLE) value.copy(text = value.text.take(MAX_TITLE)) else value
-                val changed = capped.text != field.text
-                field = capped
-                if (changed) onEvent(ReviewEvent.TitleChanged(row.key, capped.text))
-            },
-            modifier = Modifier.weight(1f).focusRequester(focusRequester).testTag("review_task_row_$index"),
-            label = { Text(stringResource(Res.string.review_row_label, number)) },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        )
-        Box {
-            LabeledIconButton(
-                icon = HopcrumbIcons.MoreVert,
-                contentDescription = stringResource(Res.string.review_row_menu_cd, number),
-                onClick = { menuOpen = true },
-                modifier = Modifier.testTag("review_task_menu_$index"),
+    val ext = HopcrumbTheme.extendedColors
+    var focused by remember { mutableStateOf(false) }
+    HopcrumbCard(
+        modifier = Modifier.fillMaxWidth().enterStagger(index),
+        border = if (focused) ext.timerRing else ext.cardBorder,
+        contentPadding = PaddingValues(start = Spacing.md, end = Spacing.xs, top = Spacing.sm, bottom = Spacing.sm),
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // Number crumb: which task this is at a glance (the field's label says it for screen readers).
+            Box(
+                modifier = Modifier.size(32.dp).background(ext.crumb, RoundedCornerShape(10.dp)).clearAndSetSemantics { },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(number, style = MaterialTheme.typography.titleMedium, color = ext.onCrumb)
+            }
+            Spacer(Modifier.width(Spacing.sm))
+            OutlinedTextField(
+                value = field,
+                onValueChange = { value ->
+                    val capped = if (value.text.length > MAX_TITLE) value.copy(text = value.text.take(MAX_TITLE)) else value
+                    val changed = capped.text != field.text
+                    field = capped
+                    if (changed) onEvent(ReviewEvent.TitleChanged(row.key, capped.text))
+                },
+                modifier = Modifier.weight(1f).focusRequester(focusRequester).onFocusChanged { focused = it.isFocused }
+                    .testTag("review_task_row_$index"),
+                label = { Text(stringResource(Res.string.review_row_label, number)) },
+                // A pencil says "you can edit this" until the field is focused.
+                trailingIcon = if (!focused) {
+                    { Icon(HopcrumbIcons.Edit, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else {
+                    null
+                },
+                textStyle = MaterialTheme.typography.titleMedium,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    unfocusedBorderColor = Color.Transparent,
+                    focusedBorderColor = Color.Transparent,
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedContainerColor = Color.Transparent,
+                    focusedLabelColor = MaterialTheme.colorScheme.primary,
+                    cursorColor = ext.timerRing,
+                    unfocusedTrailingIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
             )
-            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }, modifier = Modifier.exposeTestTagsInWindow()) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.review_split)) },
-                    onClick = {
-                        menuOpen = false
-                        onEvent(ReviewEvent.Split(row.key, field.selection.start))
-                    },
-                    modifier = Modifier.testTag("review_task_split_$index"),
+            Box {
+                LabeledIconButton(
+                    icon = HopcrumbIcons.MoreVert,
+                    contentDescription = stringResource(Res.string.review_row_menu_cd, number),
+                    onClick = { menuOpen = true },
+                    modifier = Modifier.testTag("review_task_menu_$index"),
                 )
-                if (!isLast) {
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                    shape = MaterialTheme.shapes.large,
+                    containerColor = ext.card,
+                    modifier = Modifier.exposeTestTagsInWindow(),
+                ) {
                     DropdownMenuItem(
-                        text = { Text(stringResource(Res.string.review_merge)) },
+                        text = { Text(stringResource(Res.string.review_split)) },
+                        leadingIcon = { Icon(HopcrumbIcons.Add, contentDescription = null) },
                         onClick = {
                             menuOpen = false
-                            onEvent(ReviewEvent.MergeWithNext(row.key))
+                            onEvent(ReviewEvent.Split(row.key, field.selection.start))
                         },
-                        modifier = Modifier.testTag("review_task_merge_$index"),
+                        modifier = Modifier.testTag("review_task_split_$index"),
+                    )
+                    if (!isLast) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(Res.string.review_merge)) },
+                            leadingIcon = { Icon(HopcrumbIcons.ExpandMore, contentDescription = null) },
+                            onClick = {
+                                menuOpen = false
+                                onEvent(ReviewEvent.MergeWithNext(row.key))
+                            },
+                            modifier = Modifier.testTag("review_task_merge_$index"),
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.review_delete)) },
+                        leadingIcon = { Icon(HopcrumbIcons.Delete, contentDescription = null) },
+                        onClick = {
+                            menuOpen = false
+                            onEvent(ReviewEvent.Delete(row.key))
+                        },
+                        modifier = Modifier.testTag("review_task_delete_$index"),
                     )
                 }
-                DropdownMenuItem(
-                    text = { Text(stringResource(Res.string.review_delete)) },
-                    onClick = {
-                        menuOpen = false
-                        onEvent(ReviewEvent.Delete(row.key))
-                    },
-                    modifier = Modifier.testTag("review_task_delete_$index"),
-                )
             }
         }
     }

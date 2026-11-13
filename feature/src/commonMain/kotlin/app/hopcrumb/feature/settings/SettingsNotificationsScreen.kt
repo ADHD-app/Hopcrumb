@@ -9,6 +9,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
@@ -19,6 +20,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
 import app.hopcrumb.core.designsystem.component.HopcrumbTopBar
+import app.hopcrumb.core.designsystem.brand.enterStagger
+import app.hopcrumb.core.designsystem.component.CardDivider
+import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.component.NavigationRow
 import app.hopcrumb.core.designsystem.component.NoticeCard
 import app.hopcrumb.core.designsystem.component.ScreenScaffold
@@ -48,7 +52,7 @@ fun SettingsNotificationsScreen(
     ) {
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = Spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             if (!state.notificationsAllowed) {
                 NoticeCard(
@@ -59,61 +63,79 @@ fun SettingsNotificationsScreen(
                     modifier = Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
                 )
             }
-            SwitchRow(
-                title = stringResource(Res.string.settings_notif_checkin),
-                subtitle = stringResource(Res.string.settings_notif_checkin_sub),
-                checked = state.dailyCheckInEnabled,
-                onCheckedChange = { onEvent(SettingsNotificationsEvent.SetDailyCheckIn(it)) },
-                modifier = Modifier.testTag("settings_checkin_switch"),
-            )
-            if (state.dailyCheckInEnabled) {
+            SettingsCard(modifier = Modifier.padding(top = Spacing.sm).enterStagger(0)) {
+                SwitchRow(
+                    title = stringResource(Res.string.settings_notif_checkin),
+                    subtitle = stringResource(Res.string.settings_notif_checkin_sub),
+                    checked = state.dailyCheckInEnabled,
+                    onCheckedChange = { onEvent(SettingsNotificationsEvent.SetDailyCheckIn(it)) },
+                    modifier = Modifier.testTag("settings_checkin_switch"),
+                )
+                if (state.dailyCheckInEnabled) {
+                    CardDivider()
+                    NavigationRow(
+                        title = stringResource(Res.string.settings_notif_checkin_time),
+                        subtitle = formatMinuteOfDay(state.dailyCheckInMinuteOfDay),
+                        icon = HopcrumbIcons.Schedule,
+                        iconContainer = SettingsTints.peach,
+                        onClick = { onEvent(SettingsNotificationsEvent.EditTime(NotificationTimeField.DAILY_CHECK_IN)) },
+                        showChevron = false,
+                        modifier = Modifier.testTag("settings_checkin_time_row"),
+                    )
+                }
+            }
+            SectionHeader(stringResource(Res.string.settings_notif_quiet_title), modifier = Modifier.padding(top = Spacing.sm))
+            SettingsCard(modifier = Modifier.enterStagger(1)) {
+                Text(
+                    stringResource(Res.string.settings_notif_quiet_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Spacing.screenGutter, vertical = Spacing.xs),
+                )
                 NavigationRow(
-                    title = stringResource(Res.string.settings_notif_checkin_time),
-                    subtitle = formatMinuteOfDay(state.dailyCheckInMinuteOfDay),
-                    onClick = { onEvent(SettingsNotificationsEvent.EditTime(NotificationTimeField.DAILY_CHECK_IN)) },
+                    title = stringResource(Res.string.settings_notif_quiet_start),
+                    subtitle = formatMinuteOfDay(state.quietStartMinuteOfDay),
+                    icon = HopcrumbIcons.Schedule,
+                    iconContainer = SettingsTints.mist,
+                    onClick = { onEvent(SettingsNotificationsEvent.EditTime(NotificationTimeField.QUIET_START)) },
                     showChevron = false,
-                    modifier = Modifier.testTag("settings_checkin_time_row"),
+                    modifier = Modifier.testTag("settings_quiet_start_row"),
+                )
+                CardDivider(startIndent = RowTextIndent)
+                NavigationRow(
+                    title = stringResource(Res.string.settings_notif_quiet_end),
+                    subtitle = formatMinuteOfDay(state.quietEndMinuteOfDay),
+                    icon = HopcrumbIcons.Schedule,
+                    iconContainer = SettingsTints.butter,
+                    onClick = { onEvent(SettingsNotificationsEvent.EditTime(NotificationTimeField.QUIET_END)) },
+                    showChevron = false,
+                    modifier = Modifier.testTag("settings_quiet_end_row"),
                 )
             }
-            SectionHeader(stringResource(Res.string.settings_notif_quiet_title))
-            Text(
-                stringResource(Res.string.settings_notif_quiet_sub),
-                modifier = Modifier.padding(horizontal = Spacing.screenGutter),
-            )
-            NavigationRow(
-                title = stringResource(Res.string.settings_notif_quiet_start),
-                subtitle = formatMinuteOfDay(state.quietStartMinuteOfDay),
-                onClick = { onEvent(SettingsNotificationsEvent.EditTime(NotificationTimeField.QUIET_START)) },
-                showChevron = false,
-                modifier = Modifier.testTag("settings_quiet_start_row"),
-            )
-            NavigationRow(
-                title = stringResource(Res.string.settings_notif_quiet_end),
-                subtitle = formatMinuteOfDay(state.quietEndMinuteOfDay),
-                onClick = { onEvent(SettingsNotificationsEvent.EditTime(NotificationTimeField.QUIET_END)) },
-                showChevron = false,
-                modifier = Modifier.testTag("settings_quiet_end_row"),
-            )
-            SectionHeader(stringResource(Res.string.settings_notif_sounds_title))
-            SwitchRow(
-                title = stringResource(Res.string.settings_notif_timer_sound),
-                subtitle = stringResource(Res.string.settings_notif_timer_sound_sub),
-                checked = state.timerSound,
-                onCheckedChange = { onEvent(SettingsNotificationsEvent.SetTimerSound(it)) },
-                modifier = Modifier.testTag("settings_timer_sound_switch"),
-            )
-            SwitchRow(
-                title = stringResource(Res.string.settings_notif_vibration),
-                checked = state.vibration,
-                onCheckedChange = { onEvent(SettingsNotificationsEvent.SetVibration(it)) },
-                modifier = Modifier.testTag("settings_vibration_switch"),
-            )
-            SwitchRow(
-                title = stringResource(Res.string.settings_notif_celebration_sound),
-                checked = state.celebrationSound,
-                onCheckedChange = { onEvent(SettingsNotificationsEvent.SetCelebrationSound(it)) },
-                modifier = Modifier.testTag("settings_celebration_sound_switch"),
-            )
+            SectionHeader(stringResource(Res.string.settings_notif_sounds_title), modifier = Modifier.padding(top = Spacing.sm))
+            SettingsCard(modifier = Modifier.enterStagger(2)) {
+                SwitchRow(
+                    title = stringResource(Res.string.settings_notif_timer_sound),
+                    subtitle = stringResource(Res.string.settings_notif_timer_sound_sub),
+                    checked = state.timerSound,
+                    onCheckedChange = { onEvent(SettingsNotificationsEvent.SetTimerSound(it)) },
+                    modifier = Modifier.testTag("settings_timer_sound_switch"),
+                )
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(Res.string.settings_notif_vibration),
+                    checked = state.vibration,
+                    onCheckedChange = { onEvent(SettingsNotificationsEvent.SetVibration(it)) },
+                    modifier = Modifier.testTag("settings_vibration_switch"),
+                )
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(Res.string.settings_notif_celebration_sound),
+                    checked = state.celebrationSound,
+                    onCheckedChange = { onEvent(SettingsNotificationsEvent.SetCelebrationSound(it)) },
+                    modifier = Modifier.testTag("settings_celebration_sound_switch"),
+                )
+            }
             if (state.showBatteryHelp) {
                 NoticeCard(
                     text = stringResource(Res.string.settings_notif_battery),

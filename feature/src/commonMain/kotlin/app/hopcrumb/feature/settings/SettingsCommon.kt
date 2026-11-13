@@ -1,14 +1,16 @@
 package app.hopcrumb.feature.settings
 
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import app.hopcrumb.core.designsystem.component.HopcrumbCard
+import app.hopcrumb.core.designsystem.theme.Palette
 import app.hopcrumb.core.designsystem.resources.Res
 import app.hopcrumb.core.designsystem.resources.tier_name_local
 import app.hopcrumb.core.designsystem.resources.tier_name_none
@@ -36,15 +38,24 @@ internal fun formatMinuteOfDay(minuteOfDay: Int): String {
     return "${(m / 60).toString().padStart(2, '0')}:${(m % 60).toString().padStart(2, '0')}"
 }
 
-/** A card grouping related settings content. */
+/** A brand card grouping related settings content (rows inside bring their own side padding). */
 @Composable
 internal fun SettingsCard(modifier: Modifier = Modifier, tag: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(
+    HopcrumbCard(
         modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.screenGutter)
             .then(if (tag != null) Modifier.testTag(tag) else Modifier),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(vertical = Spacing.sm), content = content)
-    }
+        contentPadding = PaddingValues(vertical = Spacing.sm),
+        verticalArrangement = Arrangement.Top,
+        content = content,
+    )
+}
+
+/** Soft colours of the leading icon circles (Ink icons on top, in both themes). */
+internal object SettingsTints {
+    val butter = Palette.Butter
+    val peach = Palette.Peach
+    val sage = Palette.Sage
+    val coral = Palette.Coral
+    val mist = Color(0xFFBFD4E6)
+    val cream = Palette.PeachSoft
 }

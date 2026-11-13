@@ -2,6 +2,17 @@ package app.hopcrumb.feature.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import app.hopcrumb.core.designsystem.brand.enterStagger
+import app.hopcrumb.core.designsystem.component.HopcrumbCard
+import app.hopcrumb.core.designsystem.component.StatTile
+import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
+import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -31,8 +42,8 @@ import app.hopcrumb.core.designsystem.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * S5 Your data: two exports, storage used, "Your numbers" with [Copy summary], and "Delete all my data" with two
- * confirmations.
+ * S5 Your data, in brand cards: two exports, storage used, "Your numbers" as stat tiles (each tile reads as its full
+ * line, e.g. "Tasks added: 1") with [Copy summary], and "Delete all my data" with two confirmations.
  */
 @Composable
 fun SettingsDataScreen(state: SettingsDataUiState, onEvent: (SettingsDataEvent) -> Unit, modifier: Modifier = Modifier) {
@@ -47,76 +58,107 @@ fun SettingsDataScreen(state: SettingsDataUiState, onEvent: (SettingsDataEvent) 
             )
         },
     ) {
-        val gutter = Modifier.padding(horizontal = Spacing.screenGutter)
         Column(
             modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             SectionHeader(stringResource(Res.string.settings_export_title))
-            Paragraph(stringResource(Res.string.settings_export_sub), modifier = gutter, muted = true)
-            ExportButton(
-                label = stringResource(Res.string.settings_export_json),
-                status = state.exportJson,
-                tag = "settings_export_json",
-                onClick = { onEvent(SettingsDataEvent.ExportJson) },
-            )
-            ExportButton(
-                label = stringResource(Res.string.settings_export_markdown),
-                status = state.exportMarkdown,
-                tag = "settings_export_markdown",
-                onClick = { onEvent(SettingsDataEvent.ExportMarkdown) },
-            )
-
-            SectionHeader(stringResource(Res.string.settings_storage_title))
-            Column(gutter.testTag("settings_storage"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(
-                    state.tasksStorageBytes?.let { stringResource(Res.string.settings_storage_tasks, formatMb(it)) }
-                        ?: stringResource(Res.string.loading_generic),
-                    style = MaterialTheme.typography.bodyLarge,
+            DataCard(Modifier.enterStagger(0)) {
+                Paragraph(stringResource(Res.string.settings_export_sub), muted = true)
+                ExportButton(
+                    label = stringResource(Res.string.settings_export_json),
+                    status = state.exportJson,
+                    tag = "settings_export_json",
+                    onClick = { onEvent(SettingsDataEvent.ExportJson) },
                 )
-                Text(
-                    state.modelStorageBytes?.let { stringResource(Res.string.settings_storage_model, formatMb(it)) }
-                        ?: stringResource(Res.string.settings_storage_model_none),
-                    style = MaterialTheme.typography.bodyLarge,
+                ExportButton(
+                    label = stringResource(Res.string.settings_export_markdown),
+                    status = state.exportMarkdown,
+                    tag = "settings_export_markdown",
+                    onClick = { onEvent(SettingsDataEvent.ExportMarkdown) },
                 )
             }
 
-            SectionHeader(stringResource(Res.string.settings_numbers_title))
-            Paragraph(stringResource(Res.string.settings_numbers_sub), modifier = gutter, muted = true)
-            state.numbers?.let { n ->
-                Column(gutter.testTag("settings_numbers"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    listOf(
-                        stringResource(Res.string.settings_numbers_tasks_created, n.tasksCreated.toString()),
-                        stringResource(Res.string.settings_numbers_tasks_done, n.tasksCompleted.toString()),
-                        stringResource(Res.string.settings_numbers_steps_done, n.stepsCompleted.toString()),
-                        stringResource(Res.string.settings_numbers_focus, n.focusSessions.toString()),
-                        stringResource(Res.string.settings_numbers_fallbacks, n.fallbacksToTemplate.toString()),
-                        stringResource(Res.string.settings_numbers_smaller, n.makeSmallerUses.toString()),
-                        stringResource(Res.string.settings_numbers_stuck, n.stuckUses.toString()),
-                    ).forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
-                }
-                SecondaryButton(
-                    text = stringResource(Res.string.settings_copy_summary),
-                    onClick = { onEvent(SettingsDataEvent.CopySummary) },
-                    modifier = gutter.fillMaxWidth().testTag("settings_copy_summary_button"),
-                )
-                if (state.summaryCopied) {
+            SectionHeader(stringResource(Res.string.settings_storage_title))
+            DataCard(Modifier.enterStagger(1)) {
+                Column(Modifier.testTag("settings_storage"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Text(
-                        stringResource(Res.string.settings_summary_copied),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = gutter.semantics { liveRegion = LiveRegionMode.Polite }.testTag("settings_summary_copied"),
+                        state.tasksStorageBytes?.let { stringResource(Res.string.settings_storage_tasks, formatMb(it)) }
+                            ?: stringResource(Res.string.loading_generic),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        state.modelStorageBytes?.let { stringResource(Res.string.settings_storage_model, formatMb(it)) }
+                            ?: stringResource(Res.string.settings_storage_model_none),
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
 
+            SectionHeader(stringResource(Res.string.settings_numbers_title))
+            DataCard(Modifier.enterStagger(2)) {
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    Icon(
+                        HopcrumbIcons.Shield,
+                        contentDescription = null,
+                        tint = HopcrumbTheme.extendedColors.doneMark,
+                        modifier = Modifier.padding(top = 2.dp).size(18.dp),
+                    )
+                    Paragraph(stringResource(Res.string.settings_numbers_sub), muted = true)
+                }
+                state.numbers?.let { n ->
+                    val tiles = listOf(
+                        n.tasksCreated to stringResource(Res.string.settings_numbers_tasks_created, n.tasksCreated.toString()),
+                        n.tasksCompleted to stringResource(Res.string.settings_numbers_tasks_done, n.tasksCompleted.toString()),
+                        n.stepsCompleted to stringResource(Res.string.settings_numbers_steps_done, n.stepsCompleted.toString()),
+                        n.focusSessions to stringResource(Res.string.settings_numbers_focus, n.focusSessions.toString()),
+                        n.fallbacksToTemplate to stringResource(Res.string.settings_numbers_fallbacks, n.fallbacksToTemplate.toString()),
+                        n.makeSmallerUses to stringResource(Res.string.settings_numbers_smaller, n.makeSmallerUses.toString()),
+                        n.stuckUses to stringResource(Res.string.settings_numbers_stuck, n.stuckUses.toString()),
+                    )
+                    val ext = HopcrumbTheme.extendedColors
+                    val containers = listOf(ext.heroWash, ext.successContainer, ext.crumb.copy(alpha = if (ext.isDark) 0.2f else 0.3f))
+                    Column(Modifier.testTag("settings_numbers"), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                        tiles.chunked(2).forEachIndexed { r, pair ->
+                            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                                pair.forEachIndexed { c, (value, full) ->
+                                    StatTile(
+                                        value = value.toString(),
+                                        label = statLabel(full, value.toString()),
+                                        semanticsText = full,
+                                        container = containers[(r * 2 + c) % containers.size],
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                }
+                                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    SecondaryButton(
+                        text = stringResource(Res.string.settings_copy_summary),
+                        onClick = { onEvent(SettingsDataEvent.CopySummary) },
+                        modifier = Modifier.fillMaxWidth().testTag("settings_copy_summary_button"),
+                    )
+                    if (state.summaryCopied) {
+                        Text(
+                            stringResource(Res.string.settings_summary_copied),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("settings_summary_copied"),
+                        )
+                    }
+                }
+            }
+
             SectionHeader(stringResource(Res.string.settings_delete_title))
-            Paragraph(stringResource(Res.string.settings_delete_sub), modifier = gutter, muted = true)
-            DestructiveButton(
-                text = stringResource(if (state.deleting) Res.string.settings_deleting else Res.string.settings_delete_all),
-                onClick = { onEvent(SettingsDataEvent.DeleteAll) },
-                enabled = !state.deleting,
-                modifier = gutter.testTag("settings_delete_all_button"),
-            )
+            DataCard(Modifier.enterStagger(3)) {
+                Paragraph(stringResource(Res.string.settings_delete_sub), muted = true)
+                DestructiveButton(
+                    text = stringResource(if (state.deleting) Res.string.settings_deleting else Res.string.settings_delete_all),
+                    onClick = { onEvent(SettingsDataEvent.DeleteAll) },
+                    enabled = !state.deleting,
+                    modifier = Modifier.testTag("settings_delete_all_button"),
+                )
+            }
         }
     }
     when (state.deleteStep) {
@@ -140,13 +182,31 @@ fun SettingsDataScreen(state: SettingsDataUiState, onEvent: (SettingsDataEvent) 
     }
 }
 
+/** A padded brand card for the S5 groups. */
+@Composable
+private fun DataCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    HopcrumbCard(
+        modifier = modifier.fillMaxWidth().padding(horizontal = Spacing.screenGutter),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+        content = content,
+    )
+}
+
+/** "Tasks added: 4" → "Tasks added" for the tile label (the full string stays the tile's spoken text). */
+private fun statLabel(full: String, value: String): String {
+    val at = full.lastIndexOf(value)
+    val head = if (at > 0) full.substring(0, at) else full
+    return head.trimEnd().removeSuffix(":").trimEnd()
+}
+
 @Composable
 private fun ExportButton(label: String, status: ExportStatus, tag: String, onClick: () -> Unit) {
-    Column(Modifier.padding(horizontal = Spacing.screenGutter), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         SecondaryButton(
             text = label,
             onClick = onClick,
             enabled = status != ExportStatus.EXPORTING,
+            icon = HopcrumbIcons.Download,
             modifier = Modifier.fillMaxWidth().testTag("${tag}_button"),
         )
         val line = when (status) {
@@ -178,7 +238,9 @@ private fun DeleteDialog(
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = Modifier.exposeTestTagsInWindow(),
-        title = { Text(title) },
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+        containerColor = HopcrumbTheme.extendedColors.card,
+        title = { Text(title, style = MaterialTheme.typography.headlineSmall) },
         text = { Text(body) },
         confirmButton = {
             TextButton(

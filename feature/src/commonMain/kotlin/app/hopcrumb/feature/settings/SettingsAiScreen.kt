@@ -73,16 +73,18 @@ fun SettingsAiScreen(state: SettingsAiUiState, onEvent: (SettingsAiEvent) -> Uni
                 modifier = Modifier.padding(horizontal = Spacing.screenGutter).testTag("settings_ai_current"),
             )
             SectionHeader(stringResource(Res.string.settings_ai_mode_title))
-            ChoiceGroup {
-                state.modes.forEach { option ->
-                    ChoiceRow(
-                        label = modeLabel(option.preference),
-                        supportingText = option.disabledReason?.let { reasonText(it) } ?: modeSupporting(option.preference),
-                        selected = state.preference == option.preference,
-                        enabled = option.enabled,
-                        onClick = { onEvent(SettingsAiEvent.SelectMode(option.preference)) },
-                        modifier = Modifier.testTag("settings_ai_mode_${option.preference.tagName()}"),
-                    )
+            SettingsCard {
+                ChoiceGroup {
+                    state.modes.forEach { option ->
+                        ChoiceRow(
+                            label = modeLabel(option.preference),
+                            supportingText = option.disabledReason?.let { reasonText(it) } ?: modeSupporting(option.preference),
+                            selected = state.preference == option.preference,
+                            enabled = option.enabled,
+                            onClick = { onEvent(SettingsAiEvent.SelectMode(option.preference)) },
+                            modifier = Modifier.testTag("settings_ai_mode_${option.preference.tagName()}"),
+                        )
+                    }
                 }
             }
             SectionHeader(stringResource(Res.string.settings_ai_platform_title))

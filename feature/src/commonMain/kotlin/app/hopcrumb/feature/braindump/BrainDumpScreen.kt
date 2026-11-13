@@ -1,6 +1,38 @@
 package app.hopcrumb.feature.braindump
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import app.hopcrumb.core.designsystem.brand.BrandBackdrop
+import app.hopcrumb.core.designsystem.brand.CrumbTrail
+import app.hopcrumb.core.designsystem.brand.enterStagger
+import app.hopcrumb.core.designsystem.component.CircleIconButton
+import app.hopcrumb.core.designsystem.component.CrumbDot
+import app.hopcrumb.core.designsystem.component.HopcrumbCard
+import app.hopcrumb.core.designsystem.component.WorkingStatus
+import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
+import app.hopcrumb.core.designsystem.theme.Motion
+import app.hopcrumb.core.designsystem.theme.Palette
+import app.hopcrumb.core.designsystem.theme.PillShape
+import app.hopcrumb.core.designsystem.theme.motionTween
+import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -11,7 +43,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -48,7 +79,8 @@ import app.hopcrumb.core.designsystem.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * D1 Brain dump (F2): one multiline field focused on open, counter from 4,500, limit message at 5,000, draft
+ * D1 Brain dump (F2), brand styled: a warm rounded text card (Peach halo while focused), a helper line, a live
+ * "N lines so far" hint, pill actions and the thinking bird while sorting. One multiline field focused on open, counter from 4,500, limit message at 5,000, draft
  * indicator, mic when available, "Try an example", [Sort it out] and "Save as one task".
  * Test tags: `dump_screen`, `dump_back_button`, `dump_text_field`, `dump_counter`, `dump_limit_message`,
  * `dump_draft_indicator`, `dump_try_example_chip`, `dump_mic_button`, `dump_listening`, `dump_mic_message`,
@@ -68,9 +100,11 @@ fun BrainDumpScreen(
     }
     val exampleText = stringResource(Res.string.dump_example_text)
 
+    val ext = HopcrumbTheme.extendedColors
     ScreenScaffold(
         tag = "dump_screen",
         modifier = modifier,
+        backdrop = { BrandBackdrop(Modifier.fillMaxWidth().height(220.dp), drifting = false) {} },
         topBar = {
             HopcrumbTopBar(
                 title = stringResource(Res.string.screen_brain_dump),
@@ -79,17 +113,14 @@ fun BrainDumpScreen(
             ) {
                 if (state.micAvailable) {
                     val cd = stringResource(if (state.listening) Res.string.dump_mic_stop_cd else Res.string.dump_mic_start_cd)
-                    IconButton(
+                    CircleIconButton(
+                        icon = HopcrumbIcons.Mic,
+                        contentDescription = cd,
                         onClick = { onEvent(BrainDumpEvent.MicTapped) },
-                        modifier = Modifier.heightIn(min = Sizes.minTouch).testTag("dump_mic_button")
-                            .semantics { contentDescription = cd },
-                    ) {
-                        Icon(
-                            HopcrumbIcons.Mic,
-                            contentDescription = null,
-                            tint = if (state.listening) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                        containerColor = if (state.listening) ext.crumb else ext.card,
+                        contentColor = if (state.listening) ext.onCrumb else MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("dump_mic_button"),
+                    )
                 }
             }
         },
@@ -111,6 +142,7 @@ fun BrainDumpScreen(
                     text = stringResource(Res.string.dump_sort_it_out),
                     onClick = { onEvent(BrainDumpEvent.SortItOut) },
                     enabled = state.canSubmit,
+                    icon = HopcrumbIcons.Sparkle,
                     modifier = Modifier.testTag("dump_continue_button"),
                 )
             }
@@ -123,35 +155,43 @@ fun BrainDumpScreen(
                 .padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            OutlinedTextField(
-                value = state.text,
-                onValueChange = { onEvent(BrainDumpEvent.TextChanged(it.take(BrainDumpUiState.MAX_CHARS))) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 200.dp)
-                    .focusRequester(focusRequester)
-                    .testTag("dump_text_field"),
+            Row(
+                modifier = Modifier.enterStagger(0),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                CrumbDot(modifier = Modifier.padding(top = 8.dp))
+                Paragraph(stringResource(Res.string.dump_helper), muted = true)
+            }
+            DumpField(
+                text = state.text,
                 enabled = !state.sorting,
-                label = { Text(stringResource(Res.string.dump_field_label)) },
-                placeholder = { Text(stringResource(Res.string.dump_placeholder)) },
-                textStyle = MaterialTheme.typography.bodyLarge,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                minLines = 6,
+                onTextChange = { onEvent(BrainDumpEvent.TextChanged(it.take(BrainDumpUiState.MAX_CHARS))) },
+                focusRequester = focusRequester,
+                modifier = Modifier.enterStagger(1),
             )
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 28.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.md),
             ) {
-                if (state.draftSaved) {
-                    Text(
-                        text = stringResource(Res.string.dump_draft_saved),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("dump_draft_indicator"),
-                    )
-                }
+                LineHint(state.text)
                 Row(Modifier.weight(1f)) {}
+                AnimatedVisibility(
+                    visible = state.draftSaved,
+                    enter = if (HopcrumbTheme.reducedMotion) EnterTransition.None else fadeIn(motionTween(Motion.SHORT)),
+                    exit = if (HopcrumbTheme.reducedMotion) ExitTransition.None else fadeOut(motionTween(Motion.SHORT)),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        Icon(HopcrumbIcons.Check, contentDescription = null, tint = ext.doneMark, modifier = Modifier.size(16.dp))
+                        Text(
+                            text = stringResource(Res.string.dump_draft_saved),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("dump_draft_indicator"),
+                        )
+                    }
+                }
                 if (state.showCounter) {
                     Text(
                         text = stringResource(
@@ -159,17 +199,20 @@ fun BrainDumpScreen(
                             state.length.toString(),
                             BrainDumpUiState.MAX_CHARS.toString(),
                         ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (state.atLimit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("dump_counter"),
                     )
                 }
             }
             if (state.atLimit) {
-                Paragraph(
-                    stringResource(Res.string.dump_limit_reached),
-                    modifier = Modifier.testTag("dump_limit_message").semantics { liveRegion = LiveRegionMode.Polite },
-                )
+                Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    CrumbDot(modifier = Modifier.padding(top = 8.dp))
+                    Paragraph(
+                        stringResource(Res.string.dump_limit_reached),
+                        modifier = Modifier.testTag("dump_limit_message").semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
             }
             if (state.listening) {
                 Paragraph(
@@ -205,16 +248,107 @@ fun BrainDumpScreen(
                 SuggestionChip(
                     text = stringResource(Res.string.dump_try_example),
                     onClick = { onEvent(BrainDumpEvent.TryExample(exampleText)) },
-                    modifier = Modifier.testTag("dump_try_example_chip"),
+                    modifier = Modifier.enterStagger(2).testTag("dump_try_example_chip"),
                 )
             }
             if (state.sorting) {
-                Paragraph(
-                    stringResource(Res.string.dump_sorting),
-                    modifier = Modifier.testTag("dump_sorting").semantics { liveRegion = LiveRegionMode.Polite },
-                )
-                SkeletonRows(count = 3)
+                HopcrumbCard(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                    WorkingStatus(
+                        text = stringResource(Res.string.dump_sorting),
+                        textModifier = Modifier.testTag("dump_sorting").semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                    SkeletonRows(count = 3)
+                }
             }
+        }
+    }
+}
+
+/**
+ * The warm text area: a big rounded white card whose border turns Coral-dark with a soft Peach halo while focused.
+ * The field itself keeps the `dump_text_field` tag.
+ */
+@Composable
+private fun DumpField(
+    text: String,
+    enabled: Boolean,
+    onTextChange: (String) -> Unit,
+    focusRequester: FocusRequester,
+    modifier: Modifier = Modifier,
+) {
+    val ext = HopcrumbTheme.extendedColors
+    var focused by remember { mutableStateOf(false) }
+    val halo by animateColorAsState(
+        if (focused) Palette.Peach.copy(alpha = if (ext.isDark) 0.35f else 0.55f) else Color.Transparent,
+        animationSpec = motionTween(Motion.MEDIUM),
+        label = "dumpHalo",
+    )
+    val shape = RoundedCornerShape(26.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .border(5.dp, halo, RoundedCornerShape(30.dp))
+            .padding(4.dp),
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChange,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 220.dp)
+                .focusRequester(focusRequester)
+                .onFocusChanged { focused = it.isFocused }
+                .testTag("dump_text_field"),
+            enabled = enabled,
+            shape = shape,
+            label = { Text(stringResource(Res.string.dump_field_label)) },
+            placeholder = { Text(stringResource(Res.string.dump_placeholder)) },
+            textStyle = MaterialTheme.typography.bodyLarge,
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            minLines = 7,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = ext.card,
+                unfocusedContainerColor = ext.card,
+                disabledContainerColor = ext.card,
+                focusedBorderColor = ext.timerRing,
+                unfocusedBorderColor = ext.cardBorder,
+                focusedLabelColor = MaterialTheme.colorScheme.primary,
+                cursorColor = ext.timerRing,
+            ),
+        )
+    }
+}
+
+/** "3 lines so far": a small pill whose number slides up as lines are added. Hidden while empty. */
+@Composable
+private fun LineHint(text: String) {
+    val lines = remember(text) { text.lines().count { it.isNotBlank() } }
+    if (lines == 0) return
+    val reduced = HopcrumbTheme.reducedMotion
+    val ext = HopcrumbTheme.extendedColors
+    val label = pluralStringResource(Res.plurals.dump_line_hint, lines, lines.toString())
+    Row(
+        modifier = Modifier
+            .background(ext.heroWash, PillShape)
+            .semantics(mergeDescendants = true) { contentDescription = label }
+            .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        CrumbTrail(Modifier.size(width = 22.dp, height = 14.dp), filled = lines.coerceAtMost(3), showArcs = false)
+        AnimatedContent(
+            targetState = label,
+            transitionSpec = {
+                if (reduced) {
+                    EnterTransition.None togetherWith ExitTransition.None
+                } else {
+                    (slideInVertically(motionTween(Motion.SHORT)) { it } + fadeIn(motionTween(Motion.SHORT))) togetherWith
+                        (slideOutVertically(motionTween(Motion.SHORT)) { -it } + fadeOut(motionTween(Motion.SHORT)))
+                }
+            },
+            label = "lineHint",
+        ) { l ->
+            Text(l, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
