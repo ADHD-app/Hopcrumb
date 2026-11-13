@@ -8,6 +8,14 @@
     <string name="onboarding_welcome_start">Start</string>
     <string name="onboarding_disclaimer_link">Read more</string>
     <string name="onboarding_disclaimer_title">Not medical care</string>
+    <!-- Screen-reader text of the crumb progress at the top of O1/O2 (the crumbs themselves are decoration). -->
+    <string name="onboarding_progress">Getting started, part %1$s of %2$s</string>
+
+    <!-- O2 illustration: three crumbs that rise like stairs. Keep each label short (it sits under a small block). -->
+    <string name="onboarding_how_step_dump">Dump it all</string>
+    <string name="onboarding_how_step_tiny">Get tiny steps</string>
+    <string name="onboarding_how_step_focus">Do one at a time</string>
+    <string name="onboarding_how_eyebrow">Who writes your steps</string>
 
     <string name="onboarding_detecting">Checking what your phone can do…</string>
     <string name="onboarding_variant_platform">Your phone has a built-in AI model. It writes your steps right here on the phone.</string>
