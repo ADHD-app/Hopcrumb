@@ -1,5 +1,10 @@
 package app.hopcrumb.feature.task
 
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -148,7 +153,8 @@ class TaskDetailScreenTest : UiTest() {
         onNodeWithTag("task_step_row_1_check").performClick()
         onNodeWithTag("task_step_row_1_time").performClick()
         onNodeWithTag("task_start_button").performClick()
-        val list = onNodeWithTag("task_screen")
+        // The scrollable list sits inside the `task_screen` root (behind the brand backdrop).
+        val list = onNode(hasScrollAction() and hasAnyAncestor(hasTestTag("task_screen")))
         list.performScrollToNode(hasTestTag("task_source_label"))
         onNodeWithTag("task_source_label").assertIsDisplayed()
 
@@ -167,7 +173,8 @@ class TaskDetailScreenTest : UiTest() {
         val events = EventRecorder<TaskDetailEvent>()
         setThemedContent { TaskDetailScreen(TaskDetailSamples.hasStepsTemplate, events) }
 
-        onNodeWithTag("task_step_row_2").performClick()
+        // Tap the step text (left part of the row); the time pill now sits near the row's centre.
+        onNodeWithTag("task_step_row_2").performTouchInput { click(Offset(width * 0.25f, centerY)) }
         onNodeWithTag("task_step_menu_2").performClick()
         onNodeWithTag("task_step_menu_2_delete").performClick()
 
