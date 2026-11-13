@@ -32,7 +32,9 @@ import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
 import app.hopcrumb.core.designsystem.theme.Motion
 import app.hopcrumb.core.designsystem.theme.Palette
 import app.hopcrumb.core.designsystem.theme.PillShape
+import app.hopcrumb.core.designsystem.theme.motionSpec
 import app.hopcrumb.core.designsystem.theme.motionTween
+import androidx.compose.animation.animateContentSize
 import org.jetbrains.compose.resources.pluralStringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -289,14 +291,16 @@ private fun DumpField(
         modifier = modifier
             .fillMaxWidth()
             .border(5.dp, halo, RoundedCornerShape(30.dp))
-            .padding(4.dp),
+            .padding(4.dp)
+            .animateContentSize(motionSpec(Motion.gentle())),
     ) {
         OutlinedTextField(
             value = text,
             onValueChange = onTextChange,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 220.dp)
+                // Compact while typing so "Draft saved" and the counter below stay above the keyboard on small phones.
+                .heightIn(min = if (focused) 120.dp else 220.dp)
                 .focusRequester(focusRequester)
                 .onFocusChanged { focused = it.isFocused }
                 .testTag("dump_text_field"),
@@ -306,7 +310,7 @@ private fun DumpField(
             placeholder = { Text(stringResource(Res.string.dump_placeholder)) },
             textStyle = MaterialTheme.typography.bodyLarge,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            minLines = 7,
+            minLines = if (focused) 4 else 7,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = ext.card,
                 unfocusedContainerColor = ext.card,

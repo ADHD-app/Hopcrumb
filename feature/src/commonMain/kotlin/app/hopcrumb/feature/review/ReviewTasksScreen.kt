@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,11 +43,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
@@ -198,6 +201,7 @@ private fun ReviewRowItem(
 
     val ext = HopcrumbTheme.extendedColors
     var focused by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
     HopcrumbCard(
         modifier = Modifier.fillMaxWidth().enterStagger(index),
         border = if (focused) ext.timerRing else ext.cardBorder,
@@ -214,7 +218,14 @@ private fun ReviewRowItem(
             Spacer(Modifier.width(Spacing.sm))
             OutlinedTextField(
                 value = field,
-                onValueChange = { value ->
+                onValueChange = { raw ->
+                    // A title is one line: Enter (a hardware key, or a pasted line break) works like Done.
+                    val value = if ('\n' in raw.text) {
+                        focusManager.clearFocus()
+                        raw.copy(text = raw.text.replace("\r", "").replace('\n', ' ').trimEnd())
+                    } else {
+                        raw
+                    }
                     val capped = if (value.text.length > MAX_TITLE) value.copy(text = value.text.take(MAX_TITLE)) else value
                     val changed = capped.text != field.text
                     field = capped
@@ -230,7 +241,9 @@ private fun ReviewRowItem(
                     null
                 },
                 textStyle = MaterialTheme.typography.titleMedium,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                // A title is one line: "Done" closes the keyboard (an iPhone keyboard has no other way down).
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                 shape = RoundedCornerShape(14.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     unfocusedBorderColor = Color.Transparent,

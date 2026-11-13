@@ -1,6 +1,6 @@
 import { describe, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
-import { STEP_TIMEOUT, dump, startOnBrainDump } from './support/app';
+import { STEP_TIMEOUT, dump, scrollUp, startOnBrainDump } from './support/app';
 
 // ";" keeps the dump off the fast path and is a split point of the rule splitter (AC-F3-1, AC-F3-4).
 const DUMP = 'buy milk; call the dentist; pay rent; water the plants';
@@ -20,7 +20,13 @@ describe('split and review', { tags: ['core-loop'] }, () => {
     await screen.getByTestId('review_task_row_0').fill('buy oat milk');
     await expect(screen.getByTestId('review_task_row_0')).toHaveValue('buy oat milk');
 
-    // Delete one, undo: the row comes back.
+    // Delete one, undo: the row comes back. On a small phone the keyboard and the card rows push row 3 below the fold
+    // (iOS still lists it, at a point on the Save bar), so close the keyboard with the title's Done key and drag the
+    // list up first.
+    await screen.getByTestId('review_task_row_0').press('Enter');
+    await expect(screen.getByTestId('review_task_row_0')).toHaveValue('buy oat milk');
+    await scrollUp(screen, 'review_screen', screen.getByTestId('review_save_button'));
+    await screen.scrollUntilVisible(screen.getByTestId('review_task_menu_3'));
     await screen.getByTestId('review_task_menu_3').tap();
     await screen.getByTestId('review_task_delete_3').tap();
     await expect(screen.getByTestId('review_task_row_3')).toBeHidden({ timeout: STEP_TIMEOUT });
