@@ -1,0 +1,26 @@
+{
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@agentclientprotocol/claude-agent-acp": "^0.106.0",
+    "@e2e-dev/acp": "^0.1.1",
+    "@e2e-dev/mobile": "^0.12.6",
+    "@types/node": "^26.6.6",
+    "e2e": "^0.23.0",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "test:e2e": "e2e run",
+    "test:e2e:android": "e2e run --target android",
+    "test:e2e:ios": "e2e run --target ios",
+    "test:e2e:smoke": "e2e run --tag smoke",
+    "toolchain:android": "e2e run --config e2e.toolchain.config.ts --target android",
+    "toolchain:ios": "e2e run --config e2e.toolchain.config.ts --target ios",
+    "doctor": "e2e doctor",
+    "typecheck": "tsc -p ."
+  },
+  "name": "adhd-app-e2e",
+  "engines": {
+    "node": ">=22.22.3"
+  }
+}
