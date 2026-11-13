@@ -7,19 +7,25 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */; };
 		22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F543015C899423D4B01CEB2E /* Assets.xcassets */; };
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
+		560734B4787E8F9898FDDAD0 /* hopcrumb_chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = 10F08E65799FB8B361488184 /* hopcrumb_chime.caf */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
+		6573EDDBF924A88165C50A95 /* hopcrumb_celebration.caf in Resources */ = {isa = PBXBuildFile; fileRef = 42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		10F08E65799FB8B361488184 /* hopcrumb_chime.caf */ = {isa = PBXFileReference; path = hopcrumb_chime.caf; sourceTree = "<group>"; };
+		42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */ = {isa = PBXFileReference; path = hopcrumb_celebration.caf; sourceTree = "<group>"; };
 		502AD8EDE55504BB2B7ECF9B /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		"TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_2D536BFE-1F31-44E1-944F-3EF25B55E668" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -30,7 +36,9 @@
 				CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */,
 				C117AD187833E2513BD2F553 /* Info.plist */,
 				668CECA83ACC03A83C85A623 /* iOSApp.swift */,
+				C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */,
 				6CD58274C5946141E77CD871 /* Bridges */,
+				8AC3FADF480787D36FB0A878 /* Sounds */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -51,6 +59,15 @@
 			path = Bridges;
 			sourceTree = "<group>";
 		};
+		8AC3FADF480787D36FB0A878 /* Sounds */ = {
+			isa = PBXGroup;
+			children = (
+				42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */,
+				10F08E65799FB8B361488184 /* hopcrumb_chime.caf */,
+			);
+			path = Sounds;
+			sourceTree = "<group>";
+		};
 		94C98B8B3A2BFC1966447269 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -59,10 +76,10 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		"TEMP_E884E916-7C98-42F1-B81C-A5C63B910977" /* iosApp */ = {
+		"TEMP_660771AF-FCA0-480D-A986-F5DB259025B9" /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */,
+				"TEMP_2D536BFE-1F31-44E1-944F-3EF25B55E668" /* Config.xcconfig */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -128,6 +145,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */,
+				09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */,
+				6573EDDBF924A88165C50A95 /* hopcrumb_celebration.caf in Resources */,
+				560734B4787E8F9898FDDAD0 /* hopcrumb_chime.caf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -170,7 +190,7 @@
 /* Begin XCBuildConfiguration section */
 		11814011E7D6EC822BFBC66D /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_2D536BFE-1F31-44E1-944F-3EF25B55E668" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -227,7 +247,7 @@
 		};
 		6C824A6EB4BAD43AE2A4BB29 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_2D536BFE-1F31-44E1-944F-3EF25B55E668" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

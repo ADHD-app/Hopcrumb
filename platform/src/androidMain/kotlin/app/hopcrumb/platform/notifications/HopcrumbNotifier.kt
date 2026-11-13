@@ -1,0 +1,127 @@
+package app.hopcrumb.platform.notifications
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Notification
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import app.hopcrumb.core.domain.port.FocusSurfaceState
+import app.hopcrumb.platform.LaunchTarget
+import app.hopcrumb.platform.R
+import app.hopcrumb.platform.ReminderContent
+
+/** Builds and posts every notification (plan §8.1, §8.2, copy from §7.5). Never throws when posting is not allowed. */
+class HopcrumbNotifier(context: Context) {
+    private val context = context.applicationContext
+    private val manager = NotificationManagerCompat.from(this.context)
+
+    fun canPost(): Boolean = manager.areNotificationsEnabled() &&
+        (Build.VERSION.SDK_INT < 33 ||
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+
+    fun postReminder(content: ReminderContent) {
+        val id = content.reminder.id
+        val builder = NotificationCompat.Builder(context, HopcrumbChannels.NUDGES)
+            .setSmallIcon(R.drawable.hc_ic_notification)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setDeleteIntent(NotificationIntents.dismissed(context, id))
+        when (content) {
+            is ReminderContent.Nudge -> {
+                val start = NotificationIntents.openApp(context, LaunchTarget.Focus(content.taskId), id)
+                builder.setContentTitle(content.stepText)
+                    .setContentText(context.getString(R.string.hc_notif_nudge_body, content.taskTitle))
+                    .setContentIntent(start)
+                    .addAction(0, context.getString(R.string.hc_notif_action_start), start)
+                    .addAction(0, context.getString(R.string.hc_notif_action_later), NotificationIntents.later(context, id))
+            }
+            is ReminderContent.CheckIn -> {
+                builder.setContentTitle(context.getString(R.string.hc_notif_checkin_title))
+                    .setContentText(context.getString(R.string.hc_notif_checkin_body))
+                    .setContentIntent(NotificationIntents.openApp(context, LaunchTarget.BrainDump, id))
+            }
+        }
+        post(NotificationIntents.TAG_REMINDER, NotificationIntents.notificationId(id), builder.build())
+    }
+
+    fun cancelReminder(id: app.hopcrumb.core.domain.model.ReminderId) {
+        manager.cancel(NotificationIntents.TAG_REMINDER, NotificationIntents.notificationId(id))
+    }
+
+    /** Cancels every posted reminder notification (Delete all my data). */
+    fun cancelAllReminders() {
+        manager.activeNotifications
+            .filter { it.tag == NotificationIntents.TAG_REMINDER }
+            .forEach { manager.cancel(it.tag, it.id) }
+    }
+
+    /**
+     * The ongoing focus notification (plan §8.2 steps 2, 3 and 5): the system draws the countdown from `when` =
+     * end time; after the end it counts up. Paused shows no clock. Promoted to a Live Update on Android 16+ when the
+     * user allows it; nothing else changes when promotion is refused.
+     */
+    fun buildFocusOngoing(state: FocusSurfaceState, nowMs: Long): Notification {
+        val endAt = state.endAtMs
+        val running = !state.paused && endAt != null
+        val builder = NotificationCompat.Builder(context, HopcrumbChannels.FOCUS_TIMER)
+            .setSmallIcon(R.drawable.hc_ic_notification)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setContentTitle(state.stepText.ifBlank { state.taskTitle })
+            .setContentText(
+                if (running) state.taskTitle else context.getString(R.string.hc_notif_focus_paused, state.taskTitle),
+            )
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setContentIntent(NotificationIntents.openApp(context, LaunchTarget.Focus(state.taskId), null))
+        if (state.stepCount > 0) {
+            builder.setSubText(context.getString(R.string.hc_notif_focus_step, state.stepIndex + 1, state.stepCount))
+        }
+        if (running) {
+            builder.setWhen(endAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(endAt > nowMs)
+        } else {
+            builder.setShowWhen(false)
+        }
+        if (manager.canPostPromotedNotifications()) builder.setRequestPromotedOngoing(true)
+        return builder.build()
+    }
+
+    fun postFocusOngoing(state: FocusSurfaceState, nowMs: Long) {
+        post(NotificationIntents.TAG_FOCUS, NotificationIntents.ID_FOCUS_ONGOING, buildFocusOngoing(state, nowMs))
+    }
+
+    /** "Time's up on this step." on the chime channel; silent when `Settings.timerSound` is off (plan §8.2 step 5). */
+    fun postTimerFinished(taskId: String, silent: Boolean) {
+        val notification = NotificationCompat.Builder(context, HopcrumbChannels.TIMER_FINISHED)
+            .setSmallIcon(R.drawable.hc_ic_notification)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setContentTitle(context.getString(R.string.hc_notif_timer_end_title))
+            .setContentText(context.getString(R.string.hc_notif_timer_end_body))
+            .setAutoCancel(true)
+            .setSilent(silent)
+            .setContentIntent(NotificationIntents.openApp(context, LaunchTarget.Focus(taskId), null))
+            .build()
+        post(NotificationIntents.TAG_FOCUS, NotificationIntents.ID_TIMER_FINISHED, notification)
+    }
+
+    fun cancelFocus() {
+        manager.cancel(NotificationIntents.TAG_FOCUS, NotificationIntents.ID_FOCUS_ONGOING)
+        manager.cancel(NotificationIntents.TAG_FOCUS, NotificationIntents.ID_TIMER_FINISHED)
+    }
+
+    @SuppressLint("MissingPermission") // canPost() checks POST_NOTIFICATIONS on API 33+.
+    private fun post(tag: String, id: Int, notification: Notification) {
+        if (!canPost()) return
+        HopcrumbChannels.ensure(context)
+        try {
+            manager.notify(tag, id, notification)
+        } catch (_: SecurityException) {
+            // Revoked between the check and the call.
+        }
+    }
+}

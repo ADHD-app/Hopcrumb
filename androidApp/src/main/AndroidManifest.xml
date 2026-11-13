@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Plan §8.1 / §8.2 / §8.7 / §8.9. Every permission is in permissions-allowlist.txt (check-privacy.sh). Never
+         USE_EXACT_ALARM, never a foreground-service type (D-12, D-23). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Timer end on time when the user allows it; inexact 10-minute window otherwise (0.1 #21). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Live Update promotion of the ongoing timer on Android 16+ (plan §8.2 step 3). -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:name=".HopcrumbApplication"
         android:allowBackup="true"
@@ -22,5 +32,29 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Alarm targets (reminder due, focus timer end). Reached only through the app's own PendingIntents. -->
+        <receiver
+            android:name="app.hopcrumb.platform.notifications.ReminderAlarmReceiver"
+            android:exported="false" />
+
+        <!-- Notification actions: Later, and the delete intent (swiped away). -->
+        <receiver
+            android:name="app.hopcrumb.platform.notifications.NotificationActionReceiver"
+            android:exported="false" />
+
+        <!-- Re-registers reminders and the timer end alarm. Not exported: these broadcasts are sent by the system,
+             which is not subject to android:exported. -->
+        <receiver
+            android:name="app.hopcrumb.platform.notifications.SystemEventsReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

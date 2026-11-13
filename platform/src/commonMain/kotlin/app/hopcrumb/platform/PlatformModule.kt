@@ -1,9 +1,34 @@
 package app.hopcrumb.platform
 
+import app.hopcrumb.core.domain.port.Clock
+import app.hopcrumb.core.domain.port.IdGenerator
+import app.hopcrumb.core.domain.port.PurchaseRepository
 import org.koin.core.module.Module
+import org.koin.dsl.module
 
 /**
- * Koin bindings of :platform (Clock, AppPaths, and later NotificationScheduler, FocusTimerSurface, DeviceInfo,
- * AppForegroundState, PurchaseRepository, …). One actual per platform; included by `commonModules()` in :shared.
+ * Koin bindings of :platform. One actual per platform; included by `commonModules()` in :shared.
+ *
+ * Domain ports: Clock, IdGenerator, LocalTimeCalculator, AppPaths, DeviceInfo, AppForegroundState,
+ * NotificationScheduler, FocusTimerSurface, PurchaseRepository. UI capabilities: Haptics, SoundPlayer, KeepScreenOn,
+ * FileExporter, ExternalActions, PermissionRequester, ReviewPrompter, SpeechToText, Clipboard. Helpers:
+ * [PendingNavigation] (notification taps → navigation), [ReminderEventHandler], [PlatformScope].
  */
 expect val platformModule: Module
+
+/** Bindings that are the same on both platforms. */
+internal val commonPlatformModule: Module = module {
+    single<Clock> { SystemClock }
+    single<IdGenerator> { UuidGenerator }
+    single { PlatformScope() }
+    single { PendingNavigation() }
+    single {
+        ReminderEventHandler(
+            reminders = get(), tasks = get(), sessions = get(), settings = get(), scheduler = get(),
+            pendingNavigation = get(), localTime = get(), clock = get(),
+        )
+    }
+    single<PurchaseRepository> { UnavailablePurchaseRepository() }
+    single<ReviewPrompter> { NoOpReviewPrompter() }
+    single<SpeechToText> { UnavailableSpeechToText() }
+}

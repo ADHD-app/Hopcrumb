@@ -1,0 +1,5 @@
+# os_proc_available_memory() from <os/proc.h> (iOS 13+): memory the app can still allocate before it hits its jetsam
+# limit (plan §8.8, §12.7). Not part of the Kotlin/Native platform libraries, so it is bound here.
+package = app.hopcrumb.platform.osproc
+headers = os/proc.h
+headerFilter = os/proc.h

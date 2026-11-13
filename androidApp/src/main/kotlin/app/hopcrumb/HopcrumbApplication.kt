@@ -5,7 +5,10 @@ import app.hopcrumb.core.common.AppConfig
 import app.hopcrumb.core.common.ModelDelivery
 import app.hopcrumb.di.androidAppModule
 import app.hopcrumb.di.platformAiModule
+import app.hopcrumb.platform.CurrentActivityHolder
+import app.hopcrumb.platform.notifications.HopcrumbChannels
 import app.hopcrumb.shared.di.commonModules
+import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
 
@@ -23,5 +26,9 @@ class HopcrumbApplication : Application() {
             androidContext(this@HopcrumbApplication)
             modules(commonModules(config) + androidAppModule + platformAiModule)
         }
+        // Plan §8.1 / D-28: the four channels exist from the first launch, so they show in system settings.
+        HopcrumbChannels.ensure(this)
+        // Registers its ActivityLifecycleCallbacks now, before the first Activity is created.
+        get<CurrentActivityHolder>()
     }
 }

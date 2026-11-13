@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Notification channels (plan §8.1, D-28). Names are shown in system settings. -->
+    <string name="hc_channel_nudges">Nudges</string>
+    <string name="hc_channel_nudges_desc">Reminders you set for a task, and the daily check-in.</string>
+    <string name="hc_channel_focus_timer">Focus timer</string>
+    <string name="hc_channel_focus_timer_desc">The countdown while a focus timer runs. Silent.</string>
+    <string name="hc_channel_timer_finished">Timer finished</string>
+    <string name="hc_channel_timer_finished_desc">A soft chime when a step\'s time is up.</string>
+    <string name="hc_channel_downloads">Downloads</string>
+    <string name="hc_channel_downloads_desc">Progress of the optional helper download.</string>
+
+    <!-- Notification copy, duplicated from :core:designsystem composeResources (plan §7.5, §8.1). -->
+    <string name="hc_notif_nudge_body">For: %1$s</string>
+    <string name="hc_notif_checkin_title">What\'s in your head today?</string>
+    <string name="hc_notif_checkin_body">Dump it here. Sorting comes later.</string>
+    <string name="hc_notif_timer_end_title">Time\'s up on this step.</string>
+    <string name="hc_notif_timer_end_body">Keep going or wrap up. Either works.</string>
+    <string name="hc_notif_download_title">The helper is ready.</string>
+    <string name="hc_notif_download_body">Steps can now be written on your phone.</string>
+    <string name="hc_notif_action_start">Start</string>
+    <string name="hc_notif_action_later">Later</string>
+    <string name="hc_notif_focus_step">Step %1$d of %2$d</string>
+    <string name="hc_notif_focus_paused">Paused · %1$s</string>
+</resources>

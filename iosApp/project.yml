@@ -29,6 +29,12 @@ targets:
           - UIInterfaceOrientationPortrait
           - UIInterfaceOrientationLandscapeLeft
           - UIInterfaceOrientationLandscapeRight
+        # ExternalActions (plan §8.9): canOpenURL needs the schemes it checks. Notifications need no Info.plist key.
+        LSApplicationQueriesSchemes:
+          - tel
+          - sms
+          - mailto
+          - https
     settings:
       base:
         PRODUCT_NAME: iosApp

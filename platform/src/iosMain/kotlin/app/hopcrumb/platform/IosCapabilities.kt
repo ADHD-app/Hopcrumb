@@ -1,0 +1,176 @@
+package app.hopcrumb.platform
+
+import app.hopcrumb.core.domain.port.AppForegroundState
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import platform.AVFAudio.AVAudioPlayer
+import platform.AVFAudio.AVAudioSession
+import platform.AVFAudio.AVAudioSessionCategoryAmbient
+import platform.AVFAudio.setActive
+import platform.Foundation.NSBundle
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSThread
+import platform.Foundation.NSURL
+import platform.Foundation.NSUUID
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
+import platform.UIKit.UIApplicationOpenSettingsURLString
+import platform.UIKit.UIDocumentPickerDelegateProtocol
+import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UIImpactFeedbackGenerator
+import platform.UIKit.UIImpactFeedbackStyle
+import platform.UIKit.UINotificationFeedbackGenerator
+import platform.UIKit.UINotificationFeedbackType
+import platform.UIKit.UIPasteboard
+import platform.UIKit.UISelectionFeedbackGenerator
+import platform.UIKit.UIViewController
+import platform.UIKit.UIWindow
+import platform.UIKit.UIWindowScene
+import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_get_main_queue
+import kotlin.coroutines.resume
+
+/** Runs [block] on the main thread (UIKit), synchronously when already there. */
+internal fun onMain(block: () -> Unit) {
+    if (NSThread.isMainThread) block() else dispatch_async(dispatch_get_main_queue(), block)
+}
+
+/** UIKit feedback generators (plan §8.7). */
+class IosHaptics : Haptics {
+    override fun stepDone() = onMain { UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleMedium).impactOccurred() }
+    override fun taskDone() = onMain { UINotificationFeedbackGenerator().notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess) }
+    override fun tick() = onMain { UISelectionFeedbackGenerator().selectionChanged() }
+}
+
+/** `AVAudioPlayer` with the `.ambient` session category, which obeys the silent switch (plan §8.7). Foreground only. */
+@OptIn(ExperimentalForeignApi::class)
+class IosSoundPlayer(private val foreground: AppForegroundState) : SoundPlayer {
+    private val players = mutableMapOf<String, AVAudioPlayer>()
+    private var sessionReady = false
+
+    override fun playTimerEnd() = play("hopcrumb_chime")
+    override fun playCelebration() = play("hopcrumb_celebration")
+
+    private fun play(name: String) = onMain {
+        if (!foreground.isForeground.value) return@onMain
+        if (!sessionReady) {
+            val session = AVAudioSession.sharedInstance()
+            session.setCategory(AVAudioSessionCategoryAmbient, error = null)
+            session.setActive(true, error = null)
+            sessionReady = true
+        }
+        val player = players[name] ?: run {
+            val path = NSBundle.mainBundle.pathForResource(name, ofType = "caf") ?: return@onMain
+            AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(path), error = null).also {
+                it.setVolume(VOLUME)
+                it.prepareToPlay()
+                players[name] = it
+            }
+        }
+        player.setCurrentTime(0.0)
+        player.play()
+    }
+
+    private companion object {
+        const val VOLUME = 0.6f
+    }
+}
+
+class IosKeepScreenOn : KeepScreenOn {
+    override fun set(enabled: Boolean) = onMain { UIApplication.sharedApplication.setIdleTimerDisabled(enabled) }
+}
+
+/** The top-most view controller of the key window, to present system pickers from. */
+internal fun topViewController(): UIViewController? {
+    val scenes = UIApplication.sharedApplication.connectedScenes.filterIsInstance<UIWindowScene>()
+    val windows = scenes.flatMap { scene -> scene.windows.filterIsInstance<UIWindow>() }
+    var top = (windows.firstOrNull { it.isKeyWindow() } ?: windows.firstOrNull())?.rootViewController ?: return null
+    while (true) top = top.presentedViewController ?: break
+    return top
+}
+
+/**
+ * `UIDocumentPickerViewController(forExporting:asCopy:)` from the key window (plan §8.9, AC-F11-4). The file is copied
+ * under [suggestedName] into a temporary folder first so the picker shows that name.
+ */
+@OptIn(ExperimentalForeignApi::class)
+class IosFileExporter : FileExporter {
+    private var activeDelegate: NSObject? = null
+
+    override suspend fun export(sourcePath: String, suggestedName: String, mimeType: String): ExportOutcome {
+        val files = NSFileManager.defaultManager
+        if (!files.fileExistsAtPath(sourcePath)) return ExportOutcome.FAILED
+        val dir = NSTemporaryDirectory() + "export-" + NSUUID().UUIDString
+        val target = "$dir/$suggestedName"
+        if (!files.createDirectoryAtPath(dir, withIntermediateDirectories = true, attributes = null, error = null) ||
+            !files.copyItemAtPath(sourcePath, toPath = target, error = null)
+        ) {
+            return ExportOutcome.FAILED
+        }
+        return try {
+            withContext(Dispatchers.Main) {
+                suspendCancellableCoroutine { cont ->
+                    val presenter = topViewController()
+                    if (presenter == null) {
+                        cont.resume(ExportOutcome.FAILED)
+                        return@suspendCancellableCoroutine
+                    }
+                    val picker = UIDocumentPickerViewController(forExportingURLs = listOf(NSURL.fileURLWithPath(target)), asCopy = true)
+                    val delegate = PickerDelegate { outcome ->
+                        activeDelegate = null
+                        if (cont.isActive) cont.resume(outcome)
+                    }
+                    activeDelegate = delegate // the picker holds its delegate weakly
+                    picker.delegate = delegate
+                    cont.invokeOnCancellation { onMain { picker.dismissViewControllerAnimated(true, null) } }
+                    presenter.presentViewController(picker, animated = true, completion = null)
+                }
+            }
+        } finally {
+            files.removeItemAtPath(dir, error = null)
+        }
+    }
+
+    private class PickerDelegate(private val done: (ExportOutcome) -> Unit) : NSObject(), UIDocumentPickerDelegateProtocol {
+        override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) =
+            done(ExportOutcome.SAVED)
+
+        override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) = done(ExportOutcome.CANCELLED)
+    }
+}
+
+/** `UIApplication.openURL` (plan §8.9). tel/sms/mailto need `LSApplicationQueriesSchemes` for `canOpenURL` (Info.plist). */
+class IosExternalActions : ExternalActions {
+    override fun dial(number: String) = open("tel:" + percentEncode(number.filter { it.isDigit() || it in "+*#" }, keep = "+*#"))
+    override fun sms(number: String) = open("sms:" + percentEncode(number.filter { it.isDigit() || it == '+' }, keep = "+"))
+    override fun email(to: String, subject: String, body: String) = open(mailtoUri(to, subject, body))
+    override fun openUrl(url: String) = open(url)
+    override fun openNotificationSettings() = open(UIApplicationOpenNotificationSettingsURLString)
+
+    /** iOS has no exact-alarm or battery settings page. */
+    override fun openExactAlarmSettings() = false
+    override fun openBatterySettings() = open(UIApplicationOpenSettingsURLString)
+
+    /** No App Store id exists yet (Phase 14); returns false until it does. */
+    override fun openAppStoreListing() = APP_STORE_ID?.let { open("itms-apps://apps.apple.com/app/id$it") } ?: false
+
+    private fun open(value: String): Boolean {
+        val url = NSURL.URLWithString(value) ?: return false
+        val app = UIApplication.sharedApplication
+        if (!app.canOpenURL(url)) return false
+        app.openURL(url, options = emptyMap<Any?, Any?>(), completionHandler = null)
+        return true
+    }
+
+    private companion object {
+        val APP_STORE_ID: String? = null
+    }
+}
+
+class IosClipboard : Clipboard {
+    override fun copy(text: String) = onMain { UIPasteboard.generalPasteboard.setString(text) }
+}

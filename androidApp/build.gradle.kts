@@ -37,6 +37,8 @@ dependencies {
     if (includeNano) implementation(projects.ai.providerMlkit)
     // :core:common is needed for AppConfig; :shared does not re-export it.
     implementation(projects.core.common)
+    // Notification channels, CurrentActivityHolder and NotificationLaunchHandler (MainActivity, HopcrumbApplication).
+    implementation(projects.platform)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.core.ktx)
     implementation(libs.compose.runtime)
