@@ -122,3 +122,14 @@ export async function scrollUp(screen: Screen, screenTag: string, settleOn: Loca
     )
     .toBe(true);
 }
+
+/**
+ * Scrolls T1 down to the source label under the step list (AC-F4-9) and returns it. The branded header card pushes the
+ * label below the fold on phones; the Start bar stays fixed, so it is a safe place to settle on.
+ */
+export async function revealSourceLabel(screen: Screen): Promise<Locator> {
+  const label = screen.getByText(/^Steps from a template: /);
+  await scrollUp(screen, 'task_screen', screen.getByTestId('task_start_button'));
+  await screen.scrollUntilVisible(label);
+  return label;
+}

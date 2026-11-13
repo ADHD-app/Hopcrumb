@@ -147,9 +147,13 @@ fun ConfettiBurst(
     }
 }
 
+/** Above this many crumbs, [CrumbTrail] draws a progress pill instead of single crumbs. */
+private const val MaxCrumbs = 5
+
 /**
- * The brand motif: three rounded crumbs rising left to right, joined by dotted hop arcs. [filled] of [total]
- * crumbs are drawn in Butter; the rest as outlines. Decorative; pair it with text for the meaning.
+ * The brand motif: rounded crumbs rising left to right, joined by dotted hop arcs. [filled] of [total]
+ * crumbs are drawn in Butter; the rest as outlines. With more than 5 crumbs it becomes a Butter progress pill with a
+ * crumb at its head. Decorative; pair it with text for the meaning.
  */
 @Composable
 fun CrumbTrail(
@@ -167,6 +171,24 @@ fun CrumbTrail(
     )
     Canvas(modifier) {
         val n = total.coerceAtLeast(1)
+        if (n > MaxCrumbs) {
+            // Long lists: a rounded track filled in Butter, with a tilted crumb riding the head.
+            val h = (size.height * 0.34f).coerceAtMost(8.dp.toPx())
+            val crumb = (h * 2.1f).coerceAtMost(size.height)
+            val top = size.height - crumb / 2 - h / 2
+            val trackW = size.width - crumb / 2
+            drawRoundRect(emptyColor, Offset(0f, top), Size(trackW, h), CornerRadius(h / 2))
+            val frac = (animated / n).coerceIn(0f, 1f)
+            if (frac > 0f) {
+                drawRoundRect(color, Offset(0f, top), Size(trackW * frac, h), CornerRadius(h / 2))
+            }
+            val cx = (trackW * frac).coerceAtLeast(crumb / 2)
+            val cy = top + h / 2
+            rotate(-8f + 16f * frac, pivot = Offset(cx, cy)) {
+                drawRoundRect(color, Offset(cx - crumb / 2, cy - crumb / 2), Size(crumb, crumb), CornerRadius(crumb * 0.3f))
+            }
+            return@Canvas
+        }
         val gap = size.width / (n * 1.6f)
         val base = gap * 0.9f
         val rise = (size.height - base) / (n - 1).coerceAtLeast(1)
@@ -234,13 +256,24 @@ fun BrandBackdrop(
     Box(modifier) {
         Canvas(Modifier.fillMaxSize()) {
             drawRect(ext.heroBrush)
-            val specks = listOf(
-                Triple(0.12f, 0.10f, ext.crumb),
-                Triple(0.86f, 0.16f, ext.heroWash.takeIf { !ext.isDark } ?: ext.crumb.copy(alpha = 0.5f)),
-                Triple(0.78f, 0.42f, ext.crumb.copy(alpha = 0.6f)),
-                Triple(0.08f, 0.55f, ext.confetti[2].copy(alpha = 0.55f)),
-                Triple(0.92f, 0.72f, ext.crumb.copy(alpha = 0.45f)),
-            )
+            // Kept below the status bar area; solid tints in dark (translucent butter turns olive on navy).
+            val specks = if (ext.isDark) {
+                listOf(
+                    Triple(0.12f, 0.22f, ext.crumb.copy(alpha = 0.9f)),
+                    Triple(0.86f, 0.24f, ext.confetti[0].copy(alpha = 0.75f)),
+                    Triple(0.78f, 0.46f, ext.crumb.copy(alpha = 0.8f)),
+                    Triple(0.08f, 0.58f, ext.confetti[2].copy(alpha = 0.7f)),
+                    Triple(0.92f, 0.74f, ext.crumb.copy(alpha = 0.7f)),
+                )
+            } else {
+                listOf(
+                    Triple(0.12f, 0.22f, ext.crumb),
+                    Triple(0.86f, 0.24f, ext.heroWash),
+                    Triple(0.78f, 0.46f, ext.crumb.copy(alpha = 0.6f)),
+                    Triple(0.08f, 0.58f, ext.confetti[2].copy(alpha = 0.55f)),
+                    Triple(0.92f, 0.74f, ext.crumb.copy(alpha = 0.45f)),
+                )
+            }
             specks.forEachIndexed { i, (fx, fy, c) ->
                 val s = (10 + i * 4).dp.toPx()
                 val dy = sin((phase * 2 * PI + i).toFloat()) * 10.dp.toPx()

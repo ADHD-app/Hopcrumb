@@ -364,8 +364,8 @@ private fun TaskHeader(state: TaskDetailUiState, onEvent: (TaskDetailEvent) -> U
     }
 }
 
-/** Most crumbs the header trail draws; longer lists are scaled onto it (the text gives the exact count). */
-private const val MaxTrailCrumbs = 7
+/** Most single crumbs the header trail draws; longer lists show a progress pill (the text gives the exact count). */
+private const val MaxTrailCrumbs = 5
 
 @Composable
 private fun HeaderProgress(state: TaskDetailUiState) {
@@ -382,7 +382,12 @@ private fun HeaderProgress(state: TaskDetailUiState) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        CrumbTrail(filled = filled, total = trail, modifier = Modifier.size(width = (12 * trail + 12).dp, height = 26.dp))
+        if (total > MaxTrailCrumbs) {
+            // Long lists: CrumbTrail draws a Butter progress pill for more than 5 crumbs.
+            CrumbTrail(filled = done, total = total, modifier = Modifier.size(width = 96.dp, height = 20.dp))
+        } else {
+            CrumbTrail(filled = filled, total = trail, modifier = Modifier.size(width = (12 * trail + 12).dp, height = 26.dp))
+        }
         Text(
             text = stringResource(Res.string.task_progress, done.toString(), total.toString()),
             style = MaterialTheme.typography.labelLarge,

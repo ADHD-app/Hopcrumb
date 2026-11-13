@@ -106,7 +106,8 @@ fun DoneMomentScreen(state: DoneMomentUiState, onEvent: (DoneMomentEvent) -> Uni
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Spacing.screenGutter, vertical = Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.lg),
+            // Centred in the space above the buttons (the scroll keeps the viewport as the minimum height).
+            verticalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterVertically),
         ) {
             CelebrationBird(loaded = state.loaded, play = full)
             Text(
@@ -144,8 +145,8 @@ private fun CelebrationBird(loaded: Boolean, play: Boolean) {
     val doneCd = stringResource(Res.string.done_check_cd)
     Box(
         modifier = Modifier
-            .widthIn(max = 240.dp)
-            .fillMaxWidth(0.62f)
+            .widthIn(max = 320.dp)
+            .fillMaxWidth(0.78f)
             .aspectRatio(MascotState.Celebrate.aspect)
             .semantics { contentDescription = doneCd },
         contentAlignment = Alignment.Center,

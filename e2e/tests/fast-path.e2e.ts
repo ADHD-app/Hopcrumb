@@ -1,6 +1,6 @@
 import { describe, test } from '@e2e-dev/mobile';
 import { expect } from 'e2e';
-import { STEP_TIMEOUT, dump, startOnBrainDump } from './support/app';
+import { STEP_TIMEOUT, dump, revealSourceLabel, startOnBrainDump } from './support/app';
 
 describe('fast path', { tags: ['core-loop'] }, () => {
   test('a one-line dump goes from template to Done and counts as done today', async ({ app, device, screen }) => {
@@ -11,7 +11,7 @@ describe('fast path', { tags: ['core-loop'] }, () => {
     await dump(screen, 'clean the kitchen');
     await expect(screen.getByTestId('task_screen')).toBeVisible({ timeout: STEP_TIMEOUT });
     await expect(screen.getByTestId('task_step_row_0')).toBeVisible({ timeout: STEP_TIMEOUT });
-    await expect(screen.getByText(/^Steps from a template: /)).toBeVisible();
+    await expect(await revealSourceLabel(screen)).toBeVisible();
 
     // T1 → F1 on step 1.
     await screen.getByTestId('task_start_button').tap();
@@ -50,8 +50,8 @@ describe('fast path', { tags: ['core-loop'] }, () => {
     await screen.getByTestId('task_use_template_button').tap();
 
     await expect(screen.getByTestId('task_step_row_0')).toBeVisible({ timeout: STEP_TIMEOUT });
-    await expect(screen.getByText(/^Steps from a template: /)).toBeVisible();
     await expect(screen.getByTestId('task_template_suggestion')).toBeHidden();
+    await expect(await revealSourceLabel(screen)).toBeVisible();
     await expect(screen.getByTestId('task_start_button')).toBeVisible();
   });
 });

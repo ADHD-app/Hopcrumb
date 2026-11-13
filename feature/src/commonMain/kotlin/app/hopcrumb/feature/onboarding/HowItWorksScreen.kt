@@ -352,7 +352,7 @@ private fun VariantCard(state: HowItWorksUiState) {
                 } else {
                     Text(
                         text = variantText(variant, state.offer),
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.fillMaxWidth().testTag("how_it_works_variant_text"),
                     )
