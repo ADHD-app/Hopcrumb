@@ -1,7 +1,7 @@
 import { describe, test } from '@e2e-dev/mobile';
 import type { Screen } from 'e2e';
 import { expect } from 'e2e';
-import { STEP_TIMEOUT, expectOn, startOnTask } from './support/app';
+import { STEP_TIMEOUT, expectOn, scrollUp, startOnTask } from './support/app';
 
 // No template keyword in it (BuiltInTemplates.kt), so the NONE tier applies the Generic starter.
 const TITLE = 'fix the bike chain';
@@ -28,8 +28,11 @@ describe('write my own steps', { tags: ['core-loop'] }, () => {
     await expect(screen.getByTestId('task_step_row_0')).toBeVisible({ timeout: STEP_TIMEOUT });
 
     // "Write my own steps" clears the starter list and opens an empty step 1 (AC-F4-7).
-    await screen.scrollUntilVisible(screen.getByTestId('task_write_own_button'));
-    await screen.getByTestId('task_write_own_button').tap();
+    // Below the Start bar on a smaller phone (iPhone 11); CMP on iOS reports it "visible" there, so drag the list up.
+    const writeOwn = screen.getByTestId('task_write_own_button');
+    await scrollUp(screen, 'task_screen', writeOwn);
+    await screen.scrollUntilVisible(writeOwn);
+    await writeOwn.tap();
     await expect(screen.getByTestId('task_step_edit_field_0')).toBeVisible({ timeout: STEP_TIMEOUT });
     // Its undo bar ("New steps are in.", 6 s) lies over the lower rows; on a phone with the keyboard up it covers the
     // row being written, so let it go before typing.
