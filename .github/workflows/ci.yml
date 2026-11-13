@@ -39,7 +39,7 @@ jobs:
         run: ./gradlew :androidApp:lintDebug :androidApp:assembleDebug
       - name: Release build (unsigned, HTTP model delivery so no model files are needed)
         # Phase 8: switch to a signed :androidApp:bundleRelease with the CI-only upload key.
-        run: ./gradlew :androidApp:assembleRelease -Psteps.modelDelivery=http
+        run: ./gradlew :androidApp:assembleRelease -Phopcrumb.modelDelivery=http
       - name: 16 KB page size
         run: scripts/check-16kb.sh androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
       - name: Privacy

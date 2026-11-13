@@ -1,17 +1,17 @@
 plugins {
-    alias(libs.plugins.steps.kmp.compose)
+    alias(libs.plugins.hopcrumb.kmp.compose)
 }
 
-// D-31 / OD-9: LOCAL tier compiled in or out. `-Psteps.localTierEnabled=false` swaps src/localOn for src/localOff
+// D-31 / OD-9: LOCAL tier compiled in or out. `-Phopcrumb.localTierEnabled=false` swaps src/localOn for src/localOff
 // and drops :ai:provider-local (and Llamatik's native code) from the build.
-val localTierEnabled = providers.gradleProperty("steps.localTierEnabled").map(String::toBoolean).getOrElse(true)
+val localTierEnabled = providers.gradleProperty("hopcrumb.localTierEnabled").map(String::toBoolean).getOrElse(true)
 
 kotlin {
     listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
         target.binaries.framework {
             baseName = "Shared" // what Swift imports
             isStatic = true
-            binaryOption("bundleId", "com.example.steps.shared")
+            binaryOption("bundleId", "app.hopcrumb.shared")
             export(projects.bridge) // Swift sees the bridge interfaces with clean names
         }
     }

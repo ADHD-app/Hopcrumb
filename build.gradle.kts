@@ -68,7 +68,7 @@ tasks.register("checkModuleRules") {
                 .filter { it == ":data" || it == ":ai:core" || it.startsWith(":ai:provider-") }
                 .forEach { errors += "R2 :feature must not depend on $it" }
             feature.productionImports()
-                .filter { (_, imp) -> imp.startsWith("com.example.steps.data.") || imp.startsWith("com.example.steps.ai.") }
+                .filter { (_, imp) -> imp.startsWith("app.hopcrumb.data.") || imp.startsWith("app.hopcrumb.ai.") }
                 .forEach { (f, imp) -> errors += "R2 ${feature.rel(f)} imports $imp" }
         }
 
@@ -82,9 +82,9 @@ tasks.register("checkModuleRules") {
 
         // Rule 8 (D-31): optional tier modules are wired only by their switch owners.
         deps.filter { (p, d) -> p != ":androidApp" && ":ai:provider-mlkit" in d.projects }
-            .forEach { (p, _) -> errors += "R8 $p must not depend on :ai:provider-mlkit (only :androidApp, behind steps.includeNano)" }
+            .forEach { (p, _) -> errors += "R8 $p must not depend on :ai:provider-mlkit (only :androidApp, behind hopcrumb.includeNano)" }
         deps.filter { (p, d) -> p != ":shared" && ":ai:provider-local" in d.projects }
-            .forEach { (p, _) -> errors += "R8 $p must not depend on :ai:provider-local (only :shared, behind steps.localTierEnabled)" }
+            .forEach { (p, _) -> errors += "R8 $p must not depend on :ai:provider-local (only :shared, behind hopcrumb.localTierEnabled)" }
 
         deps.toSortedMap().forEach { (p, d) -> logger.lifecycle("$p -> ${d.projects.sorted()}") }
         if (errors.isNotEmpty()) throw GradleException("Module rules violated:\n  " + errors.joinToString("\n  "))

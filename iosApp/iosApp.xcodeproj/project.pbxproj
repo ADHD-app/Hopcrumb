@@ -19,7 +19,7 @@
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		"TEMP_74AAFE7D-4974-44D9-80D7-CCEC67BC61C0" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -59,10 +59,10 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		"TEMP_F0B5DBAF-F785-466E-A90C-FDB053A04B25" /* iosApp */ = {
+		"TEMP_E884E916-7C98-42F1-B81C-A5C63B910977" /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_74AAFE7D-4974-44D9-80D7-CCEC67BC61C0" /* Config.xcconfig */,
+				"TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -170,7 +170,7 @@
 /* Begin XCBuildConfiguration section */
 		11814011E7D6EC822BFBC66D /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_74AAFE7D-4974-44D9-80D7-CCEC67BC61C0" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -227,7 +227,7 @@
 		};
 		6C824A6EB4BAD43AE2A4BB29 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_74AAFE7D-4974-44D9-80D7-CCEC67BC61C0" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_1ED46B4E-C82F-439D-8259-B58144994D3A" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -305,7 +305,7 @@
 					"@executable_path/Frameworks",
 				);
 				OTHER_LDFLAGS = "$(inherited) -framework Shared";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.steps;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hopcrumb;
 				PRODUCT_NAME = iosApp;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;
@@ -329,7 +329,7 @@
 					"@executable_path/Frameworks",
 				);
 				OTHER_LDFLAGS = "$(inherited) -framework Shared";
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.steps;
+				PRODUCT_BUNDLE_IDENTIFIER = app.hopcrumb;
 				PRODUCT_NAME = iosApp;
 				SDKROOT = iphoneos;
 				SWIFT_VERSION = 5.0;

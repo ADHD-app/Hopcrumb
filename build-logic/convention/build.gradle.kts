@@ -2,7 +2,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.example.steps.buildlogic"
+group = "app.hopcrumb.buildlogic"
 
 kotlin {
     jvmToolchain(17)
@@ -19,20 +19,20 @@ dependencies {
 gradlePlugin {
     plugins {
         register("kmpPure") {
-            id = libs.plugins.steps.kmp.pure.get().pluginId
-            implementationClass = "com.example.steps.buildlogic.KmpPureConventionPlugin"
+            id = libs.plugins.hopcrumb.kmp.pure.get().pluginId
+            implementationClass = "app.hopcrumb.buildlogic.KmpPureConventionPlugin"
         }
         register("kmpLibrary") {
-            id = libs.plugins.steps.kmp.library.get().pluginId
-            implementationClass = "com.example.steps.buildlogic.KmpLibraryConventionPlugin"
+            id = libs.plugins.hopcrumb.kmp.library.get().pluginId
+            implementationClass = "app.hopcrumb.buildlogic.KmpLibraryConventionPlugin"
         }
         register("kmpCompose") {
-            id = libs.plugins.steps.kmp.compose.get().pluginId
-            implementationClass = "com.example.steps.buildlogic.KmpComposeConventionPlugin"
+            id = libs.plugins.hopcrumb.kmp.compose.get().pluginId
+            implementationClass = "app.hopcrumb.buildlogic.KmpComposeConventionPlugin"
         }
         register("androidApp") {
-            id = libs.plugins.steps.android.app.get().pluginId
-            implementationClass = "com.example.steps.buildlogic.AndroidAppConventionPlugin"
+            id = libs.plugins.hopcrumb.android.app.get().pluginId
+            implementationClass = "app.hopcrumb.buildlogic.AndroidAppConventionPlugin"
         }
     }
 }

@@ -1,7 +1,7 @@
 # Agent brief: Day-1 build push
 
 Normative plan: `/Volumes/external/AndroidStudioDownload/vsCodeProjects/ADHD-app-idea/ADHD-app-KMP-plan.md` (the plan wins over everything else; research files referenced as `05 §x` are in `.../ADHD-app-idea/planning-research/`).
-Project root (repo): `/Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app` (plan calls it `adhd-steps/`).
+Project root (repo): `/Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app` (plan calls it `adhd-steps/`; `rootProject.name = "hopcrumb"`).
 
 ## Day-1 scope (what "done" means today)
 
@@ -19,9 +19,11 @@ IN:
 
 OUT today (later phases): Play Billing / StoreKit / Plus content, voice input, Live Activities / Live Updates polish, model download delivery (AI packs / R2 / Background Assets), human-scored eval, store compliance, closed test, Foundation Models bridge beyond a stub.
 
-## Fixed placeholders
-- Package / applicationId / bundle id: `com.example.steps` (OD-8 default). Display name: `Steps`.
-- `iosApp` bundle id `com.example.steps`.
+## App identity (final, plan §0.5, OD-8)
+- App name **Hopcrumb**. Kotlin base package and namespaces `app.hopcrumb` (`app.hopcrumb.core.domain`, `app.hopcrumb.data`, `app.hopcrumb.ai`, `app.hopcrumb.feature.<name>`, …).
+- Android applicationId `app.hopcrumb`; debug builds `app.hopcrumb.debug`. iOS bundle id `app.hopcrumb`. App Group `group.app.hopcrumb`.
+- DB file `hopcrumb.db`. Gradle properties `hopcrumb.includeNano`, `hopcrumb.localTierEnabled`, `hopcrumb.modelDelivery`. Convention plugins `hopcrumb.kmp.*`, `hopcrumb.android.app`.
+- Git remote `origin` = https://github.com/ADHD-app/Hopcrumb.git (private). Agents never push; the orchestrator pushes.
 
 ## Ground rules for every agent
 - Own only the modules/files your task names. Do not edit other modules except to fix a compile break you caused; tell the orchestrator about anything else.

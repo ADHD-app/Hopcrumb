@@ -8,7 +8,7 @@ kotlin {
 }
 
 application {
-    mainClass = "com.example.steps.tools.evalreport.MainKt"
+    mainClass = "app.hopcrumb.tools.evalreport.MainKt"
 }
 
 dependencies {

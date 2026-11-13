@@ -137,7 +137,7 @@ roborazzi             = { id = "io.github.takahirom.roborazzi", version.ref = "r
 play-publisher        = { id = "com.github.triplet.play", version.ref = "play-publisher" }
 
 # Convention plugins (build-logic/convention)
-steps-kmp-pure        = { id = "steps.kmp.pure" }
-steps-kmp-library     = { id = "steps.kmp.library" }
-steps-kmp-compose     = { id = "steps.kmp.compose" }
-steps-android-app     = { id = "steps.android.app" }
+hopcrumb-kmp-pure        = { id = "hopcrumb.kmp.pure" }
+hopcrumb-kmp-library     = { id = "hopcrumb.kmp.library" }
+hopcrumb-kmp-compose     = { id = "hopcrumb.kmp.compose" }
+hopcrumb-android-app     = { id = "hopcrumb.android.app" }

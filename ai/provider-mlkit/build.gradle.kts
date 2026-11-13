@@ -3,9 +3,9 @@ plugins {
 }
 
 // Android-only (com.android.library, built-in Kotlin). Gemini Nano through ML Kit Prompt API (plan §6.4.1).
-// Consumed only by :androidApp when steps.includeNano=true (D-31).
+// Consumed only by :androidApp when hopcrumb.includeNano=true (D-31).
 android {
-    namespace = "com.example.steps.ai.provider.mlkit"
+    namespace = "app.hopcrumb.ai.provider.mlkit"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

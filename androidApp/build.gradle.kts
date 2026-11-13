@@ -1,21 +1,25 @@
 plugins {
-    alias(libs.plugins.steps.android.app)
+    alias(libs.plugins.hopcrumb.android.app)
     alias(libs.plugins.kotlin.compose)
 }
 
-// D-31 / OD-3: Gemini Nano tier compiled in or out. `-Psteps.includeNano=false` swaps src/nano for src/noNano
+// D-31 / OD-3: Gemini Nano tier compiled in or out. `-Phopcrumb.includeNano=false` swaps src/nano for src/noNano
 // and drops :ai:provider-mlkit (and ML Kit) from the APK.
-val includeNano = providers.gradleProperty("steps.includeNano").map(String::toBoolean).getOrElse(true)
-val localTierEnabled = providers.gradleProperty("steps.localTierEnabled").map(String::toBoolean).getOrElse(true)
-val modelDelivery = providers.gradleProperty("steps.modelDelivery").getOrElse("aipack")
+val includeNano = providers.gradleProperty("hopcrumb.includeNano").map(String::toBoolean).getOrElse(true)
+val localTierEnabled = providers.gradleProperty("hopcrumb.localTierEnabled").map(String::toBoolean).getOrElse(true)
+val modelDelivery = providers.gradleProperty("hopcrumb.modelDelivery").getOrElse("aipack")
 
 android {
-    namespace = "com.example.steps"
+    namespace = "app.hopcrumb"
     defaultConfig {
-        applicationId = "com.example.steps"
+        applicationId = "app.hopcrumb"
         buildConfigField("boolean", "INCLUDE_NANO", includeNano.toString())
         buildConfigField("boolean", "LOCAL_TIER_ENABLED", localTierEnabled.toString())
         buildConfigField("String", "MODEL_DELIVERY", "\"$modelDelivery\"")
+    }
+    buildTypes {
+        // Plan §0.5: debug builds install side by side as app.hopcrumb.debug.
+        getByName("debug") { applicationIdSuffix = ".debug" }
     }
     buildFeatures {
         compose = true

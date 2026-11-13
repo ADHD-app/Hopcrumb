@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.steps.kmp.library)
+    alias(libs.plugins.hopcrumb.kmp.library)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room3)

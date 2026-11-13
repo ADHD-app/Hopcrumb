@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.steps.kmp.pure)
+    alias(libs.plugins.hopcrumb.kmp.pure)
 }
 
 // Rule 1 (plan §4.3): no project dependencies, no library other than kotlinx-coroutines-core.

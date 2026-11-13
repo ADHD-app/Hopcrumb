@@ -19,7 +19,7 @@ targets:
     info:
       path: iosApp/Info.plist
       properties:
-        CFBundleDisplayName: Steps
+        CFBundleDisplayName: Hopcrumb
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -32,7 +32,7 @@ targets:
     settings:
       base:
         PRODUCT_NAME: iosApp
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.steps
+        PRODUCT_BUNDLE_IDENTIFIER: app.hopcrumb
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         CODE_SIGN_STYLE: Automatic

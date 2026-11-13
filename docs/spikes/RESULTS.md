@@ -7,6 +7,11 @@ Plan: `ADHD-app-KMP-plan.md` §9 Phase 0. One section per spike.
 **Result: PASS.** All pins of plan §3.1/§3.2 resolve and work together. No "On FAIL" fallback was needed
 (KSP 2.3.12, Room 3.0.3, AGP 9.3.3, Xcode 26.6, and D-26 JVM-variant consumption all work).
 
+Identity (plan §0.5, OD-8 final): base package / namespaces `app.hopcrumb.*`, applicationId `app.hopcrumb`
+(debug `app.hopcrumb.debug`), iOS bundle id `app.hopcrumb`, display name `Hopcrumb`, database `hopcrumb.db`,
+Gradle properties `hopcrumb.*`, convention plugins `hopcrumb.*`, `rootProject.name = "hopcrumb"`, framework `Shared`.
+The skeleton was first built as `com.example.steps` and renamed in one pass; every check below was re-run after the rename.
+
 Host: macOS arm64, 16 GB RAM, JDK Zulu 17.0.15, Xcode 26.6 (17F113, iOS 26.5 simulator runtime), Gradle 9.7.0 wrapper.
 
 ### Version pins (checked against maven-metadata.xml on Maven Central, Google Maven and the Gradle Plugin Portal)
@@ -80,7 +85,7 @@ Room writes `AppDatabaseConstructor` actuals under `data/build/generated/ksp/{an
   (needs `-Xexpect-actual-classes`).
 - Builders: Android `Room.databaseBuilder<AppDatabase>(context, path)`; iOS/JVM `Room.databaseBuilder<AppDatabase>(name = path)`;
   tests `Room.inMemoryDatabaseBuilder<AppDatabase>()`. Then `.setDriver(BundledSQLiteDriver()).setQueryCoroutineContext(io).build()`.
-- The schema is exported to `data/schemas/com.example.steps.data.db.AppDatabase/1.json` (task `copyRoomSchemas`).
+- The schema is exported to `data/schemas/app.hopcrumb.data.db.AppDatabase/1.json` (task `copyRoomSchemas`).
 
 ### Other findings
 
@@ -92,17 +97,17 @@ Room writes `AppDatabaseConstructor` actuals under `data/build/generated/ksp/{an
    zipalign `-P 16` passes).
 2. **ML Kit `genai-prompt` merges these permissions**: `INTERNET`, `ACCESS_NETWORK_STATE`,
    `com.google.android.apps.aicore.service.BIND_SERVICE`. androidx.core adds
-   `com.example.steps.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. They are recorded in
-   `androidApp/permissions-allowlist.txt`. With `-Psteps.includeNano=false` only the androidx.core permission is left.
+   `app.hopcrumb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. They are recorded in
+   `androidApp/permissions-allowlist.txt`. With `-Phopcrumb.includeNano=false` only the androidx.core permission is left.
 3. **Conflict with plan §3.3, "Firebase (any artifact)".** `com.google.mlkit:common:18.11.0`, which genai-prompt pulls
    in, brings `firebase-components`, `firebase-encoders`, `firebase-encoders-json`, `firebase-annotations` and
    `com.google.android.datatransport:*`. This is ML Kit's telemetry plumbing, which OD-3 accepted. `check-privacy.sh`
    allows exactly those four Firebase infrastructure artifacts, and every other `com.google.firebase:*` artifact is
-   still denied. **Orchestrator/owner: please confirm.** The alternative is `steps.includeNano=false`.
-4. D-31 switches checked: `-Psteps.includeNano=false -Psteps.localTierEnabled=false` builds the APK with no
+   still denied. **Orchestrator/owner: please confirm.** The alternative is `hopcrumb.includeNano=false`.
+4. D-31 switches checked: `-Phopcrumb.includeNano=false -Phopcrumb.localTierEnabled=false` builds the APK with no
    `libllama*`/`libwhisper*` and no ML Kit permissions, compiles `:shared` for iOS with `src/localOff`, and
    `checkModuleRules` shows `:ai:provider-mlkit` and `:ai:provider-local` gone from the graph.
-5. `gradle.properties` comments must sit on their own line. The plan's `steps.includeNano=true   # OD-3 switch`
+5. `gradle.properties` comments must sit on their own line. The plan's `hopcrumb.includeNano=true   # OD-3 switch`
    would make the value `true   # OD-3 switch`.
 6. A generic `iOS Simulator` destination builds x86_64 too, and there is no `iosX64` target. Fix:
    `EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64` in `iosApp/project.yml`.

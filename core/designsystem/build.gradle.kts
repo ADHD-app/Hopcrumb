@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.steps.kmp.compose)
+    alias(libs.plugins.hopcrumb.kmp.compose)
 }
 
 kotlin {
@@ -13,6 +13,6 @@ kotlin {
 
 compose.resources {
     publicResClass = true
-    packageOfResClass = "com.example.steps.core.designsystem.resources"
+    packageOfResClass = "app.hopcrumb.core.designsystem.resources"
     generateResClass = always
 }

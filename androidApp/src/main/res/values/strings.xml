@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Launcher label only; every UI string lives in :core:designsystem composeResources. -->
-    <string name="app_name">Steps</string>
+    <string name="app_name">Hopcrumb</string>
 </resources>

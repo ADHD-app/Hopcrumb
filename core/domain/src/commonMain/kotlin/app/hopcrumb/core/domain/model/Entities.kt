@@ -1,0 +1,159 @@
+package app.hopcrumb.core.domain.model
+
+data class BrainDump(
+    val id: BrainDumpId,
+    /** Never rewritten. */
+    val rawText: String,
+    val inputMethod: InputMethod,
+    val status: BrainDumpStatus,
+    val splitMethod: SplitMethod?,
+    val createdAt: EpochMs,
+    val processedAt: EpochMs?,
+)
+
+data class Task(
+    val id: TaskId,
+    /** 1..120 characters. */
+    val title: String,
+    /** 0..500 characters; sent to the model. */
+    val notes: String?,
+    val status: TaskStatus,
+    val brainDumpId: BrainDumpId?,
+    val detailLevel: DetailLevel,
+    val templateId: TemplateId?,
+    val createdAt: EpochMs,
+    val updatedAt: EpochMs,
+    val lastTouchedAt: EpochMs,
+    val completedAt: EpochMs?,
+    val archivedAt: EpochMs?,
+)
+
+data class Step(
+    val id: StepId,
+    val taskId: TaskId,
+    /** 0-based, dense. */
+    val position: Int,
+    /** 1..140 characters; model output ≤ 90. */
+    val text: String,
+    /** 1..180. */
+    val estimateMin: Int?,
+    val status: StepStatus,
+    val source: StepSource,
+    val editedByUser: Boolean,
+    /** Step replaced by "Make this smaller". */
+    val parentStepId: StepId?,
+    val createdAt: EpochMs,
+    val completedAt: EpochMs?,
+)
+
+data class FocusSession(
+    val id: FocusSessionId,
+    val taskId: TaskId,
+    val state: FocusSessionState,
+    val startedAt: EpochMs,
+    val endedAt: EpochMs?,
+    val endReason: FocusEndReason?,
+    val currentStepId: StepId?,
+    val timer: TimerState?,
+    val stepRuns: List<StepRun>,
+)
+
+data class StepRun(
+    val stepId: StepId,
+    val startedAt: EpochMs,
+    val endedAt: EpochMs?,
+    val plannedSec: Int,
+    val activeSec: Int,
+    val outcome: StepOutcome?,
+)
+
+/**
+ * remainingSec = plannedSec - accumulatedSec - (if running: (now - lastStartedAt) / 1000). Negative = overtime, shown counting up.
+ * endAt (for alarms and notifications) = lastStartedAt + (plannedSec - accumulatedSec) * 1000, defined only while running.
+ */
+data class TimerState(
+    val plannedSec: Int,
+    val running: Boolean,
+    val lastStartedAt: EpochMs?,
+    val accumulatedSec: Int,
+)
+
+data class Reminder(
+    val id: ReminderId,
+    val kind: ReminderKind,
+    val taskId: TaskId?,
+    val fireAt: EpochMs,
+    val status: ReminderStatus,
+    /** 0..3. */
+    val snoozeCount: Int,
+    val createdAt: EpochMs,
+)
+
+data class Template(
+    val id: TemplateId,
+    val name: String,
+    val keywords: List<String>,
+    val steps: List<TemplateStep>,
+    val origin: TemplateOrigin,
+    val packId: String?,
+    val createdAt: EpochMs,
+    val useCount: Int,
+)
+
+data class TemplateStep(val text: String, val estimateMin: Int?)
+
+data class Settings(
+    val onboardingCompleted: Boolean = false,
+    val aiPreference: AiPreference = AiPreference.AUTO,
+    val defaultDetail: DetailLevel = DetailLevel.REGULAR,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val plusThemeId: String? = null,
+    val timerFaceId: String = "ring",
+    val showTimerDigits: Boolean = true,
+    val autoStartTimer: Boolean = true,
+    val keepScreenOnInFocus: Boolean = true,
+    val timerSound: Boolean = true,
+    val haptics: Boolean = true,
+    val celebration: CelebrationLevel = CelebrationLevel.FULL,
+    val celebrationSound: Boolean = true,
+    val dailyCheckInEnabled: Boolean = false,
+    val dailyCheckInMinuteOfDay: Int = 9 * 60,
+    val dailyCheckInIgnoredDays: Int = 0,
+    val quietStartMinuteOfDay: Int = 21 * 60,
+    val quietEndMinuteOfDay: Int = 8 * 60,
+    val modelWifiOnly: Boolean = true,
+    val plusCardShownCount: Int = 0,
+    val plusCardDismissedAt: EpochMs? = null,
+    val reviewPromptRequestedAt: EpochMs? = null,
+    val dailyCheckInOfferShown: Boolean = false,
+    val nudgeRotationIndex: Int = 0,
+)
+
+data class LocalModel(
+    val status: LocalModelStatus,
+    val modelId: String?,
+    val version: String?,
+    val sizeBytes: Long?,
+    val downloadedBytes: Long,
+    val sha256: String?,
+    val failure: ModelFailure?,
+    val installedAt: EpochMs?,
+    val measuredTokensPerSec: Float?,
+)
+
+data class ModelState(val platform: PlatformAiStatus, val platformModelName: String?, val local: LocalModel)
+
+data class Entitlement(val plus: Boolean, val purchasedAt: EpochMs?, val lastVerifiedAt: EpochMs?, val pending: Boolean)
+
+/** On-device counters only; shown in Settings → Your data; in the export; never sent. */
+data class LocalStats(
+    val tasksCreated: Int,
+    val tasksCompleted: Int,
+    val stepsCompleted: Int,
+    val breakdownsByTier: Map<AiTier, Int>,
+    val fallbacksToTemplate: Int,
+    val makeSmallerUses: Int,
+    val stuckUses: Int,
+    val focusSessions: Int,
+    val firstUseAt: EpochMs,
+)
