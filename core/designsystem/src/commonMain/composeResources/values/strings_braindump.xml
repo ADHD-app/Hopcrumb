@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D1 Brain dump (F2, plan §7.2 AC-F2-*). -->
+<resources>
+    <string name="dump_placeholder">What's in your head? Type it all. Messy is fine.</string>
+    <string name="dump_field_label">Your brain dump</string>
+    <string name="dump_sort_it_out">Sort it out</string>
+    <string name="dump_save_as_one">Save as one task</string>
+    <string name="dump_try_example">Try an example</string>
+    <string name="dump_example_text">Clean my room, reply to Sam about Saturday, book the dentist. Laundry. Pay the phone bill</string>
+    <string name="dump_counter">%1$s / %2$s</string>
+    <string name="dump_limit_reached">That's the limit for one dump. Sort this one, then start another.</string>
+    <string name="dump_draft_saved">Draft saved</string>
+    <string name="dump_mic_start_cd">Start voice input</string>
+    <string name="dump_mic_stop_cd">Stop voice input</string>
+    <string name="dump_listening">Listening… Tap the mic again to stop.</string>
+    <string name="dump_mic_reason">To turn your voice into text on this phone</string>
+    <string name="dump_mic_denied">You can still use your keyboard's mic.</string>
+    <string name="dump_speech_error">Didn't catch that. What you have so far is safe.</string>
+    <string name="dump_sorting">Sorting your dump…</string>
+</resources>

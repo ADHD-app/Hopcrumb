@@ -22,6 +22,13 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.compose.ui.test)
+        }
+        // Common Compose UI tests run on the Android host through Robolectric (see UiTest.android.kt).
+        getByName("androidHostTest").dependencies {
+            implementation(libs.robolectric)
+            implementation(libs.junit4)
+            implementation(libs.compose.ui.test.manifest)
         }
     }
 }

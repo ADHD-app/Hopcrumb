@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- F1 Focus (F6, plan §7.2 / §8.2) and F2 I'm stuck sheet. -->
+<resources>
+    <string name="focus_progress">Step %1$s of %2$s</string>
+    <string name="focus_done">Done</string>
+    <string name="focus_stuck">I'm stuck</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_add_2">+2 min</string>
+    <string name="focus_add_5">+5 min</string>
+    <string name="focus_add_2_cd">Add 2 minutes</string>
+    <string name="focus_add_5_cd">Add 5 minutes</string>
+    <string name="focus_overtime">Time's up. No rush. Keep going or wrap up.</string>
+    <string name="focus_two_minutes_over">That's 2 minutes. Stop here or keep going. Both are fine.</string>
+    <string name="focus_menu_skip">Skip</string>
+    <string name="focus_menu_edit">Edit this step</string>
+    <string name="focus_menu_all_steps">See all steps</string>
+    <string name="focus_menu_end">End for now</string>
+    <string name="focus_end_cd">End for now and go back to the task</string>
+    <string name="focus_ack">Step done</string>
+    <string name="focus_skipped_title">These steps are still here</string>
+    <string name="focus_skipped_body">You skipped them earlier. Do one now, or finish without them.</string>
+    <string name="focus_do_this">Do this one</string>
+    <string name="focus_finish_without">Finish without them</string>
+    <string name="focus_permission_timer">Show your timer outside the app?</string>
+    <string name="focus_permission_timer_allow">Allow</string>
+    <string name="focus_permission_exact">Ring right on time?</string>
+    <string name="focus_permission_exact_allow">Allow in Settings</string>
+    <string name="focus_permission_dismiss">Not now</string>
+    <string name="focus_edit_title">Edit this step</string>
+    <string name="focus_edit_hint">Step text</string>
+    <string name="focus_edit_save">Save</string>
+    <string name="focus_edit_timer_note">The timer keeps running.</string>
+
+    <!-- F2 I'm stuck (AC-F6-9) -->
+    <string name="stuck_title">Stuck? Try one small move.</string>
+    <string name="stuck_nudge_loading">Thinking of a first move…</string>
+    <string name="stuck_make_smaller">Make it smaller</string>
+    <string name="stuck_two_minutes">Do 2 minutes only</string>
+    <string name="stuck_skip">Skip for now</string>
+</resources>

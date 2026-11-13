@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- S1–S6 and Licences (F10, F11). Words never shown outside About: "LLM", "Gemini Nano", "GGUF", "tier" (plan §6.5.9). -->
+<resources>
+    <!-- S1 Settings -->
+    <string name="settings_row_ai">AI and steps</string>
+    <string name="settings_row_notifications">Notifications</string>
+    <string name="settings_row_notifications_sub">Check-in, quiet hours, sounds</string>
+    <string name="settings_row_appearance">Appearance and focus</string>
+    <string name="settings_row_appearance_sub">Theme, celebration, timer</string>
+    <string name="settings_row_data">Your data</string>
+    <string name="settings_row_data_sub">Export, storage, delete</string>
+    <string name="settings_row_plus">Plus</string>
+    <string name="settings_row_plus_sub">One payment. No subscription.</string>
+    <string name="settings_row_plus_owned">Plus is unlocked. Thank you.</string>
+    <string name="settings_row_how_it_works">How it works</string>
+    <string name="settings_row_about">About</string>
+    <string name="settings_row_about_sub">Privacy, disclaimer, licences</string>
+
+    <!-- S2 AI and steps (F10) -->
+    <string name="settings_ai_now_platform">Right now, your phone's built-in AI writes your steps.</string>
+    <string name="settings_ai_now_local">Right now, the downloaded helper writes your steps.</string>
+    <string name="settings_ai_now_none">Right now, steps come from templates and from you. Everything in the app works.</string>
+    <string name="settings_ai_mode_title">Where steps come from</string>
+    <string name="settings_ai_mode_auto">Auto (recommended)</string>
+    <string name="settings_ai_mode_auto_sub">Uses the best option this phone has.</string>
+    <string name="settings_ai_mode_platform">Built-in AI</string>
+    <string name="settings_ai_mode_local">Downloaded helper</string>
+    <string name="settings_ai_mode_off">Off</string>
+    <string name="settings_ai_mode_off_sub">Templates and your own steps only.</string>
+    <string name="settings_ai_reason_no_built_in">This phone has no built-in AI model.</string>
+    <string name="settings_ai_reason_built_in_not_allowed">Not yet supported in this version.</string>
+    <string name="settings_ai_reason_built_in_setup">Set it up first, below.</string>
+    <string name="settings_ai_reason_helper_not_eligible">The helper can't run on this phone.</string>
+    <string name="settings_ai_reason_helper_not_installed">Download the helper first, below.</string>
+    <string name="settings_ai_platform_title">Built-in AI (already on your phone)</string>
+    <string name="settings_ai_platform_available">Available</string>
+    <string name="settings_ai_platform_needs_setup">Needs setup. Your phone handles the download.</string>
+    <string name="settings_ai_platform_setting_up">Setting up…</string>
+    <string name="settings_ai_platform_unsupported">Not supported on this phone</string>
+    <string name="settings_ai_platform_not_allowed">Not yet supported in this version</string>
+    <string name="settings_ai_platform_checking">Checking what your phone can do…</string>
+    <string name="settings_ai_set_up">Set it up</string>
+    <string name="settings_ai_helper_title">Downloaded helper</string>
+    <string name="settings_ai_helper_name">%1$s, version %2$s</string>
+    <string name="settings_ai_helper_size">Size: %1$s MB</string>
+    <string name="settings_ai_helper_not_installed">Not downloaded</string>
+    <string name="settings_ai_helper_queued">Waiting to download…</string>
+    <string name="settings_ai_helper_downloading">Downloading: %1$s (%2$s of %3$s MB)</string>
+    <string name="settings_ai_helper_paused">Paused at %1$s</string>
+    <string name="settings_ai_helper_verifying">Checking the file…</string>
+    <string name="settings_ai_helper_installed">Ready. Steps are written on your phone.</string>
+    <string name="settings_ai_helper_no_network">No connection right now. You can download the helper later.</string>
+    <string name="settings_ai_helper_no_space">You need about %1$s MB free. You can do this later.</string>
+    <string name="settings_ai_helper_checksum">The download was incomplete. Try again?</string>
+    <string name="settings_ai_helper_load">The helper could not start on this phone. Templates still work.</string>
+    <string name="settings_ai_helper_stopped">The download stopped. Try again?</string>
+    <string name="settings_ai_helper_ineligible_arch">This phone's processor can't run the helper.</string>
+    <string name="settings_ai_helper_ineligible_ram">This phone doesn't have enough memory for the helper.</string>
+    <string name="settings_ai_helper_ineligible_space">This phone needs more free space for the helper.</string>
+    <string name="settings_ai_helper_ineligible_build">The helper isn't part of this version of the app.</string>
+    <string name="settings_ai_download">Download</string>
+    <string name="settings_ai_pause">Pause</string>
+    <string name="settings_ai_resume">Resume</string>
+    <string name="settings_ai_delete">Delete helper</string>
+    <string name="settings_ai_wifi_only">Wi-Fi only</string>
+    <string name="settings_ai_wifi_only_sub">Download only on Wi-Fi.</string>
+    <string name="settings_ai_one_way">The download is one-way. Your tasks are never uploaded.</string>
+    <string name="settings_ai_licence">Helper licence</string>
+    <string name="settings_ai_slow">This phone runs the helper slowly. Templates may feel faster.</string>
+    <string name="settings_ai_crash_guard">The helper was switched off because it stopped the app more than once. Templates still work.</string>
+    <string name="settings_ai_try_it">Try it</string>
+    <string name="settings_ai_trying">Writing sample steps…</string>
+    <string name="settings_ai_try_result">Took %1$s seconds.</string>
+    <string name="settings_ai_mobile_data_title">Download on mobile data?</string>
+    <string name="settings_ai_mobile_data_body">This download is %1$s MB.</string>
+    <string name="settings_ai_mobile_data_confirm">Download</string>
+
+    <!-- S3 Notifications (AC-F11-1) -->
+    <string name="settings_notif_off">Notifications are off for Hopcrumb.</string>
+    <string name="settings_notif_open_settings">Open settings</string>
+    <string name="settings_notif_checkin">Daily check-in</string>
+    <string name="settings_notif_checkin_sub">One nudge a day: “What's in your head today?”</string>
+    <string name="settings_notif_checkin_time">Check-in time</string>
+    <string name="settings_notif_quiet_title">Quiet hours</string>
+    <string name="settings_notif_quiet_sub">Reminders wait until quiet hours end.</string>
+    <string name="settings_notif_quiet_start">Starts</string>
+    <string name="settings_notif_quiet_end">Ends</string>
+    <string name="settings_notif_sounds_title">Sound and vibration</string>
+    <string name="settings_notif_timer_sound">Timer sound</string>
+    <string name="settings_notif_timer_sound_sub">One soft chime when a step's time is up.</string>
+    <string name="settings_notif_vibration">Vibration</string>
+    <string name="settings_notif_celebration_sound">Sound when a task is done</string>
+    <string name="settings_notif_battery">If reminders arrive late, allow Hopcrumb to run in the background in your phone's battery settings.</string>
+    <string name="settings_time_pick_title">Pick a time</string>
+    <string name="settings_time_set">Set</string>
+
+    <!-- S4 Appearance and focus (AC-F11-2, AC-F11-3) -->
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">Same as my phone</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_celebration_title">When a task is done</string>
+    <string name="settings_celebration_full">Full: a short animation</string>
+    <string name="settings_celebration_subtle">Subtle: a still check mark</string>
+    <string name="settings_celebration_off">Off: a short message only</string>
+    <string name="settings_focus_title">Focus</string>
+    <string name="settings_timer_digits">Show timer digits</string>
+    <string name="settings_auto_start">Start timer automatically</string>
+    <string name="settings_keep_screen_on">Keep screen on during focus</string>
+    <string name="settings_detail_title">How many steps</string>
+    <string name="settings_detail_sub">Used when AI writes your steps.</string>
+    <string name="settings_detail_fewer">Fewer (3 to 5)</string>
+    <string name="settings_detail_regular">Regular (4 to 7)</string>
+    <string name="settings_detail_tinier">Tinier (6 to 10)</string>
+    <string name="settings_plus_title">With Plus</string>
+    <string name="settings_locked_themes">4 more themes</string>
+    <string name="settings_locked_faces">3 more timer faces</string>
+    <string name="settings_locked_celebrations">More celebration styles</string>
+    <string name="settings_locked_cd">Part of Plus. Double tap to see what's in it.</string>
+
+    <!-- S5 Your data (AC-F11-4..6) -->
+    <string name="settings_export_title">Export</string>
+    <string name="settings_export_sub">Everything is included. Export is free, always.</string>
+    <string name="settings_export_json">Export everything (JSON)</string>
+    <string name="settings_export_markdown">Export as text (Markdown)</string>
+    <string name="settings_export_working">Preparing your file…</string>
+    <string name="settings_export_done">Saved.</string>
+    <string name="settings_export_problem">The file wasn't saved. Try again?</string>
+    <string name="settings_storage_title">Storage</string>
+    <string name="settings_storage_tasks">Tasks: %1$s MB</string>
+    <string name="settings_storage_model">Downloaded helper: %1$s MB</string>
+    <string name="settings_storage_model_none">Downloaded helper: not on this phone</string>
+    <string name="settings_numbers_title">Your numbers</string>
+    <string name="settings_numbers_sub">Counted on this phone only. Nothing is sent.</string>
+    <string name="settings_numbers_tasks_created">Tasks added: %1$s</string>
+    <string name="settings_numbers_tasks_done">Tasks done: %1$s</string>
+    <string name="settings_numbers_steps_done">Steps done: %1$s</string>
+    <string name="settings_numbers_focus">Focus sessions: %1$s</string>
+    <string name="settings_numbers_fallbacks">Template fallbacks: %1$s</string>
+    <string name="settings_numbers_smaller">“Make it smaller” used: %1$s</string>
+    <string name="settings_numbers_stuck">“I'm stuck” used: %1$s</string>
+    <string name="settings_copy_summary">Copy summary</string>
+    <string name="settings_summary_copied">Copied. Paste it wherever you like.</string>
+    <string name="settings_delete_title">Delete</string>
+    <string name="settings_delete_all">Delete all my data</string>
+    <string name="settings_delete_sub">Removes every task, step and setting. Plus and the downloaded helper stay.</string>
+    <string name="settings_delete_confirm1_title">Delete all your data?</string>
+    <string name="settings_delete_confirm1_body">All tasks, steps, dumps and settings will be removed from this phone. Export first if you want a copy.</string>
+    <string name="settings_delete_confirm1_button">Continue</string>
+    <string name="settings_delete_confirm2_title">This can't be undone</string>
+    <string name="settings_delete_confirm2_body">Delete everything now?</string>
+    <string name="settings_delete_confirm2_button">Delete everything</string>
+    <string name="settings_deleting">Deleting…</string>
+
+    <!-- S6 About (AC-F11-7) -->
+    <string name="about_privacy_title">Privacy</string>
+    <string name="about_disclaimer_title">Not medical care</string>
+    <string name="about_crisis_title">If you're in crisis</string>
+    <string name="about_crisis_body">You can talk to someone right now. See help lines for your country.</string>
+    <string name="about_crisis_button">See help lines</string>
+    <string name="about_licences">Licences</string>
+    <string name="about_feedback">Send feedback</string>
+    <string name="about_feedback_sub">Opens your email app. Nothing is attached.</string>
+    <string name="about_rate">Rate the app</string>
+    <string name="about_how_it_works">How it works</string>
+    <string name="about_version">Version %1$s</string>
+
+    <!-- Licences -->
+    <string name="licences_intro">Hopcrumb is built with these open-source libraries.</string>
+    <string name="licences_expand_cd">Show licence text</string>
+    <string name="licences_collapse_cd">Hide licence text</string>
+    <string name="settings_expanded">Expanded</string>
+    <string name="settings_collapsed">Collapsed</string>
+</resources>

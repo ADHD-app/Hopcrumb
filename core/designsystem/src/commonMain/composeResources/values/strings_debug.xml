@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Eval runner (debug builds only, plan §6.9.1). -->
+<resources>
+    <string name="eval_run">Run eval set</string>
+    <string name="eval_running">Running…</string>
+    <string name="eval_cancel">Stop</string>
+    <string name="eval_empty">No cases loaded.</string>
+    <string name="eval_result_pending">Not run</string>
+    <string name="eval_result_running">Running</string>
+    <string name="eval_result_pass">Pass</string>
+    <string name="eval_result_fail">Did not pass</string>
+</resources>

@@ -11,6 +11,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
  * `hopcrumb.kmp.library`: Kotlin Multiplatform + `com.android.kotlin.multiplatform.library`.
  * Targets: android (namespace from the module path, compileSdk 37, minSdk 26, host tests on), iosArm64, iosSimulatorArm64.
  */
+internal const val HOST_TEST_RESOURCES = "hopcrumb.hostTestAndroidResources"
+
 class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
         pluginManager.apply("org.jetbrains.kotlin.multiplatform")
@@ -21,7 +23,11 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 namespace = hopcrumbNamespace
                 compileSdk = libs.int("android-compileSdk")
                 minSdk = libs.int("android-minSdk")
-                withHostTest {}
+                // Compose modules need merged Android resources in host tests (Robolectric UI tests); see KmpComposeConventionPlugin.
+                val hostTestResources = target.extensions.extraProperties.let {
+                    it.has(HOST_TEST_RESOURCES) && it.get(HOST_TEST_RESOURCES) == true
+                }
+                withHostTest { isIncludeAndroidResources = hostTestResources }
             }
             iosArm64()
             iosSimulatorArm64()

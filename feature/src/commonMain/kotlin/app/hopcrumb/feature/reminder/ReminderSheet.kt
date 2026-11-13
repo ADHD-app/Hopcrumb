@@ -1,0 +1,214 @@
+package app.hopcrumb.feature.reminder
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import app.hopcrumb.core.designsystem.component.ChoiceGroup
+import app.hopcrumb.core.designsystem.component.ChoiceRow
+import app.hopcrumb.core.designsystem.component.LabeledIconButton
+import app.hopcrumb.core.designsystem.component.NavigationRow
+import app.hopcrumb.core.designsystem.component.NoticeCard
+import app.hopcrumb.core.designsystem.component.Paragraph
+import app.hopcrumb.core.designsystem.component.PrimaryButton
+import app.hopcrumb.core.designsystem.component.SheetContent
+import app.hopcrumb.core.designsystem.component.TertiaryButton
+import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
+import app.hopcrumb.core.designsystem.resources.*
+import app.hopcrumb.core.designsystem.theme.Sizes
+import app.hopcrumb.core.designsystem.theme.Spacing
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * R1 reminder sheet (F9), hosted by H1 and T1.
+ * Test tags: `reminder_sheet` (root), `reminder_sheet_close_button`, `reminder_option_in_one_hour`,
+ * `reminder_option_this_evening`, `reminder_option_tomorrow_morning`, `reminder_option_pick_time`,
+ * `reminder_current`, `reminder_remove_button`, `reminder_permission_line`, `reminder_notifications_off`,
+ * `reminder_notifications_off_action`, `reminder_schedule_error`, `reminder_picker_today`, `reminder_picker_tomorrow`,
+ * `reminder_picker_hour_down`, `reminder_picker_hour_up`, `reminder_picker_minute_down`, `reminder_picker_minute_up`,
+ * `reminder_picker_time`, `reminder_picker_set_button`, `reminder_picker_cancel_button`.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ReminderSheet(state: ReminderUiState, onEvent: (ReminderEvent) -> Unit, modifier: Modifier = Modifier) {
+    ModalBottomSheet(
+        onDismissRequest = { onEvent(ReminderEvent.Dismiss) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        ReminderSheetContent(state, onEvent, modifier)
+    }
+}
+
+/** Content of R1; renders on its own in tests and previews. */
+@Composable
+fun ReminderSheetContent(state: ReminderUiState, onEvent: (ReminderEvent) -> Unit, modifier: Modifier = Modifier) {
+    SheetContent(
+        tag = "reminder_sheet",
+        title = stringResource(Res.string.reminder_title),
+        onClose = { onEvent(ReminderEvent.Dismiss) },
+        modifier = modifier,
+    ) {
+        Paragraph(stringResource(Res.string.reminder_for_task, state.taskTitle), muted = true)
+
+        if (state.current != null) {
+            Row(
+                modifier = Modifier.fillMaxWidth().testTag("reminder_current"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(Res.string.reminder_current, reminderTimeText(state.current)),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f),
+                )
+                TertiaryButton(
+                    text = stringResource(Res.string.action_remove),
+                    onClick = { onEvent(ReminderEvent.Remove) },
+                    modifier = Modifier.testTag("reminder_remove_button"),
+                )
+            }
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+
+        if (state.picker != null) {
+            TimePicker(state.picker, onEvent)
+        } else {
+            ReminderChoices(onEvent)
+        }
+
+        if (state.showPermissionExplanation) {
+            Paragraph(
+                stringResource(Res.string.reminder_permission_explanation),
+                muted = true,
+                modifier = Modifier.testTag("reminder_permission_line"),
+            )
+        }
+        if (state.notificationsOff) {
+            NoticeCard(
+                text = stringResource(Res.string.reminder_notifications_off),
+                tag = "reminder_notifications_off",
+                actionLabel = stringResource(Res.string.reminder_turn_on),
+                onAction = { onEvent(ReminderEvent.TurnOnNotifications) },
+            )
+        }
+        if (state.scheduleError) {
+            NoticeCard(text = stringResource(Res.string.reminder_schedule_error), tag = "reminder_schedule_error")
+        }
+    }
+}
+
+@Composable
+private fun ReminderChoices(onEvent: (ReminderEvent) -> Unit) {
+    val evening = stringResource(Res.string.reminder_this_evening_time)
+    val morning = stringResource(Res.string.reminder_tomorrow_morning_time)
+    listOf(
+        Triple(ReminderChoice.IN_ONE_HOUR, stringResource(Res.string.reminder_in_one_hour), null),
+        Triple(ReminderChoice.THIS_EVENING, stringResource(Res.string.reminder_this_evening), evening),
+        Triple(ReminderChoice.TOMORROW_MORNING, stringResource(Res.string.reminder_tomorrow_morning), morning),
+        Triple(ReminderChoice.PICK_TIME, stringResource(Res.string.reminder_pick_time), null),
+    ).forEach { (choice, label, time) ->
+        NavigationRow(
+            title = label,
+            subtitle = time,
+            onClick = { onEvent(ReminderEvent.Choose(choice)) },
+            showChevron = choice == ReminderChoice.PICK_TIME,
+            modifier = Modifier.testTag("reminder_option_${choice.name.lowercase()}"),
+        )
+    }
+}
+
+@Composable
+private fun TimePicker(picker: ReminderTimePicker, onEvent: (ReminderEvent) -> Unit) {
+    Text(
+        text = stringResource(Res.string.reminder_picker_title),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.semantics { heading() },
+    )
+    ChoiceGroup {
+        ChoiceRow(
+            label = stringResource(Res.string.reminder_picker_today),
+            selected = !picker.tomorrow,
+            onClick = { onEvent(ReminderEvent.PickerDayChanged(tomorrow = false)) },
+            modifier = Modifier.testTag("reminder_picker_today"),
+        )
+        ChoiceRow(
+            label = stringResource(Res.string.reminder_picker_tomorrow),
+            selected = picker.tomorrow,
+            onClick = { onEvent(ReminderEvent.PickerDayChanged(tomorrow = true)) },
+            modifier = Modifier.testTag("reminder_picker_tomorrow"),
+        )
+    }
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = Sizes.minTouch),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        LabeledIconButton(
+            icon = HopcrumbIcons.ExpandMore,
+            contentDescription = stringResource(Res.string.reminder_picker_hour_down),
+            onClick = { onEvent(ReminderEvent.PickerHourChanged((picker.hour + 23) % 24)) },
+            modifier = Modifier.testTag("reminder_picker_hour_down"),
+        )
+        LabeledIconButton(
+            icon = HopcrumbIcons.ExpandLess,
+            contentDescription = stringResource(Res.string.reminder_picker_hour_up),
+            onClick = { onEvent(ReminderEvent.PickerHourChanged((picker.hour + 1) % 24)) },
+            modifier = Modifier.testTag("reminder_picker_hour_up"),
+        )
+        Text(
+            text = clock(picker.hour, picker.minute),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.padding(horizontal = Spacing.md).testTag("reminder_picker_time"),
+        )
+        LabeledIconButton(
+            icon = HopcrumbIcons.ExpandMore,
+            contentDescription = stringResource(Res.string.reminder_picker_minute_down),
+            onClick = { onEvent(ReminderEvent.PickerMinuteChanged((picker.minute + 45) % 60)) },
+            modifier = Modifier.testTag("reminder_picker_minute_down"),
+        )
+        LabeledIconButton(
+            icon = HopcrumbIcons.ExpandLess,
+            contentDescription = stringResource(Res.string.reminder_picker_minute_up),
+            onClick = { onEvent(ReminderEvent.PickerMinuteChanged((picker.minute + 15) % 60)) },
+            modifier = Modifier.testTag("reminder_picker_minute_up"),
+        )
+    }
+    PrimaryButton(
+        text = stringResource(Res.string.reminder_picker_set),
+        onClick = { onEvent(ReminderEvent.ConfirmPickedTime) },
+        modifier = Modifier.testTag("reminder_picker_set_button"),
+    )
+    TertiaryButton(
+        text = stringResource(Res.string.action_back),
+        onClick = { onEvent(ReminderEvent.CancelPicker) },
+        modifier = Modifier.testTag("reminder_picker_cancel_button"),
+    )
+}
+
+/** "today at 18:00" / "tomorrow at 09:00" / "in 3 days at 09:00". */
+@Composable
+internal fun reminderTimeText(time: ReminderTime): String {
+    val clock = clock(time.hour, time.minute)
+    return when (time.dayOffset) {
+        0 -> stringResource(Res.string.reminder_today_at, clock)
+        1 -> stringResource(Res.string.reminder_tomorrow_at, clock)
+        else -> stringResource(Res.string.reminder_in_days_at, time.dayOffset.toString(), clock)
+    }
+}
+
+/** 24-hour "HH:mm". */
+internal fun clock(hour: Int, minute: Int): String =
+    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"

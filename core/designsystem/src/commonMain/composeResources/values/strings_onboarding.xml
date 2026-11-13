@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O1 Welcome and O2 How your steps get written (F1, plan §7.2 AC-F1-*). -->
+<resources>
+    <string name="onboarding_welcome_headline">Turn the mess in your head into tiny steps.</string>
+    <string name="onboarding_welcome_line_1">Dump everything that's in your head.</string>
+    <string name="onboarding_welcome_line_2">Get small, clear steps for each task.</string>
+    <string name="onboarding_welcome_line_3">Do one step at a time, with a timer you can see.</string>
+    <string name="onboarding_welcome_start">Start</string>
+    <string name="onboarding_disclaimer_link">Read more</string>
+    <string name="onboarding_disclaimer_title">Not medical care</string>
+
+    <string name="onboarding_detecting">Checking what your phone can do…</string>
+    <string name="onboarding_variant_platform">Your phone has a built-in AI model. It writes your steps right here on the phone.</string>
+    <string name="onboarding_variant_needs_setup">Your phone has a built-in AI model that needs a one-time setup. Android handles the download.</string>
+    <string name="onboarding_variant_local">This phone has no built-in AI model. You can download a helper (%1$s MB) that writes steps on your phone. Or skip it: templates and your own steps work fine.</string>
+    <string name="onboarding_variant_none">On this phone, steps come from templates and from you. Everything in the app works.</string>
+    <string name="onboarding_set_it_up">Set it up</string>
+    <string name="onboarding_not_now">Not now</string>
+    <string name="onboarding_download_helper">Download helper</string>
+    <string name="onboarding_use_templates">Use templates</string>
+    <string name="onboarding_offer_size">Download size: about %1$s MB</string>
+    <string name="onboarding_offer_space">Free space needed: about %1$s MB</string>
+    <string name="onboarding_offer_wifi">Wi-Fi only</string>
+    <string name="onboarding_offer_one_way">This is a one-way download. Nothing about you is sent.</string>
+    <string name="onboarding_no_network">No connection right now. You can download the helper later in Settings.</string>
+    <string name="onboarding_no_space">You need about %1$s MB free. You can do this later in Settings.</string>
+</resources>

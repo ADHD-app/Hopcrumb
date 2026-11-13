@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- H1 Home (F8, plan §7.2 AC-F8-*). No due dates, no "overdue", no streaks. -->
+<resources>
+    <string name="home_title">Hopcrumb</string>
+    <string name="home_section_now">Now</string>
+    <string name="home_section_ready">Ready</string>
+    <string name="home_section_to_break_down">To break down</string>
+    <string name="home_section_resting">Resting</string>
+    <string name="home_section_done">Done</string>
+    <string name="home_done_today">%1$s done today</string>
+    <string name="home_section_expanded">Expanded</string>
+    <string name="home_section_collapsed">Collapsed</string>
+
+    <string name="home_continue">Continue</string>
+    <string name="home_break_down">Break it down</string>
+    <string name="home_bring_back">Bring back</string>
+    <string name="home_let_go">Let go</string>
+    <string name="home_mark_done">Done</string>
+    <string name="home_remind_me">Remind me</string>
+    <string name="home_row_menu_cd">More for %1$s</string>
+    <string name="home_reminder_set_cd">Reminder set</string>
+    <string name="home_mic_cd">Brain dump by voice</string>
+
+    <string name="home_progress">%1$s of %2$s</string>
+    <string name="home_paused_at_step">Paused at step %1$s</string>
+    <string name="home_no_steps_yet">No steps yet</string>
+    <string name="home_next_step">Next: %1$s</string>
+    <string name="home_unfinished_dump">Unfinished dump</string>
+    <string name="home_unfinished_dump_hint">Tap to pick up where you left off.</string>
+
+    <string name="home_empty_title">Nothing here yet.</string>
+    <string name="home_empty_body">Dump what's in your head.</string>
+    <string name="home_try_example">Try an example</string>
+    <string name="home_all_clear">All clear. Nothing waiting.</string>
+    <string name="home_loading">Opening your list…</string>
+    <string name="home_error">Something went wrong opening your tasks. Your data is still on this phone.</string>
+    <string name="home_error_retry">Try again</string>
+    <string name="home_error_export">Export what can be read</string>
+
+    <string name="home_checkin_offer">Want one gentle nudge a day to empty your head? It comes at 9:00 and you can change it in Settings.</string>
+    <string name="home_checkin_accept">Turn it on</string>
+    <string name="home_checkin_dismiss">No thanks</string>
+    <string name="home_plus_card">Like Hopcrumb? Plus is a one-time %1$s. No subscription.</string>
+    <string name="home_plus_card_open">See what's in it</string>
+    <string name="home_card_dismiss_cd">Dismiss</string>
+</resources>

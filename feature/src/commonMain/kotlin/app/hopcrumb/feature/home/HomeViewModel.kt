@@ -12,10 +12,10 @@ import kotlinx.coroutines.flow.stateIn
 
 /** S0 skeleton: lists open tasks straight from Room. The Home feature replaces this with ObserveHome. */
 class HomeViewModel(tasks: TaskRepository) : ViewModel() {
-    val state: StateFlow<HomeUiState> = tasks
+    val state: StateFlow<HomeSkeletonState> = tasks
         .observeTasks(setOf(TaskStatus.INBOX, TaskStatus.READY, TaskStatus.IN_PROGRESS))
-        .map { HomeUiState(loading = false, tasks = it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+        .map { HomeSkeletonState(loading = false, tasks = it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeSkeletonState())
 }
 
-data class HomeUiState(val loading: Boolean = true, val tasks: List<Task> = emptyList())
+data class HomeSkeletonState(val loading: Boolean = true, val tasks: List<Task> = emptyList())

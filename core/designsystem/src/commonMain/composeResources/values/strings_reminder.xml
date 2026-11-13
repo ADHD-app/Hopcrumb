@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- R1 Reminder sheet (F9, plan §7.2 AC-F9-*). Reminders fire once and end. -->
+<resources>
+    <string name="reminder_title">Remind me</string>
+    <string name="reminder_for_task">For: %1$s</string>
+    <string name="reminder_in_one_hour">In 1 hour</string>
+    <string name="reminder_this_evening">This evening</string>
+    <string name="reminder_tomorrow_morning">Tomorrow morning</string>
+    <string name="reminder_pick_time">Pick a time…</string>
+    <string name="reminder_this_evening_time">18:00</string>
+    <string name="reminder_tomorrow_morning_time">09:00</string>
+    <string name="reminder_current">Reminder set: %1$s</string>
+    <string name="reminder_today_at">today at %1$s</string>
+    <string name="reminder_tomorrow_at">tomorrow at %1$s</string>
+    <string name="reminder_in_days_at">in %1$s days at %2$s</string>
+    <string name="reminder_permission_explanation">Hopcrumb will ask to send notifications, so this reminder can reach you.</string>
+    <string name="reminder_notifications_off">Notifications are off for Hopcrumb.</string>
+    <string name="reminder_turn_on">Turn on</string>
+    <string name="reminder_schedule_error">That reminder couldn't be set. Try another time.</string>
+    <string name="reminder_picker_title">Pick a time</string>
+    <string name="reminder_picker_today">Today</string>
+    <string name="reminder_picker_tomorrow">Tomorrow</string>
+    <string name="reminder_picker_hour_down">Earlier by one hour</string>
+    <string name="reminder_picker_hour_up">Later by one hour</string>
+    <string name="reminder_picker_minute_down">Earlier by 15 minutes</string>
+    <string name="reminder_picker_minute_up">Later by 15 minutes</string>
+    <string name="reminder_picker_set">Set reminder</string>
+</resources>

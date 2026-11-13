@@ -2,38 +2,33 @@ package app.hopcrumb.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import app.hopcrumb.core.domain.model.ThemeMode
 
-// Basic Material 3 theme. The design-system agent replaces the palette, typography and shapes (Phase 1 item 5).
-// Red is reserved for destructive actions (plan §7.1), so `error` is only used by destructive buttons.
+/**
+ * `true` when the system asks for no motion (Android: animator duration scale 0; iOS: Reduce Motion).
+ * Every animation in the app checks it (plan §7.1: "no motion when system animations are off").
+ * Tests and previews can override it with `CompositionLocalProvider(LocalReducedMotion provides true)`.
+ */
+val LocalReducedMotion = staticCompositionLocalOf { false }
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF3A5BA0),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFDAE2FF),
-    onPrimaryContainer = Color(0xFF001848),
-    secondary = Color(0xFF575E71),
-    background = Color(0xFFFAF9FD),
-    surface = Color(0xFFFAF9FD),
-)
+/** Reads the platform's reduced-motion setting. */
+@Composable
+internal expect fun systemReducedMotion(): Boolean
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFB1C5FF),
-    onPrimary = Color(0xFF002C71),
-    primaryContainer = Color(0xFF1F4387),
-    onPrimaryContainer = Color(0xFFDAE2FF),
-    secondary = Color(0xFFBFC6DC),
-    background = Color(0xFF121318),
-    surface = Color(0xFF121318),
-)
-
+/**
+ * App theme: Material 3 with the Hopcrumb palette, typography and shapes, the extended colours and the
+ * reduced-motion flag. Light and dark; `ThemeMode.SYSTEM` follows the system.
+ *
+ * @param reducedMotion override for tests and previews; `null` reads the system setting.
+ */
 @Composable
 fun HopcrumbTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    reducedMotion: Boolean? = null,
     content: @Composable () -> Unit,
 ) {
     val dark = when (themeMode) {
@@ -41,8 +36,28 @@ fun HopcrumbTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    MaterialTheme(
-        colorScheme = if (dark) DarkColors else LightColors,
-        content = content,
-    )
+    val motionOff = reducedMotion ?: systemReducedMotion()
+    CompositionLocalProvider(
+        LocalHopcrumbExtendedColors provides if (dark) DarkExtendedColors else LightExtendedColors,
+        LocalReducedMotion provides motionOff,
+    ) {
+        MaterialTheme(
+            colorScheme = if (dark) DarkColors else LightColors,
+            typography = HopcrumbTypography,
+            shapes = HopcrumbShapes,
+            content = content,
+        )
+    }
+}
+
+/** Accessors for the parts of the theme Material 3 does not hold. */
+object HopcrumbTheme {
+    val extendedColors: HopcrumbExtendedColors
+        @Composable @ReadOnlyComposable get() = LocalHopcrumbExtendedColors.current
+
+    val reducedMotion: Boolean
+        @Composable @ReadOnlyComposable get() = LocalReducedMotion.current
+
+    val timerDigits
+        @Composable @ReadOnlyComposable get() = TimerDigitsStyle
 }

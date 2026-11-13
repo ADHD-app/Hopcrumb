@@ -1,0 +1,35 @@
+package app.hopcrumb.feature.home
+
+import app.hopcrumb.core.domain.model.TaskId
+
+internal object HomeSamples {
+    private val room = HomeTaskItem(TaskId("t1"), "Clean my room", stepsDone = 2, stepsTotal = 7, minutesLeft = 22, hasReminder = true)
+    private val email = HomeTaskItem(TaskId("t2"), "Reply to Sam about Saturday", stepsDone = 1, stepsTotal = 5, minutesLeft = 8, pausedAtStep = 2)
+    private val bill = HomeTaskItem(TaskId("t3"), "Pay the phone bill", stepsDone = 0, stepsTotal = 5, minutesLeft = 9)
+    private val dentist = HomeTaskItem(TaskId("t4"), "Book the dentist")
+    private val laundry = HomeTaskItem(TaskId("t5"), "Laundry")
+    private val garage = HomeTaskItem(TaskId("t6"), "Sort the garage", stepsDone = 1, stepsTotal = 6, minutesLeft = 40)
+    private val dishes = HomeTaskItem(TaskId("t7"), "Dishes", stepsDone = 7, stepsTotal = 7)
+
+    val populated = HomeUiState(
+        hasUnfinishedDump = true,
+        now = HomeNowItem(room, nextStepText = "Carry dishes and cups to the kitchen"),
+        ready = listOf(email, bill),
+        toBreakDown = listOf(dentist, laundry),
+        resting = listOf(garage),
+        done = listOf(dishes),
+        doneTodayCount = 1,
+        micAvailable = true,
+    )
+    val expanded = populated.copy(restingExpanded = true, doneExpanded = true)
+    val empty = HomeUiState()
+    val allClear = HomeUiState(done = listOf(dishes), doneTodayCount = 1)
+    val loading = HomeUiState(showLoading = true)
+    val error = HomeUiState(loadError = true)
+    val withCheckInCard = populated.copy(card = HomeCard.DailyCheckInOffer)
+    val withPlusCard = populated.copy(card = HomeCard.Plus(priceText = "US$4.99"))
+    val withLetGoSnackbar = populated.copy(snackbar = HomeSnackbar.LetGo(id = 1, taskId = TaskId("t3")))
+    val withDoneSnackbar = populated.copy(
+        snackbar = HomeSnackbar.TaskDone(id = 2, taskId = TaskId("t7"), taskTitle = "Dishes", lineIndex = 0),
+    )
+}

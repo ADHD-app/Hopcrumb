@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- C1 Done moment (F7). Facts carry no judgement and no comparison with the estimate (AC-F7-1). -->
+<resources>
+    <plurals name="done_facts_steps">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <plurals name="done_facts_minutes">
+        <item quantity="one">%1$s minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+    <string name="done_facts_under_minute">under a minute</string>
+    <string name="done_facts_join">%1$s · %2$s</string>
+    <string name="done_back_to_list">Back to my list</string>
+    <string name="done_whats_next">What's next?</string>
+    <string name="done_check_cd">Task finished</string>
+</resources>

@@ -1,0 +1,73 @@
+package app.hopcrumb.feature.braindump
+
+import androidx.compose.runtime.Immutable
+
+/** Messages around the mic (AC-F2-7, AC-F2-9). */
+enum class DumpMicMessage {
+    /** First mic tap: one-line reason before the system permission ("To turn your voice into text on this phone"). */
+    PERMISSION_REASON,
+
+    /** Permission denied: the mic hides; "You can still use your keyboard's mic." */
+    PERMISSION_DENIED,
+
+    /** Speech error; all text is kept: "Didn't catch that. What you have so far is safe." */
+    SPEECH_ERROR,
+}
+
+/** D1 Brain dump (F2). The draft is saved by the ViewModel within 500 ms of each change (AC-F2-3). */
+@Immutable
+data class BrainDumpUiState(
+    val text: String = "",
+    /** "Draft saved" indicator after the last autosave. */
+    val draftSaved: Boolean = false,
+    /** Mic button only when on-device recognition is available (AC-F2-6) and permission was not denied. */
+    val micAvailable: Boolean = false,
+    /** Recognition is running (AC-F2-8: tap again to stop). */
+    val listening: Boolean = false,
+    val micMessage: DumpMicMessage? = null,
+    /** "Try an example" chip (AC-F1-7); hidden once there is text. */
+    val showTryExample: Boolean = true,
+    /** Waiting for the split after "Sort it out": skeleton + "Sorting your dump…" + Cancel. */
+    val sorting: Boolean = false,
+) {
+    val length: Int get() = text.length
+    val showCounter: Boolean get() = length >= COUNTER_FROM
+    val atLimit: Boolean get() = length >= MAX_CHARS
+    /** "Sort it out" and "Save as one task" are disabled when empty or whitespace (AC-F2-4). */
+    val canSubmit: Boolean get() = text.isNotBlank() && !sorting
+
+    companion object {
+        /** AC-F2-2. */
+        const val MAX_CHARS = 5_000
+        const val COUNTER_FROM = 4_500
+    }
+}
+
+sealed interface BrainDumpEvent {
+    /** Every edit (already capped at [BrainDumpUiState.MAX_CHARS] by the screen). */
+    data class TextChanged(val text: String) : BrainDumpEvent
+
+    /** [Sort it out] (the safety check runs first, AC-F2-11). */
+    data object SortItOut : BrainDumpEvent
+
+    /** "Save as one task". */
+    data object SaveAsOneTask : BrainDumpEvent
+
+    /** "Try an example": the screen passes the sample text from resources. */
+    data class TryExample(val exampleText: String) : BrainDumpEvent
+
+    /** Mic button: start, or stop while listening. */
+    data object MicTapped : BrainDumpEvent
+
+    /** The user read the permission reason line and continues to the system prompt. */
+    data object MicReasonContinue : BrainDumpEvent
+
+    /** Dismiss the current mic message. */
+    data object DismissMicMessage : BrainDumpEvent
+
+    /** Cancel while sorting (the rule-splitter result is shown, F3 states). */
+    data object CancelSorting : BrainDumpEvent
+
+    /** Back: the draft is kept, no dialog (AC-F2-10). */
+    data object Back : BrainDumpEvent
+}

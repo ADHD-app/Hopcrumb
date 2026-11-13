@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- D2 Review tasks (F3, plan §7.2 AC-F3-*). -->
+<resources>
+    <string name="review_intro">Here are the tasks I found. Change anything you like.</string>
+    <string name="review_row_label">Task %1$s</string>
+    <string name="review_row_menu_cd">More for task %1$s</string>
+    <string name="review_split">Split at the cursor</string>
+    <string name="review_merge">Merge with the one below</string>
+    <string name="review_delete">Remove</string>
+    <string name="review_add_task">Add a task</string>
+    <plurals name="review_save">
+        <item quantity="one">Save %1$s task</item>
+        <item quantity="other">Save %1$s tasks</item>
+    </plurals>
+    <string name="review_nothing_to_save">Nothing to save</string>
+    <string name="review_sorting">Sorting your dump…</string>
+    <string name="review_nothing_detected">I couldn't find separate tasks. Here's your text as one task.</string>
+</resources>

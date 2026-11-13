@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- T1 Task detail, T2 Template picker, estimate picker (plan §6.5.9, §7.2 F4, F5, F13). -->
+<resources>
+    <string name="task_loading">Opening your task…</string>
+    <string name="task_title_label">Task</string>
+    <string name="task_steps_header">Steps</string>
+
+    <!-- Notes and dump link -->
+    <string name="task_notes_add">Add a note</string>
+    <string name="task_notes_show">Show note</string>
+    <string name="task_notes_hide">Hide note</string>
+    <string name="task_notes_label">Note</string>
+    <string name="task_from_dump">From your dump on %1$s</string>
+
+    <!-- Detail control (AC-F4-4) -->
+    <string name="task_detail_label">How many steps</string>
+    <string name="task_detail_fewer">Fewer</string>
+    <string name="task_detail_regular">Regular</string>
+    <string name="task_detail_tinier">Tinier</string>
+    <string name="task_replace_title">Replace your edits with new steps?</string>
+    <string name="task_replace_confirm">Replace</string>
+    <string name="task_replace_keep">Keep mine</string>
+
+    <!-- No steps (F4 states, AC-F4-6) -->
+    <string name="task_no_steps_title">No steps yet</string>
+    <string name="task_break_down">Break it down</string>
+    <string name="task_write_own">Write my own steps</string>
+    <string name="task_use_template">Use this template</string>
+    <string name="task_pick_template">Pick another template</string>
+    <plurals name="task_suggestion_more">
+        <item quantity="one">and %1$s more step</item>
+        <item quantity="other">and %1$s more steps</item>
+    </plurals>
+
+    <!-- Generating (plan §6.5.9) -->
+    <string name="task_generating_first">Writing your first step…</string>
+    <string name="task_generating_waking">Waking up the helper…</string>
+    <string name="task_generating_more">Writing the next steps…</string>
+    <string name="task_generating_still">Still writing. You can start step 1 now.</string>
+    <plurals name="task_steps_ready">
+        <item quantity="one">%1$s step ready.</item>
+        <item quantity="other">%1$s steps ready.</item>
+    </plurals>
+    <string name="task_paused">Paused.</string>
+    <string name="task_finish_writing">Finish writing steps</string>
+
+    <!-- Primary action -->
+    <string name="task_start">Start</string>
+    <string name="task_continue">Continue</string>
+    <string name="task_start_step_one">Start step 1</string>
+
+    <!-- Notices -->
+    <string name="task_fallback_notice">Here's a starting template instead. Change anything you like.</string>
+    <string name="task_step_limit">That's a lot of steps. Consider splitting this into two tasks.</string>
+    <string name="task_all_done">All steps are done.</string>
+    <string name="task_mark_task_done">Mark task done</string>
+
+    <!-- Step editing (F5) -->
+    <string name="task_add_step">Add a step</string>
+    <string name="task_write_own_hint">What's the very first thing you'd touch or open?</string>
+    <string name="task_step_hint">What's the next small step?</string>
+    <string name="task_step_edit_cd">Step %1$s text</string>
+    <string name="task_step_edit_done">Done editing</string>
+    <string name="task_step_menu_cd">More for step %1$s</string>
+    <string name="task_make_smaller_writing">Making it smaller…</string>
+    <string name="task_make_smaller_hint">Pick a starter or type your own.</string>
+    <string name="task_starter_get">Get what I need for this</string>
+    <string name="task_starter_go">Go to where this happens</string>
+    <string name="task_starter_two">Do only 2 minutes of this</string>
+    <string name="task_snackbar_made_smaller">Step made smaller.</string>
+
+    <!-- Overflow menu (05 §3.1 T1, AC-F13-7) -->
+    <string name="task_menu_remind">Remind me</string>
+    <string name="task_menu_split">Split into separate tasks</string>
+    <string name="task_menu_try_again">Try again</string>
+    <string name="task_menu_pick_template">Pick a template</string>
+    <string name="task_menu_save_template">Save as my template</string>
+    <string name="task_menu_mark_done">Mark done</string>
+    <string name="task_menu_let_go">Let go</string>
+    <string name="task_menu_report">Report these steps</string>
+
+    <!-- T2 Template picker -->
+    <string name="template_picker_title">Pick a template</string>
+    <string name="template_search_label">Search templates</string>
+    <string name="template_section_free">Starter templates</string>
+    <string name="template_section_own">Your templates</string>
+    <string name="template_section_plus">Plus packs</string>
+    <string name="template_no_results">No templates match. You can write your own steps instead.</string>
+    <plurals name="template_steps_count">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <string name="template_locked_cd">Part of Plus</string>
+
+    <!-- Estimate picker (AC-F5-9) -->
+    <string name="estimate_option_min">%1$s min</string>
+    <string name="estimate_custom_set">Set</string>
+    <string name="estimate_custom_invalid">Use a number from 1 to 180.</string>
+</resources>

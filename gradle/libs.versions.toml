@@ -72,6 +72,7 @@ compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-pre
 compose-material3          = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
 compose-resources          = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-ui-test            = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose-multiplatform" }
+compose-ui-test-manifest   = { module = "androidx.compose.ui:ui-test-manifest", version = "1.12.1" }   # registers ComponentActivity for Robolectric UI tests; the androidx version CMP 1.12.2 resolves
 
 lifecycle-viewmodel-compose     = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 lifecycle-runtime-compose       = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }

@@ -1,0 +1,116 @@
+package app.hopcrumb.feature.focus
+
+import androidx.compose.runtime.Immutable
+import app.hopcrumb.core.domain.model.StepId
+import app.hopcrumb.core.domain.model.TaskId
+
+/**
+ * F1 Focus (F6). One step at a time. Timer values are computed by the ViewModel from `TimerState` once a second
+ * (plan §8.2): [remainingSeconds] goes negative in overtime and the ring counts up.
+ */
+@Immutable
+data class FocusUiState(
+    val taskId: TaskId,
+    val taskTitle: String,
+    /** Current step; `null` while loading or when only skipped steps are left. */
+    val stepId: StepId?,
+    val stepText: String,
+    /** 1-based position of the current step ("Step 2 of 6"). */
+    val stepNumber: Int,
+    val stepCount: Int,
+    /** Timer length: the step estimate clamped to 2–60 min, 5 min without one, 2 min in "Do 2 minutes only". */
+    val totalSeconds: Int,
+    /** Seconds left; negative = overtime (counts up in the same colour). */
+    val remainingSeconds: Int,
+    val running: Boolean,
+    /** Setting "Show timer digits" (AC-F6-5). */
+    val showDigits: Boolean = true,
+    /** "Do 2 minutes only" is active: the overtime line changes (AC-F6-9). */
+    val twoMinuteMode: Boolean = false,
+    /** Done was tapped: show the ≤ 600 ms acknowledgement, then the UI emits [FocusEvent.DoneAcknowledged]. */
+    val acknowledging: Boolean = false,
+    /** Non-empty only when every remaining step was skipped (AC-F6-8): shows the short list instead of a step. */
+    val skippedLeft: List<SkippedStepItem> = emptyList(),
+    /** One inline permission card at a time (plan §8.2 item 7), or none. */
+    val permissionCard: FocusPermissionCard? = null,
+    /** Text of the "Edit this step" dialog while it is open (AC-F6-14: the timer keeps running). */
+    val editingText: String? = null,
+    /** The "I'm stuck" sheet while it is open. */
+    val stuckSheet: StuckSheetUiState? = null,
+    val loading: Boolean = false,
+) {
+    val overtime: Boolean get() = remainingSeconds < 0
+    val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()
+}
+
+@Immutable
+data class SkippedStepItem(val stepId: StepId, val text: String, val estimateMin: Int?)
+
+/** Inline cards of plan §8.2 item 7, each shown once and dismissible. */
+enum class FocusPermissionCard {
+    /** "Show your timer outside the app? [Allow]" → POST_NOTIFICATIONS. */
+    SHOW_TIMER_OUTSIDE,
+
+    /** "Ring right on time? [Allow in Settings]" → ACTION_REQUEST_SCHEDULE_EXACT_ALARM. */
+    EXACT_ALARM,
+}
+
+/**
+ * F2 "I'm stuck" sheet (AC-F6-9). The nudge is [nudgeText] when the built-in AI wrote one, otherwise the canned line
+ * at [cannedNudgeIndex] of `canned_nudges` (the ViewModel owns the no-repeat rotation and the 3 s timeout).
+ */
+@Immutable
+data class StuckSheetUiState(
+    val nudgeText: String? = null,
+    val cannedNudgeIndex: Int = 0,
+    val nudgeLoading: Boolean = false,
+)
+
+sealed interface FocusEvent {
+    /** Primary: the step is done (AC-F6-7). */
+    data object Done : FocusEvent
+
+    /** The acknowledgement finished (immediately with reduced motion); advance to the next step or C1. */
+    data object DoneAcknowledged : FocusEvent
+
+    /** Tap on the ring or the Pause/Resume button (AC-F6-4). */
+    data object TogglePause : FocusEvent
+
+    /** Chips "+2" and "+5" (AC-F6-4). */
+    data class AddMinutes(val minutes: Int) : FocusEvent
+
+    data object OpenStuck : FocusEvent
+
+    /** Overflow → Skip (AC-F6-8): marked skipped, moves to the end. */
+    data object Skip : FocusEvent
+
+    data object EditStep : FocusEvent
+    data class EditTextChanged(val text: String) : FocusEvent
+    data object EditSave : FocusEvent
+    data object EditDismiss : FocusEvent
+
+    /** Overflow → See all steps: session paused, back to T1. */
+    data object SeeAllSteps : FocusEvent
+
+    /** Overflow → End for now, and system/top-bar Back (AC-F6-10): pause, back to T1, no dialog. */
+    data object EndForNow : FocusEvent
+
+    /** Only-skipped list: [Do this one]. */
+    data class DoSkippedStep(val stepId: StepId) : FocusEvent
+
+    /** Only-skipped list: [Finish without them]. */
+    data object FinishWithoutSkipped : FocusEvent
+
+    data class PermissionAllow(val card: FocusPermissionCard) : FocusEvent
+    data class PermissionDismiss(val card: FocusPermissionCard) : FocusEvent
+}
+
+/** Actions of the "I'm stuck" sheet; also [FocusEvent]s so the sheet shares the Focus handler. */
+sealed interface StuckSheetEvent : FocusEvent {
+    data object MakeSmaller : StuckSheetEvent
+
+    /** Sets the timer to 2:00 (AC-F6-9). */
+    data object TwoMinutesOnly : StuckSheetEvent
+    data object SkipForNow : StuckSheetEvent
+    data object Dismiss : StuckSheetEvent
+}

@@ -8,11 +8,13 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 
 /**
  * `hopcrumb.kmp.compose`: `hopcrumb.kmp.library` + Compose Multiplatform + Compose compiler.
- * Android resources on (Compose resources need them with the Android-KMP plugin), device tests on,
+ * Android resources on (Compose resources need them with the Android-KMP plugin), also in host tests (Robolectric
+ * Compose UI tests need the R classes and the test manifest), device tests on,
  * Compose tooling on `androidRuntimeClasspath`.
  */
 class KmpComposeConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) = with(target) {
+        extensions.extraProperties.set(HOST_TEST_RESOURCES, true)
         pluginManager.apply(KmpLibraryConventionPlugin::class.java)
         pluginManager.apply("org.jetbrains.compose")
         pluginManager.apply("org.jetbrains.kotlin.plugin.compose")

@@ -1,12 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared strings: app-wide actions, design-system components, time formats, source labels and the fixed copy of
+  plan §6.5.7 (X1) and §7.5. Screen strings live in strings_<feature>.xml next to this file.
+  Copy rules (plan §7.1): short sentences, grade 6, never "just", "simply", "easy", "should", "overdue", "late",
+  "missed", "failed", "behind"; at most one exclamation mark per screen; no emoji outside the Done moment.
+-->
 <resources>
     <string name="app_name">Hopcrumb</string>
 
     <!-- Common actions -->
     <string name="action_back">Back</string>
     <string name="action_next">Next</string>
+    <string name="action_close">Close</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_skip">Skip</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_done">Done</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_more">More options</string>
     <string name="action_settings">Settings</string>
     <string name="action_brain_dump">Brain dump</string>
+    <string name="action_try_again">Try again</string>
+    <string name="action_remove">Remove</string>
+    <string name="action_open">Open</string>
 
     <!-- Screen titles (plan §7.3) -->
     <string name="screen_welcome">Welcome</string>
@@ -26,6 +44,148 @@
     <string name="screen_licences">Licences</string>
     <string name="screen_eval_runner">Eval runner</string>
 
-    <!-- Home -->
+    <!-- Home (kept for the S0 placeholder; Home strings are in strings_home.xml) -->
     <string name="home_empty">Nothing here yet.</string>
+
+    <!-- Time (plan §7.1: every guess is labelled "about") -->
+    <string name="time_about_min">about %1$s min</string>
+    <string name="time_add_estimate">Add time</string>
+    <string name="time_chip_cd">Time guess: about %1$s minutes. Double tap to change.</string>
+    <string name="time_chip_empty_cd">No time guess yet. Double tap to add one.</string>
+    <string name="time_total_about">About %1$s min</string>
+    <string name="time_total_about_plus">About %1$s min+</string>
+    <string name="time_left_about">about %1$s min left</string>
+    <string name="time_minutes">%1$s minutes</string>
+    <string name="time_custom">Custom</string>
+    <string name="time_custom_hint">Minutes (1 to 180)</string>
+    <string name="time_picker_title">How long might this take?</string>
+
+    <!-- Timer ring (F6, plan §7.1 announcements and text alternative) -->
+    <string name="timer_cd_remaining">%1$s of %2$s minutes left</string>
+    <string name="timer_cd_remaining_under_minute">Less than a minute left of %1$s</string>
+    <string name="timer_cd_overtime">Time's up. %1$s extra so far. No rush.</string>
+    <string name="timer_cd_paused">Timer paused.</string>
+    <string name="timer_action_pause">Pause timer</string>
+    <string name="timer_action_resume">Resume timer</string>
+    <string name="timer_paused">Paused</string>
+    <string name="timer_announce_start">Timer started. %1$s minutes.</string>
+    <string name="timer_announce_half">Halfway there.</string>
+    <string name="timer_announce_one_minute">1 minute left.</string>
+    <string name="timer_announce_zero">Time's up. No rush.</string>
+
+    <!-- Step row (accessibility actions, plan §7.1) -->
+    <string name="step_action_mark_done">Mark done</string>
+    <string name="step_action_mark_not_done">Mark not done</string>
+    <string name="step_action_edit">Edit</string>
+    <string name="step_action_move_up">Move up</string>
+    <string name="step_action_move_down">Move down</string>
+    <string name="step_action_make_smaller">Make smaller</string>
+    <string name="step_action_merge_next">Merge with next</string>
+    <string name="step_action_split">Split here</string>
+    <string name="step_action_add_below">Add a step below</string>
+    <string name="step_action_delete">Delete</string>
+    <string name="step_cd_drag_handle">Drag to reorder</string>
+    <string name="step_cd_done">Done</string>
+    <string name="step_cd_skipped">Skipped for now</string>
+    <string name="step_cd_number">Step %1$s</string>
+
+    <!-- Source labels (plan §6.5.9 item 7; AC-F4-9) -->
+    <string name="source_ai_platform">Steps written by your phone's built-in AI</string>
+    <string name="source_ai_local">Steps written by the downloaded helper</string>
+    <string name="source_template">Steps from a template: %1$s</string>
+    <string name="source_manual">Your own steps</string>
+
+    <!-- UI names of the tiers (plan §6.5.9 item 8) -->
+    <string name="tier_name_platform">Built-in AI (already on your phone)</string>
+    <string name="tier_name_local">Downloaded helper</string>
+    <string name="tier_name_none">Templates and your own steps</string>
+
+    <!-- Loading (a spinner never appears without text) -->
+    <string name="loading_generic">One moment…</string>
+
+    <!-- Snackbars shared by Home, Task and Focus (F7 snackbar variant, AC-F6-10, undo bars) -->
+    <string name="snackbar_task_done">Done: %1$s</string>
+    <plurals name="snackbar_steps_done_counts">
+        <item quantity="one">%1$s step done. That counts.</item>
+        <item quantity="other">%1$s steps done. That counts.</item>
+    </plurals>
+    <string name="snackbar_let_go">Let go. Good call.</string>
+    <string name="snackbar_step_deleted">Step deleted.</string>
+    <string name="snackbar_task_removed">Task removed.</string>
+    <string name="snackbar_steps_replaced">New steps are in.</string>
+
+    <!-- Canned starter nudges (plan §7.5), rotated by Settings.nudgeRotationIndex -->
+    <string-array name="canned_nudges">
+        <item>Stand up. That's the whole first move.</item>
+        <item>Put the thing you need in front of you. Nothing else yet.</item>
+        <item>Open the app or page. You don't have to do anything in it yet.</item>
+        <item>Set 2 minutes and do it badly on purpose.</item>
+        <item>Say the step out loud once.</item>
+        <item>Touch the first object. Then decide.</item>
+        <item>Do the easiest 10% of this step.</item>
+        <item>Move one thing out of the way.</item>
+        <item>Take a sip of water, then touch the first thing.</item>
+        <item>Read the step once more, slowly. Then do just the first verb.</item>
+        <item>What would you do if this only had to be half done?</item>
+        <item>Start in the middle if the beginning feels stuck.</item>
+    </string-array>
+
+    <!-- Done-moment lines (plan §7.5), rotated without repeats -->
+    <string-array name="done_lines">
+        <item>Done. You did the thing.</item>
+        <item>That one's finished.</item>
+        <item>Off your plate.</item>
+        <item>Started, and finished.</item>
+        <item>One less thing in your head.</item>
+        <item>That's done. It stays done.</item>
+        <item>You got through it.</item>
+        <item>Finished. Nothing more to do here.</item>
+        <item>Step by step, and it's done.</item>
+        <item>Done. Take a breath.</item>
+        <item>That task is behind you now.</item>
+        <item>Checked off.</item>
+    </string-array>
+
+    <!-- Notification copy (plan §7.5). The Android notification strings are duplicated in :platform (plan §8.1). -->
+    <string name="notif_nudge_body">For: %1$s</string>
+    <string name="notif_checkin_title">What's in your head today?</string>
+    <string name="notif_checkin_body">Dump it here. Sorting comes later.</string>
+    <string name="notif_timer_end_title">Time's up on this step.</string>
+    <string name="notif_timer_end_body">Keep going or wrap up. Either works.</string>
+    <string name="notif_download_title">The helper is ready.</string>
+    <string name="notif_download_body">Steps can now be written on your phone.</string>
+    <string name="notif_action_start">Start</string>
+    <string name="notif_action_later">Later</string>
+
+    <!-- Privacy and disclaimer (05 §8.1, §8.4) -->
+    <string name="privacy_short">Your tasks stay on your phone. No account. No cloud. No ads. No tracking.</string>
+    <string name="privacy_full_1">Everything you type or say in Hopcrumb is stored and processed on this device only. Hopcrumb has no servers and no accounts. It contains no advertising or analytics code.</string>
+    <string name="privacy_full_2">Hopcrumb uses the internet for two things only.</string>
+    <string name="privacy_full_3">If you choose to download the helper, a model file is downloaded to your phone. This is a one-way download. Nothing you have typed or said, and nothing about you, is uploaded. As with any download, the file host can see your IP address.</string>
+    <string name="privacy_full_4">If you buy Plus, the purchase is handled by the app store under its own terms.</string>
+    <string name="privacy_full_5">If your phone has a built-in AI model, it is run by your phone's system, on your phone.</string>
+    <string name="disclaimer_short">Hopcrumb is a productivity tool, not medical care.</string>
+    <string name="disclaimer_full">Hopcrumb is a productivity tool. It is not a medical device. It does not diagnose, treat, cure or prevent ADHD or any other condition, and it does not replace care from a qualified professional. Steps and time estimates are written automatically on your phone and can be wrong. Use your own judgment. If you are in crisis, contact your local emergency services.</string>
+
+    <!-- X1 support card (plan §6.5.7; numbers per OD-14, verified by the owner before release) -->
+    <string name="support_title">That sounds really heavy. You don't have to carry it alone.</string>
+    <string name="support_body">If you're thinking about hurting yourself, you can talk to someone right now.</string>
+    <string name="support_line_us">Call or text 988 (Suicide &amp; Crisis Lifeline). It's free and open all day, every day.</string>
+    <string name="support_line_uk">Call Samaritans on 116 123. It's free and open all day, every day.</string>
+    <string name="support_line_au">Call Lifeline on 13 11 14. It's open all day, every day.</string>
+    <string name="support_line_other">Call your local emergency number, or find a helpline for your country at findahelpline.com.</string>
+    <string name="support_call_988">Call 988</string>
+    <string name="support_text_988">Text 988</string>
+    <string name="support_call_samaritans">Call 116 123</string>
+    <string name="support_call_lifeline">Call 13 11 14</string>
+    <string name="support_open_findahelpline">Find a helpline</string>
+    <string name="support_danger_us">If you're in immediate danger, call 911.</string>
+    <string name="support_danger_uk">If you're in immediate danger, call 999.</string>
+    <string name="support_danger_ie">If you're in immediate danger, call 112.</string>
+    <string name="support_danger_au">If you're in immediate danger, call 000.</string>
+    <string name="support_danger_other">If you're in immediate danger, call your local emergency number.</string>
+    <string name="support_saved">What you wrote is saved and stays on this phone.</string>
+    <string name="support_saved_nothing_left">Saved. Nothing to turn into tasks right now.</string>
+    <string name="support_continue">Continue to my list</string>
+    <string name="support_disclaimer">Hopcrumb is not a crisis service. Its check is English-only and phrase-based, and it will miss things.</string>
 </resources>
