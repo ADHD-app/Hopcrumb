@@ -433,6 +433,28 @@ Debug build, free team AF97PVM7U3, iOS 26, task "reply to Sam about Saturday" (2
 | Overtime | Reopening a session whose step had run out: the card shows "Time's up. No rush." with a count-up and Done · +5 min |
 | Buttons, first build | Every tap asked for Face ID / passcode, and nothing changed without unlocking. `authenticationPolicy` is now `.alwaysAllowed` (metadata: `authenticationPolicy 0`, `isAuthPolExplicit true`, `supportedModes 1` = background) |
 | Buttons, after the fix | **+5 min applies while the phone stays locked** (owner: the card updated without unlocking). iOS still shows its unlock sheet on the tap. **Open:** the cause is unknown (not the "Allow Access When Locked" switch, which is on; no data-protection entitlement). Re-check on a paid-team build and another iPhone |
-| Pause, Resume, Done | Not repeated after the fix (they share `FocusRemoteControl` with +5 min and passed on the Pixel and in unit tests). Re-check at the next iPhone pass |
+| Pause, Resume, Done | Re-checked on the next build (owner, phone locked): **all three work** |
 | Crash found on the way | Tapping a Hopcrumb notification crashed the app: `IosNotificationDelegate` called the `didReceive` completion handler from a background coroutine ("Call must be made on main thread"). Fixed: the handler now runs on the main thread. A v1 bug, not part of this feature |
 | Dynamic Island | iPhone 11 has none; covered by the SwiftUI previews in `FocusLiveActivity.swift` |
+
+## Lock-screen e2e (docs/plans/FOCUS_LOCK_SCREEN.md §9 e2e), 2026-11-15
+
+- **Android:** `e2e/tests/focus-lock-screen.e2e.ts` passes on the Pixel 6a twice in a row (about 14 s): start Focus, leave
+  the app, open the shade, tap **+5 min** on the Live Update, come back, and the timer's planned total is 5 minutes
+  longer. The engine refuses taps outside the app, so the shade tap goes through `adb shell input tap` at the node's
+  bounds; the shade is collapsed before and after.
+- **iOS:** agent-device cannot reach the lock screen. The same card shows at the top of Notification Center, which the
+  session opens by targeting SpringBoard and panning down from the top edge; checked by screenshot (below). The
+  lock-screen buttons stay a manual check.
+
+## Time-blindness aids, device pass (docs/plans/TIME_BLINDNESS.md), 2026-11-15
+
+| Check | Pixel 6a | iPhone 11 |
+|---|---|---|
+| Focus timer notification / Live Activity | Text: "clean my room · Done around 10:00 PM" (private version only) | First build: the title line was too narrow, so "book the denti…" cut the time off. Moved to the step row: "Step 3 of 5 · Done around 9:55 PM" |
+| Home Now card | "Done around 9:55 PM" under "0 of 7 · about 30 min left" | "… 2 of 5 · about 8 min left, Done around 9:55 PM" |
+| Focus screen | | "Done around 9:55 PM" under the task title |
+| 12/24 h | Phone set to 12 h: "PM" | Phone set to 12 h: "PM" |
+| Existing e2e (settings, focus controls, smoke) | 8 of 8 pass | |
+| Learned estimates ("≈ you") | Needs 8 finished steps; covered by unit, VM and screen tests, not by hand | |
+

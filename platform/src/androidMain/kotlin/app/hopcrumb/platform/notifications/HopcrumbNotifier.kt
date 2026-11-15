@@ -81,6 +81,12 @@ class HopcrumbNotifier(context: Context) {
                 context.getString(R.string.hc_focus_paused_generic)
             }
             overtime -> context.getString(R.string.hc_focus_overtime)
+            // "Clean my room · Done around 4:35 PM" (docs/plans/TIME_BLINDNESS.md §4.4); the phone's 12/24 h format.
+            state.showStepText && state.finishAtMs != null -> context.getString(
+                R.string.hc_focus_task_and_finish,
+                state.taskTitle,
+                android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(state.finishAtMs!!)),
+            )
             state.showStepText -> state.taskTitle
             else -> null
         }

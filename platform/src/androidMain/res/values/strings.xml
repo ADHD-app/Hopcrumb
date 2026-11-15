@@ -40,6 +40,7 @@
     <string name="hc_focus_generic_title">Focus timer</string>
     <string name="hc_focus_paused_generic">Paused</string>
     <string name="hc_focus_overtime">Time\'s up. No rush.</string>
+    <string name="hc_focus_task_and_finish">%1$s · Done around %2$s</string>
     <string name="hc_focus_action_done">Done</string>
     <string name="hc_focus_action_plus5">+5 min</string>
 </resources>

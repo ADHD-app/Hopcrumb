@@ -27,7 +27,10 @@ actual val platformModule: Module = module {
     single<AppPaths> { AndroidAppPaths(androidContext()) }
     single<DeviceInfo> { AndroidDeviceInfo(androidContext()) }
     single<AppForegroundState> { AndroidAppForegroundState() }
-    single<LocalTimeCalculator> { KotlinxLocalTimeCalculator() }
+    single<LocalTimeCalculator> {
+        val context = androidContext()
+        KotlinxLocalTimeCalculator(is24Hour = { android.text.format.DateFormat.is24HourFormat(context) })
+    }
 
     // Notifications, alarms, timer surface (plan §8.1, §8.2).
     single { AlarmScheduler(androidContext()) }

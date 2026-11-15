@@ -18,5 +18,7 @@ struct FocusActivityAttributes: ActivityAttributes {
         var stepIndex: Int
         var stepCount: Int
         var stepsDone: Int
+        /// "Done around 4:35" for the whole task (docs/plans/TIME_BLINDNESS.md §4.4); nil hides the line.
+        var finishAt: Date?
     }
 }

@@ -56,6 +56,8 @@ final class LiveActivityBridge: NSObject, NativeLiveActivityBridge {
         let stepIndex: Int
         let stepCount: Int
         let stepsDone: Int
+        /// Optional so an older payload still decodes.
+        let finishAtMs: Int64?
     }
 
     static func decode(_ json: String) -> FocusActivityAttributes.ContentState? {
@@ -69,7 +71,8 @@ final class LiveActivityBridge: NSObject, NativeLiveActivityBridge {
         return FocusActivityAttributes.ContentState(
             taskId: p.taskId, stepId: p.stepId, stepText: p.stepText, taskTitle: p.taskTitle, showStepText: p.showStepText,
             startedAt: min(startedAt, endAt), endAt: endAt, paused: p.paused, remainingSec: p.remainingSec,
-            stepIndex: p.stepIndex, stepCount: p.stepCount, stepsDone: p.stepsDone
+            stepIndex: p.stepIndex, stepCount: p.stepCount, stepsDone: p.stepsDone,
+            finishAt: (p.finishAtMs ?? 0) > 0 ? Date(timeIntervalSince1970: Double(p.finishAtMs!) / 1000) : nil
         )
     }
 

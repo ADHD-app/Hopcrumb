@@ -77,7 +77,7 @@ struct FocusLockScreenView: View {
                     .font(.title2.monospacedDigit().weight(.semibold))
                     .foregroundStyle(Palette.ink)
             }
-            StepDots(state: state)
+            StepDots(state: state, isStale: isStale)
             FocusButtons(state: state, isStale: isStale, onDark: false)
         }
         .padding(16)
@@ -146,12 +146,25 @@ struct FocusTimerText: View {
     }
 }
 
-/// "Step 2 of 6": one dot per step, done steps Coral, the current one a Coral ring, the rest Peach.
+/// "Done around 4:35 PM" in the phone's own clock format (docs/plans/TIME_BLINDNESS.md §4.4); nil hides it.
+/// Not shown in overtime, where the card already says "Time's up. No rush."
+func finishText(_ state: FocusActivityAttributes.ContentState, _ isStale: Bool) -> String? {
+    guard state.showStepText, !state.paused, !isOvertime(state, isStale), let finishAt = state.finishAt else { return nil }
+    return String(localized: "Done around \(finishAt.formatted(date: .omitted, time: .shortened))")
+}
+
+/// "Step 2 of 6 · Done around 4:35 PM": one dot per step, done steps Coral, the current one a Coral ring, the rest
+/// Peach. The finish time sits on this row because the title line next to the timer is too narrow for it.
 struct StepDots: View {
     let state: FocusActivityAttributes.ContentState
+    var isStale: Bool = false
 
     var body: some View {
-        if state.stepCount > 1 {
+        if state.stepCount <= 1, let finish = finishText(state, isStale) {
+            Text(finish)
+                .font(.caption)
+                .foregroundStyle(Palette.ink.opacity(0.7))
+        } else if state.stepCount > 1 {
             HStack(spacing: 4) {
                 ForEach(0..<min(state.stepCount, 12), id: \.self) { i in
                     Group {
@@ -163,14 +176,21 @@ struct StepDots: View {
                     }
                     .frame(width: 8, height: 8)
                 }
-                Text("Step \(state.stepIndex + 1) of \(state.stepCount)")
+                Text(stepLine)
                     .font(.caption)
+                    .lineLimit(1)
                     .foregroundStyle(Palette.ink.opacity(0.7))
                     .padding(.leading, 4)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Step \(state.stepIndex + 1) of \(state.stepCount)"))
+            .accessibilityLabel(Text(stepLine))
         }
+    }
+
+    private var stepLine: String {
+        let step = String(localized: "Step \(state.stepIndex + 1) of \(state.stepCount)")
+        guard let finish = finishText(state, isStale) else { return step }
+        return "\(step) · \(finish)"
     }
 }
 
@@ -218,7 +238,8 @@ private extension FocusActivityAttributes.ContentState {
             taskId: "t1", stepId: "s2", stepText: showStepText ? "Put all visible trash in the bag" : "",
             taskTitle: showStepText ? "Clean my room" : "", showStepText: showStepText,
             startedAt: end.addingTimeInterval(-300), endAt: end, paused: paused, remainingSec: paused ? 140 : 240,
-            stepIndex: 1, stepCount: 5, stepsDone: 1
+            stepIndex: 1, stepCount: 5, stepsDone: 1,
+            finishAt: showStepText && !paused && !overtime ? end.addingTimeInterval(900) : nil
         )
     }
 }

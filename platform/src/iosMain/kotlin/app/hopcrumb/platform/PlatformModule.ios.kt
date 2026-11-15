@@ -10,6 +10,9 @@ import app.hopcrumb.core.domain.port.LocalTimeCalculator
 import app.hopcrumb.core.domain.port.ModelDownloadSurface
 import app.hopcrumb.core.domain.port.NotificationScheduler
 import kotlinx.coroutines.launch
+import platform.Foundation.NSDateFormatter
+import platform.Foundation.NSLocale
+import platform.Foundation.currentLocale
 import kotlinx.datetime.TimeZone
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -25,10 +28,16 @@ actual val platformModule: Module = module {
     single<AppForegroundState> { IosAppForegroundState() }
     // NSTimeZone caches the system zone; reset it so a time-zone change is seen without a restart.
     single<LocalTimeCalculator> {
-        KotlinxLocalTimeCalculator {
-            NSTimeZone.resetSystemTimeZone()
-            TimeZone.currentSystemDefault()
-        }
+        KotlinxLocalTimeCalculator(
+            // "j" is the locale's preferred hour: it carries "a" (AM/PM) on a 12-hour phone.
+            is24Hour = {
+                NSDateFormatter.dateFormatFromTemplate("j", 0u, NSLocale.currentLocale)?.contains('a') != true
+            },
+            zone = {
+                NSTimeZone.resetSystemTimeZone()
+                TimeZone.currentSystemDefault()
+            },
+        )
     }
 
     single { IosNotificationScheduler(get(), get(), get(), get<PlatformScope>().scope) } bind NotificationScheduler::class

@@ -20,6 +20,8 @@ internal object LiveActivityJson {
         put("stepIndex", state.stepIndex)
         put("stepCount", state.stepCount)
         put("stepsDone", state.stepsDone)
+        // "Done around 4:35" (docs/plans/TIME_BLINDNESS.md §4.4); 0 = none. Never sent with the step text hidden.
+        put("finishAtMs", if (state.showStepText && !state.paused) state.finishAtMs ?: 0L else 0L)
     }.toString()
 }
 

@@ -105,6 +105,17 @@ class FocusTimerSurfaceTest {
     }
 
     @Test
+    fun aFinishTime_joinsTheTaskLine_butNeverThePublicVersion() {
+        val finish = rule.clock.now + 30 * 60_000L
+        surface.show(state().copy(finishAtMs = finish))
+
+        val n = ongoing()!!
+        val time = android.text.format.DateFormat.getTimeFormat(rule.context).format(java.util.Date(finish))
+        assertEquals("Clean my room · Done around $time", n.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+        assertTrue(n.publicVersion.texts().none { "Done around" in it })
+    }
+
+    @Test
     fun overtimeCountsUp_withTheCalmLine_andDoneAndPlusFive() {
         surface.show(state(endAt = rule.clock.now - 1_000))
         val n = ongoing()!!

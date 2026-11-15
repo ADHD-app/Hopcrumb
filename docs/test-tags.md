@@ -32,7 +32,8 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 ## H1 Home (`feature/home`)
 
 - `home_screen`, `home_title`, `home_settings_button`, `home_dump_button`, `home_mic_button`, `home_list`
-- `home_unfinished_dump_row`, `home_now_card`, `home_continue_button`
+- `home_unfinished_dump_row`, `home_now_card`, `home_continue_button`, `home_now_finish_time` ("Done around …"),
+  `home_time_bar` (decorative time-left bar on the Now card and Ready rows)
 - Section headers: `home_section_ready`, `home_section_to_break_down`, `home_resting_header` (toggle),
   `home_done_header` (toggle)
 - Rows (one running index across Ready → To break down → Resting → Done): `home_task_row_<i>`,
@@ -71,6 +72,7 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
   `task_step_menu_<i>_<key>` with key in `toggle_done`, `edit`, `add_below`, `make_smaller`, `merge`, `move_up`,
   `move_down`, `delete`; editing: `task_step_edit_field_<i>`, `task_step_edit_done_<i>`
 - Make smaller: `task_make_smaller_status`, `task_make_smaller_chip_<0..2>`
+- Header: `task_finish_time` ("Done around …")
 - List footer: `task_add_step_button`, `task_step_limit_notice`, `task_total_time`, `task_source_label`,
   `task_fallback_notice`, `task_all_done_notice`
 - Bottom bar: `task_start_button` (Start / Start step 1 / Continue), `task_mark_done_button`; `task_loading`
@@ -78,13 +80,13 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 - T2: `template_picker_sheet` (+ `_title`, `_close_button`), `template_search_field`, `template_row_<templateId>`,
   `template_pack_<packId>`, `template_no_results`
 - Estimate: `estimate_picker_sheet` (+ `_close_button`), `estimate_option_<minutes>` (1, 2, 5, 10, 15, 25, 45),
-  `estimate_custom_field`, `estimate_custom_set_button`
+  `estimate_custom_field`, `estimate_custom_set_button`, `estimate_learned_explain` (only with a learned factor)
 
 ## F1 Focus, F2 I'm stuck (`feature/focus`)
 
 - `focus_screen`, `focus_back_button` (End for now), `focus_overflow_button`, menu items `focus_skip_button`,
   `focus_menu_edit`, `focus_menu_all_steps`, `focus_menu_end`
-- `focus_task_title`, `focus_progress`, `focus_step_text`, `focus_timer` (tap = pause/resume; text alternative in
+- `focus_task_title`, `focus_finish_time`, `focus_progress`, `focus_step_text`, `focus_timer` (tap = pause/resume; text alternative in
   its content description), `focus_overtime_text`, `focus_pause_button`, `focus_add_2_button`, `focus_add_5_button`,
   `focus_done_button`, `focus_stuck_button`, `focus_ack`
 - Only skipped steps left: `focus_skipped_row_<i>`, `focus_do_this_button_<i>`, `focus_finish_without_button`
@@ -95,8 +97,8 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 
 ## C1 Done moment (`feature/done`)
 
-`done_screen`, `done_line`, `done_task_title`, `done_facts`, `done_home_button` (Back to my list),
-`done_whats_next_button`
+`done_screen`, `done_line`, `done_task_title`, `done_facts`, `done_estimate_line` (only when learned and clearly
+longer), `done_home_button` (Back to my list), `done_whats_next_button`
 
 ## R1 Reminder sheet (`feature/reminder`)
 
@@ -128,7 +130,8 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
   `settings_time_set_button`, `settings_time_cancel_button`
 - S4: `settings_appearance_screen`, `settings_appearance_back_button`, `settings_theme_<system|light|dark>`,
   `settings_celebration_<full|subtle|off>`, `settings_timer_digits_switch`, `settings_auto_start_switch`,
-  `settings_keep_screen_on_switch`, `settings_lockscreen_step_switch`, `settings_detail_<fewer|regular|tinier>`,
+  `settings_keep_screen_on_switch`, `settings_lockscreen_step_switch`, `settings_real_times_switch`,
+  `settings_time_cues_switch`, `settings_reset_timing_button`, `settings_detail_<fewer|regular|tinier>`,
   `settings_locked_<themes|timer_faces|celebrations>`
 - S5: `settings_data_screen`, `settings_data_back_button`, `settings_export_json_button` / `_status`,
   `settings_export_markdown_button` / `_status`, `settings_import_button`, `settings_import_status`, `settings_storage`, `settings_numbers`,

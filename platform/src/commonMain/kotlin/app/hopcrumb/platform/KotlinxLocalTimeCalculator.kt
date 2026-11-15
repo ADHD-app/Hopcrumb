@@ -16,7 +16,13 @@ import kotlin.time.Instant
  * [LocalTimeCalculator] with kotlinx-datetime (plan §8.1). [zone] is read on every call so a time-zone change is
  * picked up without restarting the app (the platform module passes the device's current zone).
  */
-class KotlinxLocalTimeCalculator(private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() }) : LocalTimeCalculator {
+class KotlinxLocalTimeCalculator(
+    private val is24Hour: () -> Boolean = { true },
+    private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
+) : LocalTimeCalculator {
+
+    /** The phone's 12/24-hour setting, read on every call (docs/plans/TIME_BLINDNESS.md D7). */
+    override fun is24HourClock(): Boolean = is24Hour()
 
     override fun minuteOfDay(at: EpochMs): Int {
         val local = Instant.fromEpochMilliseconds(at).toLocalDateTime(zone())
