@@ -89,7 +89,9 @@ class IosNotificationDelegate(
                     }
                 }
             } finally {
-                withCompletionHandler()
+                // UNUserNotificationCenter requires the completion handler on the main thread; calling it from the
+                // background coroutine aborted the app ("Call must be made on main thread", iPhone 11, 2026-11-15).
+                onMain { withCompletionHandler() }
             }
         }
     }

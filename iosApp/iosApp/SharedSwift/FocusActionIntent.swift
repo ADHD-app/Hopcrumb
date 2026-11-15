@@ -9,6 +9,12 @@ import Foundation
 struct FocusActionIntent: LiveActivityIntent {
     static var title: LocalizedStringResource = "Focus timer action"
     static var isDiscoverable: Bool = false
+    /// Works from the locked lock screen, like media controls: the buttons only touch the running timer and the
+    /// current step, and the card already shows what they act on. (The default asked for Face ID / passcode on
+    /// every tap, iPhone 11, iOS 26, 2026-11-15.)
+    static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
+    /// Runs in the background only: never brings the app forward (which would need an unlocked phone).
+    static var supportedModes: IntentModes = .background
 
     /// Set by the app at launch: `(taskId, stepId, action) async`.
     nonisolated(unsafe) static var handler: ((String, String, String) async -> Void)?
@@ -26,6 +32,9 @@ struct FocusActionIntent: LiveActivityIntent {
     }
 
     func perform() async throws -> some IntentResult {
+        #if DEBUG
+        print("[FocusAction] perform \(action) step=\(stepId) in=\(Bundle.main.bundleIdentifier ?? "?") handler=\(Self.handler != nil)")
+        #endif
         await Self.handler?(taskId, stepId, action)
         return .result()
     }

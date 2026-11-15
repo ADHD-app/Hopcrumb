@@ -422,3 +422,17 @@ Debug build on the Pixel 6a (Android 17), task "call the dentist" (5 steps, 2-mi
 | Dismissing the Live Update | Not tested on the device (covered by `FocusTimerSurfaceTest`) |
 
 The setting was turned back on afterwards. No global setting was changed.
+
+## Focus timer on the lock screen, iPhone 11 pass (docs/plans/FOCUS_LOCK_SCREEN.md §9), 2026-11-15
+
+Debug build, free team AF97PVM7U3, iOS 26, task "reply to Sam about Saturday" (2 steps).
+
+| Check | Result |
+|---|---|
+| Start Focus in the app | The Live Activity starts with it (the owner checked the lock screen): bird, step text, countdown with the Coral ring, two step dots, Done · +5 min · Pause |
+| Overtime | Reopening a session whose step had run out: the card shows "Time's up. No rush." with a count-up and Done · +5 min |
+| Buttons, first build | Every tap asked for Face ID / passcode, and nothing changed without unlocking. `authenticationPolicy` is now `.alwaysAllowed` (metadata: `authenticationPolicy 0`, `isAuthPolExplicit true`, `supportedModes 1` = background) |
+| Buttons, after the fix | **+5 min applies while the phone stays locked** (owner: the card updated without unlocking). iOS still shows its unlock sheet on the tap. **Open:** the cause is unknown (not the "Allow Access When Locked" switch, which is on; no data-protection entitlement). Re-check on a paid-team build and another iPhone |
+| Pause, Resume, Done | Not repeated after the fix (they share `FocusRemoteControl` with +5 min and passed on the Pixel and in unit tests). Re-check at the next iPhone pass |
+| Crash found on the way | Tapping a Hopcrumb notification crashed the app: `IosNotificationDelegate` called the `didReceive` completion handler from a background coroutine ("Call must be made on main thread"). Fixed: the handler now runs on the main thread. A v1 bug, not part of this feature |
+| Dynamic Island | iPhone 11 has none; covered by the SwiftUI previews in `FocusLiveActivity.swift` |
