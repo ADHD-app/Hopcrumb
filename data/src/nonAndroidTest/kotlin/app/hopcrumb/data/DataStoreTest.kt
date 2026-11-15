@@ -67,7 +67,8 @@ class DataStoreTest {
             onboardingCompleted = true, aiPreference = AiPreference.LOCAL, defaultDetail = DetailLevel.TINIER,
             themeMode = ThemeMode.DARK, plusThemeId = "forest", timerFaceId = "bar", showTimerDigits = false,
             autoStartTimer = false, keepScreenOnInFocus = false, lockScreenShowsStep = false, useRealTimes = false,
-            timingResetAt = 789L, timeCues = true, timerSound = false, haptics = false,
+            timingResetAt = 789L, timeCues = true, companionDefault = true, checkInMinutes = 15,
+            companionSounds = true, timerSound = false, haptics = false,
             celebration = CelebrationLevel.SUBTLE, celebrationSound = false, dailyCheckInEnabled = true,
             dailyCheckInMinuteOfDay = 600, dailyCheckInIgnoredDays = 2, quietStartMinuteOfDay = 1300,
             quietEndMinuteOfDay = 420, modelWifiOnly = false, plusCardShownCount = 1, plusCardDismissedAt = 123L,
@@ -89,7 +90,8 @@ class DataStoreTest {
         val keys = store.data.first().asMap().keys.map { it.name }.toSet()
         val expected = setOf(
             "onboardingCompleted", "aiPreference", "defaultDetail", "themeMode", "plusThemeId", "timerFaceId",
-            "showTimerDigits", "autoStartTimer", "keepScreenOnInFocus", "lockScreenShowsStep", "useRealTimes", "timingResetAt", "timeCues", "timerSound", "haptics", "celebration",
+            "showTimerDigits", "autoStartTimer", "keepScreenOnInFocus", "lockScreenShowsStep", "useRealTimes", "timingResetAt", "timeCues", "companionDefault", "checkInMinutes",
+            "companionSounds", "timerSound", "haptics", "celebration",
             "celebrationSound", "dailyCheckInEnabled", "dailyCheckInMinuteOfDay", "dailyCheckInIgnoredDays",
             "quietStartMinuteOfDay", "quietEndMinuteOfDay", "modelWifiOnly", "plusCardShownCount", "plusCardDismissedAt",
             "reviewPromptRequestedAt", "dailyCheckInOfferShown", "nudgeRotationIndex", "settingsVersion",

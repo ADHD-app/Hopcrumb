@@ -40,6 +40,9 @@ internal object SettingsKeys {
     val useRealTimes = booleanPreferencesKey("useRealTimes")
     val timingResetAt = longPreferencesKey("timingResetAt")
     val timeCues = booleanPreferencesKey("timeCues")
+    val companionDefault = booleanPreferencesKey("companionDefault")
+    val checkInMinutes = intPreferencesKey("checkInMinutes")
+    val companionSounds = booleanPreferencesKey("companionSounds")
     val timerSound = booleanPreferencesKey("timerSound")
     val haptics = booleanPreferencesKey("haptics")
     val celebration = stringPreferencesKey("celebration")
@@ -74,6 +77,9 @@ internal fun Preferences.toSettings(): Settings {
         useRealTimes = this[k.useRealTimes] ?: d.useRealTimes,
         timingResetAt = this[k.timingResetAt],
         timeCues = this[k.timeCues] ?: d.timeCues,
+        companionDefault = this[k.companionDefault] ?: d.companionDefault,
+        checkInMinutes = this[k.checkInMinutes] ?: d.checkInMinutes,
+        companionSounds = this[k.companionSounds] ?: d.companionSounds,
         timerSound = this[k.timerSound] ?: d.timerSound,
         haptics = this[k.haptics] ?: d.haptics,
         celebration = enumOr(this[k.celebration], d.celebration),
@@ -107,6 +113,9 @@ internal fun MutablePreferences.write(s: Settings) {
     this[k.useRealTimes] = s.useRealTimes
     setOrRemove(k.timingResetAt, s.timingResetAt)
     this[k.timeCues] = s.timeCues
+    this[k.companionDefault] = s.companionDefault
+    this[k.checkInMinutes] = s.checkInMinutes
+    this[k.companionSounds] = s.companionSounds
     this[k.timerSound] = s.timerSound
     this[k.haptics] = s.haptics
     this[k.celebration] = s.celebration.name

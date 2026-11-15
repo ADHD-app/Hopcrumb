@@ -120,6 +120,12 @@ data class Settings(
     val timingResetAt: EpochMs? = null,
     /** "Time cues": a soft haptic at halfway and at 2 minutes left in Focus (D9). */
     val timeCues: Boolean = false,
+    /** "Work with me" is on when Focus opens (docs/plans/FOCUS_COMPANION.md C5). */
+    val companionDefault: Boolean = false,
+    /** Companion check-ins every this many focused minutes: 5, 10 or 15; 0 = off. */
+    val checkInMinutes: Int = 10,
+    /** "Companion sounds": a soft chime with a check-in. */
+    val companionSounds: Boolean = false,
     val timerSound: Boolean = true,
     val haptics: Boolean = true,
     val celebration: CelebrationLevel = CelebrationLevel.FULL,
