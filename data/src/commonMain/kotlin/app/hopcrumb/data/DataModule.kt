@@ -12,6 +12,7 @@ import app.hopcrumb.core.domain.port.ReminderRepository
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.core.domain.port.StatsRepository
 import app.hopcrumb.core.domain.port.TaskRepository
+import app.hopcrumb.core.domain.port.TimingRepository
 import app.hopcrumb.core.domain.port.TemplateRepository
 import app.hopcrumb.core.domain.port.TransactionRunner
 import app.hopcrumb.data.datastore.DataStoreDeviceStateRepository
@@ -27,6 +28,7 @@ import app.hopcrumb.data.export.DataImporter
 import app.hopcrumb.data.repository.MergedTemplateRepository
 import app.hopcrumb.data.repository.RoomBrainDumpRepository
 import app.hopcrumb.data.repository.RoomFocusSessionRepository
+import app.hopcrumb.data.repository.RoomTimingRepository
 import app.hopcrumb.data.repository.RoomReminderRepository
 import app.hopcrumb.data.repository.RoomStatsRepository
 import app.hopcrumb.data.repository.RoomTaskRepository
@@ -80,6 +82,7 @@ val dataModule: Module = module {
     single<TaskRepository> { RoomTaskRepository(get()) }
     single<BrainDumpRepository> { RoomBrainDumpRepository(get()) }
     single<FocusSessionRepository> { RoomFocusSessionRepository(get()) }
+    single<TimingRepository> { RoomTimingRepository(get()) }
     single<ReminderRepository> { RoomReminderRepository(get()) }
     single<TemplateRepository> { MergedTemplateRepository(get()) }
     single<StatsRepository> { RoomStatsRepository(get(), get(), get()) }

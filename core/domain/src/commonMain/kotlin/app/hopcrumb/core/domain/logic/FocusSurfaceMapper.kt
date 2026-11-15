@@ -7,6 +7,7 @@ import app.hopcrumb.core.domain.model.Settings
 import app.hopcrumb.core.domain.model.Step
 import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.Task
+import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.port.FocusSurfaceState
 
 /**
@@ -18,7 +19,14 @@ object FocusSurfaceMapper {
      * Null when there is nothing to show: no active session, no timer, or no current step. A paused *timer* in a
      * running session maps to a paused surface (lock-screen Pause); a PAUSED *session* ("End for now") maps to null.
      */
-    fun from(task: Task?, steps: List<Step>, session: FocusSession?, settings: Settings, now: EpochMs): FocusSurfaceState? {
+    fun from(
+        task: Task?,
+        steps: List<Step>,
+        session: FocusSession?,
+        settings: Settings,
+        now: EpochMs,
+        factors: TimingFactors = TimingFactors.NONE,
+    ): FocusSurfaceState? {
         if (task == null || session == null || session.state != FocusSessionState.RUNNING) return null
         val timer = session.timer ?: return null
         val sorted = StepRules.sorted(steps)
@@ -42,6 +50,11 @@ object FocusSurfaceMapper {
             stepsDone = sorted.count { it.status == StepStatus.DONE },
             showStepText = settings.lockScreenShowsStep,
             sessionId = session.id.value,
+            finishAtMs = if (!snap.running || !settings.lockScreenShowsStep) {
+                null
+            } else {
+                FinishTimeCalculator.atMs(now, EstimateAdjuster.remainingMinutes(sorted, factors, step.id, snap.remainingSec))
+            },
         )
     }
 }

@@ -3,6 +3,7 @@ package app.hopcrumb.core.domain.usecase
 import app.hopcrumb.core.domain.ai.AiEvent
 import app.hopcrumb.core.domain.ai.AiRequest
 import app.hopcrumb.core.domain.ai.StageKind
+import app.hopcrumb.core.domain.logic.EstimateAdjuster
 import app.hopcrumb.core.domain.logic.FocusTimerEngine
 import app.hopcrumb.core.domain.logic.StepRules
 import app.hopcrumb.core.domain.logic.TaskRules
@@ -12,6 +13,7 @@ import app.hopcrumb.core.domain.model.Step
 import app.hopcrumb.core.domain.model.StepId
 import app.hopcrumb.core.domain.model.StepOutcome
 import app.hopcrumb.core.domain.model.StepSource
+import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.port.Clock
 import app.hopcrumb.core.domain.port.FocusSessionRepository
@@ -54,6 +56,7 @@ class MakeStepSmaller(
     private val tx: TransactionRunner,
     private val clock: Clock,
     private val ids: IdGenerator,
+    private val timing: ObserveTiming,
 ) {
     operator fun invoke(taskId: TaskId, stepId: StepId): Flow<MakeSmallerProgress> = flow {
         val task = tasks.getTask(taskId) ?: return@flow emit(MakeSmallerProgress.Failed(AiFailure.UNKNOWN))
@@ -116,6 +119,7 @@ class MakeStepSmaller(
         val room = TaskRules.MAX_STEPS - (steps.size - 1)
         val now = clock.nowMs()
         val autoStart = settings.settings.first().autoStartTimer
+        val factors = timing.current()
         val created = rows.take(room.coerceAtLeast(1)).mapIndexed { i, (text, estimate) ->
             newStep(ids, taskId, index + i, text, estimate, source, now, parentStepId = stepId)
         }
@@ -125,16 +129,16 @@ class MakeStepSmaller(
         }
         tx.inTransaction {
             tasks.writeSteps(task, updated, now)
-            moveFocusIfCurrent(taskId, stepId, created.first(), autoStart, now)
+            moveFocusIfCurrent(taskId, stepId, created.first(), autoStart, factors, now)
         }
         val createdIds = created.map { it.id }.toSet()
         return MakeSmallerProgress.Replaced(StepRules.dense(updated).filter { it.id in createdIds }, snapshotOf(task, steps))
     }
 
-    private suspend fun moveFocusIfCurrent(taskId: TaskId, stepId: StepId, firstNew: Step, autoStart: Boolean, now: Long) {
+    private suspend fun moveFocusIfCurrent(taskId: TaskId, stepId: StepId, firstNew: Step, autoStart: Boolean, factors: TimingFactors, now: Long) {
         val session = sessions.getActive(taskId) ?: return
         if (session.currentStepId != stepId) return
-        val timer = FocusTimerEngine.start(FocusTimerEngine.plannedSecFor(firstNew.estimateMin), now, autoStart)
+        val timer = FocusTimerEngine.start(EstimateAdjuster.plannedSec(firstNew, factors), now, autoStart)
         sessions.upsert(session.closeCurrentRun(StepOutcome.MADE_SMALLER, now).openRun(firstNew, timer, now))
     }
 }

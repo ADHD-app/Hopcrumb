@@ -32,6 +32,7 @@ class CompleteCurrentStep(
     private val stats: StatsRepository,
     private val tx: TransactionRunner,
     private val clock: Clock,
+    private val timing: ObserveTiming,
 ) {
     suspend operator fun invoke(taskId: TaskId): FocusAdvance {
         val task = tasks.getTask(taskId) ?: return FocusAdvance.NoSession
@@ -39,8 +40,9 @@ class CompleteCurrentStep(
         val steps = StepRules.sorted(tasks.getSteps(taskId))
         val now = clock.nowMs()
         val autoStart = settings.settings.first().autoStartTimer
+        val factors = timing.current()
         val current = steps.firstOrNull { it.id == session.currentStepId }
-            ?: return tx.inTransaction { advanceTo(session, steps, autoStart, now, sessions) }
+            ?: return tx.inTransaction { advanceTo(session, steps, autoStart, now, sessions, factors) }
 
         val done = current.copy(status = StepStatus.DONE, completedAt = now)
         val after = steps.map { if (it.id == done.id) done else it }
@@ -60,7 +62,7 @@ class CompleteCurrentStep(
                     CompletionSummary(taskId, task.title, after.count { it.status == StepStatus.DONE }, ended.focusedSec()),
                 )
             } else {
-                advanceTo(closed, after, autoStart, now, sessions)
+                advanceTo(closed, after, autoStart, now, sessions, factors)
             }
         }
         if (newStatus == TaskStatus.DONE) cancelWithSystem(nudge, scheduler)

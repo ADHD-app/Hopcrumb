@@ -44,6 +44,7 @@ class FocusRemoteControl(
     private val adjustTimer: AdjustTimer,
     private val surface: FocusTimerSurface,
     private val clock: Clock,
+    private val timing: ObserveTiming,
 ) {
     suspend operator fun invoke(taskId: TaskId, stepId: StepId?, action: FocusRemoteAction): FocusRemoteResult = lock.withLock {
         val session = sessions.getActive(taskId)
@@ -83,6 +84,7 @@ class FocusRemoteControl(
             session = sessions.getActive(taskId),
             settings = settings.settings.first(),
             now = clock.nowMs(),
+            factors = timing.current(),
         )
         if (state == null) surface.clear() else surface.update(state)
     }

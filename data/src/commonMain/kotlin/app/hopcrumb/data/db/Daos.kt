@@ -1,5 +1,6 @@
 package app.hopcrumb.data.db
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Embedded
 import androidx.room3.Insert
@@ -126,7 +127,33 @@ interface FocusSessionDao {
 
     @Insert
     suspend fun insertRuns(runs: List<StepRunEntity>)
+
+    /**
+     * Finished steps with a guess (docs/plans/TIME_BLINDNESS.md D1, §4.2): one row per DONE step with an estimate and
+     * at least one DONE run, real time summed over all its runs, newest first.
+     */
+    @Query(
+        """
+        SELECT s.source AS source, s.estimate_min AS estimate_min, SUM(r.active_sec) AS active_sec,
+               MAX(r.ended_at) AS ended_at
+        FROM step_run r JOIN step s ON s.id = r.step_id
+        WHERE s.status = 'DONE' AND s.estimate_min IS NOT NULL AND r.ended_at IS NOT NULL
+        GROUP BY r.step_id
+        HAVING SUM(CASE WHEN r.outcome = 'DONE' THEN 1 ELSE 0 END) > 0 AND MAX(r.ended_at) > :since
+        ORDER BY ended_at DESC
+        LIMIT 200
+        """,
+    )
+    fun observeTimingRows(since: Long): Flow<List<TimingRow>>
 }
+
+/** A row of [FocusSessionDao.observeTimingRows]. */
+data class TimingRow(
+    val source: String,
+    @ColumnInfo(name = "estimate_min") val estimateMin: Int,
+    @ColumnInfo(name = "active_sec") val activeSec: Int,
+    @ColumnInfo(name = "ended_at") val endedAt: Long,
+)
 
 @Dao
 interface ReminderDao {

@@ -23,6 +23,7 @@ import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.model.TaskStatus
 import app.hopcrumb.core.domain.model.Template
 import app.hopcrumb.core.domain.model.TemplateId
+import app.hopcrumb.core.domain.model.TimingSample
 import kotlinx.coroutines.flow.Flow
 
 // Repository ports, implemented in :data. Observation is a cold Flow (Room / DataStore backed);
@@ -83,6 +84,15 @@ interface FocusSessionRepository {
 
     /** Writes the session and its step runs in one transaction. */
     suspend fun upsert(session: FocusSession)
+}
+
+/**
+ * Finished steps with a guess, for learning estimates (docs/plans/TIME_BLINDNESS.md D1, D4). [:data] reads them from
+ * `step_run` joined with `step`, newest first, at most 200.
+ */
+interface TimingRepository {
+    /** Samples whose last run ended after [since] (0 = all). Re-emits when a run or step changes. */
+    fun observeSamples(since: EpochMs): Flow<List<TimingSample>>
 }
 
 interface ReminderRepository {

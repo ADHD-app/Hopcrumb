@@ -21,6 +21,8 @@ import app.hopcrumb.core.domain.usecase.MakeStepSmaller
 import app.hopcrumb.core.domain.usecase.MatchTemplate
 import app.hopcrumb.core.domain.usecase.MergeWithNext
 import app.hopcrumb.core.domain.usecase.ObserveHome
+import app.hopcrumb.core.domain.usecase.ObserveTiming
+import app.hopcrumb.core.domain.usecase.ResetTiming
 import app.hopcrumb.core.domain.usecase.PauseFocus
 import app.hopcrumb.core.domain.usecase.PlanDailyCheckIn
 import app.hopcrumb.core.domain.usecase.ProcessDump
@@ -71,8 +73,11 @@ class FakeDomain(
     val safety = FakeSafetyCheck()
     val splitter = FakeDumpSplitter()
     val planner = ReminderPlanner(localTime)
+    val timing = InMemoryTimingRepository(db)
 
     // ── Use cases ──
+    val observeTiming by lazy { ObserveTiming(timing, settings) }
+    val resetTiming by lazy { ResetTiming(settings, clock) }
     val saveDumpDraft by lazy { SaveDumpDraft(dumps, clock) }
     val processDump by lazy { ProcessDump(dumps, tasks, settings, stats, safety, splitter, stepWriter, tx, clock, ids) }
     val saveReviewedTasks by lazy { SaveReviewedTasks(tasks, dumps, settings, stats, tx, clock, ids) }
@@ -85,17 +90,17 @@ class FakeDomain(
     val reorderStep by lazy { ReorderStep(tasks, tx, clock) }
     val mergeWithNext by lazy { MergeWithNext(tasks, tx, clock) }
     val splitStepAtCursor by lazy { SplitStepAtCursor(tasks, tx, clock, ids) }
-    val makeStepSmaller by lazy { MakeStepSmaller(tasks, sessions, settings, stepWriter, stats, tx, clock, ids) }
+    val makeStepSmaller by lazy { MakeStepSmaller(tasks, sessions, settings, stepWriter, stats, tx, clock, ids, observeTiming) }
     val setEstimate by lazy { SetEstimate(tasks, tx, clock) }
     val toggleStepDone by lazy { ToggleStepDone(tasks, sessions, reminders, scheduler, stats, tx, clock) }
     val undoStepChange by lazy { UndoStepChange(tasks, tx, clock) }
-    val startOrResumeFocus by lazy { StartOrResumeFocus(tasks, sessions, settings, stats, tx, clock, ids) }
-    val completeCurrentStep by lazy { CompleteCurrentStep(tasks, sessions, reminders, scheduler, settings, stats, tx, clock) }
-    val skipCurrentStep by lazy { SkipCurrentStep(tasks, sessions, settings, tx, clock) }
+    val startOrResumeFocus by lazy { StartOrResumeFocus(tasks, sessions, settings, stats, tx, clock, ids, observeTiming) }
+    val completeCurrentStep by lazy { CompleteCurrentStep(tasks, sessions, reminders, scheduler, settings, stats, tx, clock, observeTiming) }
+    val skipCurrentStep by lazy { SkipCurrentStep(tasks, sessions, settings, tx, clock, observeTiming) }
     val pauseFocus by lazy { PauseFocus(tasks, sessions, tx, clock) }
     val adjustTimer by lazy { AdjustTimer(sessions, clock) }
     val focusRemoteControl by lazy {
-        FocusRemoteControl(tasks, sessions, settings, completeCurrentStep, adjustTimer, timerSurface, clock)
+        FocusRemoteControl(tasks, sessions, settings, completeCurrentStep, adjustTimer, timerSurface, clock, observeTiming)
     }
     val getStuckNudge by lazy { GetStuckNudge(tasks, sessions, stepWriter, stats) }
     val completeTask by lazy { CompleteTask(tasks, sessions, reminders, scheduler, stats, tx, clock) }
@@ -108,7 +113,7 @@ class FakeDomain(
     val handleReminderEvent by lazy { HandleReminderEvent(reminders, settings, planner) }
     val reconcileReminders by lazy { ReconcileReminders(reminders, planner, clock) }
     val planDailyCheckIn by lazy { PlanDailyCheckIn(settings, reminders, scheduler, planner, clock) }
-    val observeHome by lazy { ObserveHome(tasks, dumps, reminders, localTime, clock) }
+    val observeHome by lazy { ObserveHome(tasks, dumps, reminders, localTime, clock, observeTiming) }
     val exportData by lazy { ExportData(tasks, dumps, templates, stats, exportWriter, clock) }
     val deleteAllData by lazy { DeleteAllData(eraser, scheduler, timerSurface) }
     val saveAsTemplate by lazy { SaveAsTemplate(tasks, templates, purchases, clock, ids) }

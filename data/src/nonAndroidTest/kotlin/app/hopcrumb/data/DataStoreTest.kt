@@ -66,7 +66,8 @@ class DataStoreTest {
         val changed = Settings(
             onboardingCompleted = true, aiPreference = AiPreference.LOCAL, defaultDetail = DetailLevel.TINIER,
             themeMode = ThemeMode.DARK, plusThemeId = "forest", timerFaceId = "bar", showTimerDigits = false,
-            autoStartTimer = false, keepScreenOnInFocus = false, lockScreenShowsStep = false, timerSound = false, haptics = false,
+            autoStartTimer = false, keepScreenOnInFocus = false, lockScreenShowsStep = false, useRealTimes = false,
+            timingResetAt = 789L, timeCues = true, timerSound = false, haptics = false,
             celebration = CelebrationLevel.SUBTLE, celebrationSound = false, dailyCheckInEnabled = true,
             dailyCheckInMinuteOfDay = 600, dailyCheckInIgnoredDays = 2, quietStartMinuteOfDay = 1300,
             quietEndMinuteOfDay = 420, modelWifiOnly = false, plusCardShownCount = 1, plusCardDismissedAt = 123L,
@@ -84,11 +85,11 @@ class DataStoreTest {
     @Test
     fun settings_keyNamesAreFieldNames() = runTest {
         val store = settingsStore()
-        DataStoreSettingsRepository(store).update { it.copy(plusThemeId = "x", plusCardDismissedAt = 1, reviewPromptRequestedAt = 2) }
+        DataStoreSettingsRepository(store).update { it.copy(plusThemeId = "x", plusCardDismissedAt = 1, reviewPromptRequestedAt = 2, timingResetAt = 3) }
         val keys = store.data.first().asMap().keys.map { it.name }.toSet()
         val expected = setOf(
             "onboardingCompleted", "aiPreference", "defaultDetail", "themeMode", "plusThemeId", "timerFaceId",
-            "showTimerDigits", "autoStartTimer", "keepScreenOnInFocus", "lockScreenShowsStep", "timerSound", "haptics", "celebration",
+            "showTimerDigits", "autoStartTimer", "keepScreenOnInFocus", "lockScreenShowsStep", "useRealTimes", "timingResetAt", "timeCues", "timerSound", "haptics", "celebration",
             "celebrationSound", "dailyCheckInEnabled", "dailyCheckInMinuteOfDay", "dailyCheckInIgnoredDays",
             "quietStartMinuteOfDay", "quietEndMinuteOfDay", "modelWifiOnly", "plusCardShownCount", "plusCardDismissedAt",
             "reviewPromptRequestedAt", "dailyCheckInOfferShown", "nudgeRotationIndex", "settingsVersion",

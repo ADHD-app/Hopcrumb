@@ -57,6 +57,7 @@ import app.hopcrumb.platform.ExternalActions
 import app.hopcrumb.platform.FileExporter
 import app.hopcrumb.platform.FileImporter
 import app.hopcrumb.core.domain.port.ImportReader
+import app.hopcrumb.core.domain.port.TimingRepository
 import app.hopcrumb.platform.Haptics
 import app.hopcrumb.platform.KeepScreenOn
 import app.hopcrumb.platform.PermissionRequester
@@ -107,6 +108,7 @@ class KoinGraphTest {
         single<DeviceStateRepository> { domain.deviceState }
         single<ExportWriter> { domain.exportWriter }
         single<ImportReader> { domain.importReader }
+        single<TimingRepository> { domain.timing }
         single<DataEraser> { domain.eraser }
         single<StepWriter> { domain.stepWriter }
         single<SafetyCheck> { domain.safety }

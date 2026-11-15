@@ -22,6 +22,7 @@ class SkipCurrentStep(
     private val settings: SettingsRepository,
     private val tx: TransactionRunner,
     private val clock: Clock,
+    private val timing: ObserveTiming,
 ) {
     suspend operator fun invoke(taskId: TaskId): FocusAdvance {
         val task = tasks.getTask(taskId) ?: return FocusAdvance.NoSession
@@ -29,14 +30,15 @@ class SkipCurrentStep(
         val steps = StepRules.sorted(tasks.getSteps(taskId))
         val now = clock.nowMs()
         val autoStart = settings.settings.first().autoStartTimer
+        val factors = timing.current()
         val current = steps.firstOrNull { it.id == session.currentStepId }
-            ?: return tx.inTransaction { advanceTo(session, steps, autoStart, now, sessions) }
+            ?: return tx.inTransaction { advanceTo(session, steps, autoStart, now, sessions, factors) }
 
         val reordered = StepRules.skipToEnd(steps, current)
         return tx.inTransaction {
             tasks.replaceSteps(taskId, reordered)
             tasks.upsertTask(task.touched(now))
-            advanceTo(session.closeCurrentRun(StepOutcome.SKIPPED, now), reordered, autoStart, now, sessions)
+            advanceTo(session.closeCurrentRun(StepOutcome.SKIPPED, now), reordered, autoStart, now, sessions, factors)
         }
     }
 }

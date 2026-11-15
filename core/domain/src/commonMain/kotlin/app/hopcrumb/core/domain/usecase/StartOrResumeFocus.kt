@@ -1,5 +1,6 @@
 package app.hopcrumb.core.domain.usecase
 
+import app.hopcrumb.core.domain.logic.EstimateAdjuster
 import app.hopcrumb.core.domain.logic.FocusTimerEngine
 import app.hopcrumb.core.domain.logic.StepRules
 import app.hopcrumb.core.domain.logic.TaskRules
@@ -44,6 +45,7 @@ class StartOrResumeFocus(
     private val tx: TransactionRunner,
     private val clock: Clock,
     private val ids: IdGenerator,
+    private val timing: ObserveTiming,
 ) {
     suspend operator fun invoke(taskId: TaskId, stepId: StepId? = null): FocusSession? {
         val task = tasks.getTask(taskId) ?: return null
@@ -51,6 +53,7 @@ class StartOrResumeFocus(
         val steps = StepRules.sorted(tasks.getSteps(taskId))
         val now = clock.nowMs()
         val autoStart = settings.settings.first().autoStartTimer
+        val factors = timing.current()
 
         val otherSession = sessions.observeActive().first()?.takeIf { it.taskId != taskId }
 
@@ -63,7 +66,7 @@ class StartOrResumeFocus(
         } ?: return null
 
         val session = if (existing == null) {
-            val timer = FocusTimerEngine.start(FocusTimerEngine.plannedSecFor(target.estimateMin), now, autoStart)
+            val timer = FocusTimerEngine.start(EstimateAdjuster.plannedSec(target, factors), now, autoStart)
             FocusSession(
                 id = FocusSessionId(ids.newId()), taskId = taskId, state = FocusSessionState.RUNNING, startedAt = now,
                 endedAt = null, endReason = null, currentStepId = null, timer = null, stepRuns = emptyList(),
@@ -76,7 +79,7 @@ class StartOrResumeFocus(
             val base = existing.copy(state = FocusSessionState.RUNNING, timer = timer)
             if (hasOpenRun) base else base.copy(stepRuns = base.stepRuns + newRun(target.id, timer.plannedSec, now))
         } else {
-            val timer = FocusTimerEngine.start(FocusTimerEngine.plannedSecFor(target.estimateMin), now, autoStart)
+            val timer = FocusTimerEngine.start(EstimateAdjuster.plannedSec(target, factors), now, autoStart)
             existing.closeCurrentRun(StepOutcome.LEFT, now).copy(state = FocusSessionState.RUNNING).openRun(target, timer, now)
         }
         tx.inTransaction {

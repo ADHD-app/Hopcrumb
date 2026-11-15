@@ -1,5 +1,6 @@
 package app.hopcrumb.core.domain.usecase
 
+import app.hopcrumb.core.domain.logic.EstimateAdjuster
 import app.hopcrumb.core.domain.logic.RemainingTime
 import app.hopcrumb.core.domain.logic.StepRules
 import app.hopcrumb.core.domain.logic.TaskRules
@@ -10,6 +11,7 @@ import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.Task
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.model.TaskStatus
+import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.port.BrainDumpRepository
 import app.hopcrumb.core.domain.port.Clock
 import app.hopcrumb.core.domain.port.LocalTimeCalculator
@@ -36,6 +38,10 @@ data class HomeTaskItem(
     val remaining: RemainingTime,
     /** Bell icon: an active task nudge exists. */
     val hasReminder: Boolean,
+    /** Minutes for "done around …" (docs/plans/TIME_BLINDNESS.md D8); null without any estimate. */
+    val finishMinutes: Int? = null,
+    /** Share of the task's time done, for the time-left bar (0..1); null without any estimate. */
+    val doneFraction: Float? = null,
 )
 
 /**
@@ -78,6 +84,7 @@ class ObserveHome(
     private val reminders: ReminderRepository,
     private val localTime: LocalTimeCalculator,
     private val clock: Clock,
+    private val timing: ObserveTiming,
 ) {
     @OptIn(ExperimentalCoroutinesApi::class)
     operator fun invoke(): Flow<HomeModel> {
@@ -91,13 +98,19 @@ class ObserveHome(
         }
         val remindedTaskIds = reminders.observeScheduled().map { r -> r.mapNotNull { it.taskId }.toSet() }.distinctUntilChanged()
         val draft = dumps.observeDraft().map { d -> d?.takeIf { it.rawText.isNotBlank() } }.distinctUntilChanged()
-        return combine(tasksWithSteps, remindedTaskIds, draft) { rows, reminded, dump ->
-            build(rows, reminded, dump, clock.nowMs())
+        return combine(tasksWithSteps, remindedTaskIds, draft, timing()) { rows, reminded, dump, factors ->
+            build(rows, reminded, dump, factors, clock.nowMs())
         }.distinctUntilChanged()
     }
 
-    private fun build(rows: List<Pair<Task, List<Step>>>, reminded: Set<TaskId>, dump: BrainDump?, now: EpochMs): HomeModel {
-        val items = rows.map { (task, steps) -> item(task, steps, task.id in reminded) }
+    private fun build(
+        rows: List<Pair<Task, List<Step>>>,
+        reminded: Set<TaskId>,
+        dump: BrainDump?,
+        factors: TimingFactors,
+        now: EpochMs,
+    ): HomeModel {
+        val items = rows.map { (task, steps) -> item(task, steps, task.id in reminded, factors) }
         val byTouch = compareByDescending<HomeTaskItem> { it.task.lastTouchedAt }.thenByDescending { it.task.createdAt }
         val open = items.filter { TaskRules.isOpen(it.task.status) }
         val (resting, active) = open.partition { TaskRules.isResting(it.task, now) }
@@ -118,7 +131,7 @@ class ObserveHome(
         )
     }
 
-    private fun item(task: Task, steps: List<Step>, hasReminder: Boolean): HomeTaskItem {
+    private fun item(task: Task, steps: List<Step>, hasReminder: Boolean, factors: TimingFactors): HomeTaskItem {
         val sorted = StepRules.sorted(steps)
         val next = StepRules.firstNotDone(sorted)
         return HomeTaskItem(
@@ -127,7 +140,9 @@ class ObserveHome(
             doneCount = sorted.count { it.status == StepStatus.DONE },
             nextStep = next,
             nextStepNumber = next?.let { sorted.indexOf(it) + 1 },
-            remaining = StepRules.remainingMinutes(sorted),
+            remaining = StepRules.remainingMinutes(sorted, factors),
+            finishMinutes = EstimateAdjuster.remainingMinutes(sorted, factors),
+            doneFraction = EstimateAdjuster.doneFraction(sorted, factors),
             hasReminder = hasReminder,
         )
     }

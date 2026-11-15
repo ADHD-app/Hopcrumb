@@ -37,6 +37,9 @@ internal object SettingsKeys {
     val autoStartTimer = booleanPreferencesKey("autoStartTimer")
     val keepScreenOnInFocus = booleanPreferencesKey("keepScreenOnInFocus")
     val lockScreenShowsStep = booleanPreferencesKey("lockScreenShowsStep")
+    val useRealTimes = booleanPreferencesKey("useRealTimes")
+    val timingResetAt = longPreferencesKey("timingResetAt")
+    val timeCues = booleanPreferencesKey("timeCues")
     val timerSound = booleanPreferencesKey("timerSound")
     val haptics = booleanPreferencesKey("haptics")
     val celebration = stringPreferencesKey("celebration")
@@ -68,6 +71,9 @@ internal fun Preferences.toSettings(): Settings {
         autoStartTimer = this[k.autoStartTimer] ?: d.autoStartTimer,
         keepScreenOnInFocus = this[k.keepScreenOnInFocus] ?: d.keepScreenOnInFocus,
         lockScreenShowsStep = this[k.lockScreenShowsStep] ?: d.lockScreenShowsStep,
+        useRealTimes = this[k.useRealTimes] ?: d.useRealTimes,
+        timingResetAt = this[k.timingResetAt],
+        timeCues = this[k.timeCues] ?: d.timeCues,
         timerSound = this[k.timerSound] ?: d.timerSound,
         haptics = this[k.haptics] ?: d.haptics,
         celebration = enumOr(this[k.celebration], d.celebration),
@@ -98,6 +104,9 @@ internal fun MutablePreferences.write(s: Settings) {
     this[k.autoStartTimer] = s.autoStartTimer
     this[k.keepScreenOnInFocus] = s.keepScreenOnInFocus
     this[k.lockScreenShowsStep] = s.lockScreenShowsStep
+    this[k.useRealTimes] = s.useRealTimes
+    setOrRemove(k.timingResetAt, s.timingResetAt)
+    this[k.timeCues] = s.timeCues
     this[k.timerSound] = s.timerSound
     this[k.haptics] = s.haptics
     this[k.celebration] = s.celebration.name

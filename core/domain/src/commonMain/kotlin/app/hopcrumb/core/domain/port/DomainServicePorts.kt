@@ -103,4 +103,7 @@ interface LocalTimeCalculator {
 
     /** Local midnight of the date of [at]. */
     fun startOfDay(at: EpochMs): EpochMs = atMinuteOfDay(at, 0)
+
+    /** The phone's clock setting, for "done around 16:35" vs "4:35 PM" (docs/plans/TIME_BLINDNESS.md D7). */
+    fun is24HourClock(): Boolean = true
 }

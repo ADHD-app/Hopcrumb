@@ -1,5 +1,6 @@
 package app.hopcrumb.core.domain.usecase
 
+import app.hopcrumb.core.domain.logic.EstimateAdjuster
 import app.hopcrumb.core.domain.logic.FocusTimerEngine
 import app.hopcrumb.core.domain.logic.StepRules
 import app.hopcrumb.core.domain.model.EpochMs
@@ -7,6 +8,7 @@ import app.hopcrumb.core.domain.model.FocusSession
 import app.hopcrumb.core.domain.model.Step
 import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.TaskId
+import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.port.FocusSessionRepository
 
 /** Where Focus goes after Done or Skip. */
@@ -37,11 +39,12 @@ internal suspend fun advanceTo(
     autoStart: Boolean,
     now: EpochMs,
     sessions: FocusSessionRepository,
+    factors: TimingFactors,
 ): FocusAdvance {
     val sorted = StepRules.sorted(steps)
     val next = sorted.firstOrNull { it.status == StepStatus.TODO }
     return if (next != null) {
-        val timer = FocusTimerEngine.start(FocusTimerEngine.plannedSecFor(next.estimateMin), now, autoStart)
+        val timer = FocusTimerEngine.start(EstimateAdjuster.plannedSec(next, factors), now, autoStart)
         val updated = session.openRun(next, timer, now)
         sessions.upsert(updated)
         FocusAdvance.NextStep(updated, next, sorted.indexOf(next), sorted.size)

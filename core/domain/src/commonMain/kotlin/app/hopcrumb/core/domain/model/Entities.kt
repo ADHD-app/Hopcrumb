@@ -114,6 +114,12 @@ data class Settings(
     val keepScreenOnInFocus: Boolean = true,
     /** The Focus timer on the lock screen shows the step and task text; off shows only "Focus timer" and the time. */
     val lockScreenShowsStep: Boolean = true,
+    /** "Use my real times for estimates" (docs/plans/TIME_BLINDNESS.md): off shows estimates as typed or generated. */
+    val useRealTimes: Boolean = true,
+    /** "Reset my timing": samples that ended at or before this are ignored. */
+    val timingResetAt: EpochMs? = null,
+    /** "Time cues": a soft haptic at halfway and at 2 minutes left in Focus (D9). */
+    val timeCues: Boolean = false,
     val timerSound: Boolean = true,
     val haptics: Boolean = true,
     val celebration: CelebrationLevel = CelebrationLevel.FULL,

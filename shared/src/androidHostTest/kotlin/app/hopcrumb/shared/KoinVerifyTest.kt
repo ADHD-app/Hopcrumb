@@ -11,6 +11,7 @@ import app.hopcrumb.core.domain.port.DeviceStateRepository
 import app.hopcrumb.core.domain.port.DumpSplitter
 import app.hopcrumb.core.domain.port.ExportWriter
 import app.hopcrumb.core.domain.port.ImportReader
+import app.hopcrumb.core.domain.port.TimingRepository
 import app.hopcrumb.core.domain.port.FocusSessionRepository
 import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.core.domain.port.ReminderRepository
@@ -57,7 +58,7 @@ class KoinVerifyTest {
         // :data
         TaskRepository::class, BrainDumpRepository::class, FocusSessionRepository::class, ReminderRepository::class,
         TemplateRepository::class, SettingsRepository::class, StatsRepository::class, TransactionRunner::class,
-        DeviceStateRepository::class, ExportWriter::class, ImportReader::class, DataEraser::class,
+        DeviceStateRepository::class, ExportWriter::class, ImportReader::class, TimingRepository::class, DataEraser::class,
         // :ai:core (and the optional LOCAL tier)
         StepWriter::class, AiStatusRepository::class, SafetyCheck::class, DumpSplitter::class, LocalModelController::class,
         // :platform

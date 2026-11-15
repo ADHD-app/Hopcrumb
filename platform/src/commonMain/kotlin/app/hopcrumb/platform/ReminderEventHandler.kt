@@ -1,5 +1,7 @@
 package app.hopcrumb.platform
 
+import app.hopcrumb.core.domain.model.TimingFactors
+import app.hopcrumb.core.domain.usecase.ObserveTiming
 import app.hopcrumb.core.domain.logic.FocusSurfaceMapper
 import app.hopcrumb.core.domain.logic.ReminderPlanner
 import app.hopcrumb.core.domain.logic.StepRules
@@ -47,6 +49,8 @@ class ReminderEventHandler(
     private val pendingNavigation: PendingNavigation,
     localTime: LocalTimeCalculator,
     private val clock: Clock,
+    /** Learned estimates for the lock-screen "done around" line; null in tests that do not need it. */
+    private val timing: ObserveTiming? = null,
 ) {
     private val planner = ReminderPlanner(localTime)
     private val handleEvent = HandleReminderEvent(reminders, settings, planner)
@@ -139,6 +143,7 @@ class ReminderEventHandler(
             session = session,
             settings = settings.settings.first(),
             now = clock.nowMs(),
+            factors = timing?.current() ?: TimingFactors.NONE,
         )
     }
 

@@ -188,6 +188,8 @@ data class FocusSurfaceState(
     /** "Show the step on the lock screen"; false → only "Focus timer" and the time, no step or task text. */
     val showStepText: Boolean = true,
     val sessionId: String = "",
+    /** "Done around 4:35" (docs/plans/TIME_BLINDNESS.md §4.4); null while paused, with the step text hidden, or unknown. */
+    val finishAtMs: EpochMs? = null,
 )
 
 /** [:platform] */

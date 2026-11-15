@@ -4,6 +4,7 @@ import app.hopcrumb.core.domain.model.EpochMs
 import app.hopcrumb.core.domain.model.Step
 import app.hopcrumb.core.domain.model.StepSource
 import app.hopcrumb.core.domain.model.StepStatus
+import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.model.Task
 import app.hopcrumb.core.domain.model.TaskStatus
 
@@ -123,15 +124,24 @@ object StepRules {
     fun firstNotDone(steps: List<Step>): Step? =
         sorted(steps).firstOrNull { it.status == StepStatus.TODO } ?: sorted(steps).firstOrNull { it.status == StepStatus.SKIPPED }
 
-    /** Total minutes of the steps not done, and whether any of them has no estimate ("About 25 min+"). */
-    fun remainingMinutes(steps: List<Step>): RemainingTime {
-        val open = steps.filter { it.status != StepStatus.DONE }
-        return RemainingTime(open.sumOf { it.estimateMin ?: 0 }, open.any { it.estimateMin == null })
-    }
+    /**
+     * Total minutes of the steps not done, and whether any of them has no estimate ("About 25 min+"). With [factors]
+     * the minutes are the learned ones (docs/plans/TIME_BLINDNESS.md).
+     */
+    fun remainingMinutes(steps: List<Step>, factors: TimingFactors = TimingFactors.NONE): RemainingTime =
+        sumOf(steps.filter { it.status != StepStatus.DONE }, factors)
 
     /** Total minutes of all steps (header "About 25 min"). */
-    fun totalMinutes(steps: List<Step>): RemainingTime =
-        RemainingTime(steps.sumOf { it.estimateMin ?: 0 }, steps.any { it.estimateMin == null })
+    fun totalMinutes(steps: List<Step>, factors: TimingFactors = TimingFactors.NONE): RemainingTime = sumOf(steps, factors)
+
+    private fun sumOf(steps: List<Step>, factors: TimingFactors): RemainingTime {
+        val estimates = steps.map { EstimateAdjuster.adjust(it, factors) }
+        return RemainingTime(
+            minutes = estimates.sumOf { it?.minutes ?: 0 },
+            hasUnknown = estimates.any { it == null },
+            learned = estimates.any { it?.learned == true },
+        )
+    }
 
     /**
      * Source label for a step list (2.0, AC-F5-12): MANUAL ("Your own steps") once every step was added or edited by
@@ -144,4 +154,5 @@ object StepRules {
     }
 }
 
-data class RemainingTime(val minutes: Int, val hasUnknown: Boolean)
+/** [learned]: at least one estimate in the sum was adjusted by the user's real times. */
+data class RemainingTime(val minutes: Int, val hasUnknown: Boolean, val learned: Boolean = false)

@@ -25,7 +25,7 @@ internal val commonPlatformModule: Module = module {
     single {
         ReminderEventHandler(
             reminders = get(), tasks = get(), sessions = get(), settings = get(), scheduler = get(),
-            pendingNavigation = get(), localTime = get(), clock = get(),
+            pendingNavigation = get(), localTime = get(), clock = get(), timing = getOrNull(),
         )
     }
     single<PurchaseRepository> { UnavailablePurchaseRepository() }
