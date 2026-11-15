@@ -390,3 +390,16 @@ variables `UPLOAD_KEYSTORE_PATH`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`
 git-ignored `keystore.properties` at the repo root that `scripts/make-upload-key.sh` writes (owner, once). With neither,
 release stays unsigned, as CI builds it today; a half-filled set fails the build. Checked: signed APK (`apksigner`
 v2) and AAB (`jarsigner`) with a throwaway key; `signingReport` shows `Config: none` without one.
+
+## Live Activity spike, free team (docs/plans/FOCUS_LOCK_SCREEN.md §8 step 0), 2026-11-15
+
+**Go for iOS.** The free personal team (AF97PVM7U3) signs a WidgetKit extension and a Live Activity shows on the iPhone 11.
+
+- `HopcrumbWidgets` app extension added through XcodeGen (`iosApp/project.yml`), bundle id `app.hopcrumb.debug.widgets`
+  (Debug) / `app.hopcrumb.widgets` (Release), embedded in the app. Automatic signing created a profile for the
+  extension too; no App Group, no extra entitlement.
+- Launched with `xcrun devicectl device process launch … app.hopcrumb.debug -- -liveActivitySpike` (the `--` is needed,
+  or devicectl reads the app argument as its own `-l`): `Activity.request` succeeded, `areActivitiesEnabled = true`.
+- Owner checked the lock screen: the card shows the bird, the step text, the task title and the moving timer.
+- Side fix: `BGTaskSchedulerPermittedIdentifiers` and `HopcrumbModelBaseURL` were only in `Info.plist`, so the next
+  `xcodegen generate` would have dropped them; both now live in `project.yml` (with `NSSupportsLiveActivities`).

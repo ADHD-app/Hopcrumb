@@ -39,6 +39,12 @@ targets:
           - sms
           - mailto
           - https
+        # Helper download (plan §6.8 channel D): the continued-processing task id and the model host (empty = no offer).
+        BGTaskSchedulerPermittedIdentifiers:
+          - $(PRODUCT_BUNDLE_IDENTIFIER).download.*
+        HopcrumbModelBaseURL: $(HOPCRUMB_MODEL_BASE_URL)
+        # Focus timer on the lock screen (docs/plans/FOCUS_LOCK_SCREEN.md §7.2). Updates come from the app; no push.
+        NSSupportsLiveActivities: true
     settings:
       base:
         PRODUCT_NAME: iosApp
@@ -71,5 +77,40 @@ targets:
           export JAVA_HOME="${JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"
           cd "$SRCROOT/.."
           ./gradlew :shared:embedAndSignAppleFrameworkForXcode
+    dependencies:
+      - target: HopcrumbWidgets
+        embed: true
     scheme:
       testTargets: []
+  # Live Activity UI (docs/plans/FOCUS_LOCK_SCREEN.md §7.3). Links nothing from Kotlin and needs no App Group: all data
+  # travels in FocusActivityAttributes.ContentState (iosApp/SharedSwift, compiled into both targets).
+  HopcrumbWidgets:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: HopcrumbWidgets
+      - path: iosApp/SharedSwift
+    info:
+      path: HopcrumbWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Hopcrumb
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_NAME: HopcrumbWidgets
+        PRODUCT_BUNDLE_IDENTIFIER: app.hopcrumb.widgets
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: AF97PVM7U3
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          PRODUCT_BUNDLE_IDENTIFIER: app.hopcrumb.debug.widgets
+        Release:
+          PRODUCT_BUNDLE_IDENTIFIER: app.hopcrumb.widgets

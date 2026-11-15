@@ -7,34 +7,78 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0854FCA95B8859D701CCD0C4 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */; };
 		09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */; };
 		22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F543015C899423D4B01CEB2E /* Assets.xcassets */; };
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
+		45FC0992C7C4C29966551A77 /* FocusLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */; };
 		560734B4787E8F9898FDDAD0 /* hopcrumb_chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = 10F08E65799FB8B361488184 /* hopcrumb_chime.caf */; };
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
 		60942B5FFAD7079676D4EA31 /* StepSchemas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46C7DC05E009D9A76F3C6D1A /* StepSchemas.swift */; };
 		6573EDDBF924A88165C50A95 /* hopcrumb_celebration.caf in Resources */ = {isa = PBXBuildFile; fileRef = 42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */; };
+		87D58308B94BA7412453E0F5 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */; };
 		88711AC506826D5EFE16E02B /* CancelHandle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16151F960945DE6CAF7EBD7B /* CancelHandle.swift */; };
+		9118ACB747B9139107014EFF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 463B389BA2837A2566E1270A /* Assets.xcassets */; };
+		93252BA3A35D5D8622F6D183 /* HopcrumbWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		C5E62F953E6C8F81D7FE6F7E /* HopcrumbWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572665871A26784D91085AEA /* HopcrumbWidgetsBundle.swift */; };
 		D6785C21FFC34673B107CB40 /* FoundationModelsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C0EE166C6117A7B532DE48 /* FoundationModelsBridge.swift */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		0727E030B234A4FD55CEB1EC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 242FB5348943441C388468CE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B3ED0C479BED86218AB0AA4B;
+			remoteInfo = HopcrumbWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E99160E501832DB2CECE6CFF /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				93252BA3A35D5D8622F6D183 /* HopcrumbWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		10F08E65799FB8B361488184 /* hopcrumb_chime.caf */ = {isa = PBXFileReference; path = hopcrumb_chime.caf; sourceTree = "<group>"; };
 		16151F960945DE6CAF7EBD7B /* CancelHandle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancelHandle.swift; sourceTree = "<group>"; };
+		2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
 		42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */ = {isa = PBXFileReference; path = hopcrumb_celebration.caf; sourceTree = "<group>"; };
+		436CCE8CAB0D640C1E5763B7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		463B389BA2837A2566E1270A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		46C7DC05E009D9A76F3C6D1A /* StepSchemas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StepSchemas.swift; sourceTree = "<group>"; };
 		502AD8EDE55504BB2B7ECF9B /* .gitkeep */ = {isa = PBXFileReference; path = .gitkeep; sourceTree = "<group>"; };
+		572665871A26784D91085AEA /* HopcrumbWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HopcrumbWidgetsBundle.swift; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLiveActivity.swift; sourceTree = "<group>"; };
 		A6C0EE166C6117A7B532DE48 /* FoundationModelsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsBridge.swift; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HopcrumbWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		"TEMP_E2726762-3EE4-45C6-AFF0-6398F1BAF855" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_CAD51B24-9DFC-444D-8B44-FF276F77F2E1" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		0B7C85DD6116C78023ECB08D /* SharedSwift */ = {
+			isa = PBXGroup;
+			children = (
+				2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */,
+			);
+			path = SharedSwift;
+			sourceTree = "<group>";
+		};
 		1DB4B685CAEE8BEFEBBAEF94 /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
@@ -44,6 +88,7 @@
 				668CECA83ACC03A83C85A623 /* iOSApp.swift */,
 				C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */,
 				6CD58274C5946141E77CD871 /* Bridges */,
+				0B7C85DD6116C78023ECB08D /* SharedSwift */,
 				8AC3FADF480787D36FB0A878 /* Sounds */,
 			);
 			path = iosApp;
@@ -52,6 +97,7 @@
 		38B69C3F79CD97858CF7B609 = {
 			isa = PBXGroup;
 			children = (
+				C2A3D2874C55E6260EB4EB17 /* HopcrumbWidgets */,
 				1DB4B685CAEE8BEFEBBAEF94 /* iosApp */,
 				94C98B8B3A2BFC1966447269 /* Products */,
 			);
@@ -80,15 +126,27 @@
 		94C98B8B3A2BFC1966447269 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */,
 				86038AE1032E284E79B32AD6 /* iosApp.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		"TEMP_B662E1F0-A0B9-46F8-BFCC-DAA3ADB5198B" /* iosApp */ = {
+		C2A3D2874C55E6260EB4EB17 /* HopcrumbWidgets */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_E2726762-3EE4-45C6-AFF0-6398F1BAF855" /* Config.xcconfig */,
+				463B389BA2837A2566E1270A /* Assets.xcassets */,
+				9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */,
+				572665871A26784D91085AEA /* HopcrumbWidgetsBundle.swift */,
+				436CCE8CAB0D640C1E5763B7 /* Info.plist */,
+			);
+			path = HopcrumbWidgets;
+			sourceTree = "<group>";
+		};
+		"TEMP_30B9B247-ECF1-43E7-AD45-0492FA21A2E4" /* iosApp */ = {
+			isa = PBXGroup;
+			children = (
+				"TEMP_CAD51B24-9DFC-444D-8B44-FF276F77F2E1" /* Config.xcconfig */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -103,10 +161,12 @@
 				4B44A75E2FD10EFE3C97FCF5 /* Compile Kotlin Framework */,
 				297B59D9CE634556D6007C40 /* Sources */,
 				1623B02D10928C8101C1F806 /* Resources */,
+				E99160E501832DB2CECE6CFF /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				BB2FFEC01FF01D25BBC01C2F /* PBXTargetDependency */,
 			);
 			name = iosApp;
 			packageProductDependencies = (
@@ -114,6 +174,24 @@
 			productName = iosApp;
 			productReference = 86038AE1032E284E79B32AD6 /* iosApp.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B3ED0C479BED86218AB0AA4B /* HopcrumbWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 24C7E5AC87811339DE40BF83 /* Build configuration list for PBXNativeTarget "HopcrumbWidgets" */;
+			buildPhases = (
+				F8C957A089091EF27548FF75 /* Sources */,
+				C8A44B83DEEAC21CAB08614B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = HopcrumbWidgets;
+			packageProductDependencies = (
+			);
+			productName = HopcrumbWidgets;
+			productReference = E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -125,6 +203,10 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					78B53CC79860CBFC2F5543C6 = {
+						DevelopmentTeam = AF97PVM7U3;
+						ProvisioningStyle = Automatic;
+					};
+					B3ED0C479BED86218AB0AA4B = {
 						DevelopmentTeam = AF97PVM7U3;
 						ProvisioningStyle = Automatic;
 					};
@@ -145,6 +227,7 @@
 			projectRoot = "";
 			targets = (
 				78B53CC79860CBFC2F5543C6 /* iosApp */,
+				B3ED0C479BED86218AB0AA4B /* HopcrumbWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -158,6 +241,14 @@
 				09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */,
 				6573EDDBF924A88165C50A95 /* hopcrumb_celebration.caf in Resources */,
 				560734B4787E8F9898FDDAD0 /* hopcrumb_chime.caf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C8A44B83DEEAC21CAB08614B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9118ACB747B9139107014EFF /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -192,18 +283,59 @@
 			files = (
 				88711AC506826D5EFE16E02B /* CancelHandle.swift in Sources */,
 				56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */,
+				0854FCA95B8859D701CCD0C4 /* FocusActivityAttributes.swift in Sources */,
 				D6785C21FFC34673B107CB40 /* FoundationModelsBridge.swift in Sources */,
 				60942B5FFAD7079676D4EA31 /* StepSchemas.swift in Sources */,
 				307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F8C957A089091EF27548FF75 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				87D58308B94BA7412453E0F5 /* FocusActivityAttributes.swift in Sources */,
+				45FC0992C7C4C29966551A77 /* FocusLiveActivity.swift in Sources */,
+				C5E62F953E6C8F81D7FE6F7E /* HopcrumbWidgetsBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		BB2FFEC01FF01D25BBC01C2F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B3ED0C479BED86218AB0AA4B /* HopcrumbWidgets */;
+			targetProxy = 0727E030B234A4FD55CEB1EC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		07B731451E973F37411B07AC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = AF97PVM7U3;
+				INFOPLIST_FILE = HopcrumbWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hopcrumb.debug.widgets;
+				PRODUCT_NAME = HopcrumbWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		11814011E7D6EC822BFBC66D /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_E2726762-3EE4-45C6-AFF0-6398F1BAF855" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_CAD51B24-9DFC-444D-8B44-FF276F77F2E1" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -260,7 +392,7 @@
 		};
 		6C824A6EB4BAD43AE2A4BB29 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_E2726762-3EE4-45C6-AFF0-6398F1BAF855" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_CAD51B24-9DFC-444D-8B44-FF276F77F2E1" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -372,9 +504,40 @@
 			};
 			name = Release;
 		};
+		EC63756422AAD68550D48EE3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CODE_SIGN_STYLE = Automatic;
+				DEVELOPMENT_TEAM = AF97PVM7U3;
+				INFOPLIST_FILE = HopcrumbWidgets/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.hopcrumb.widgets;
+				PRODUCT_NAME = HopcrumbWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		24C7E5AC87811339DE40BF83 /* Build configuration list for PBXNativeTarget "HopcrumbWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				07B731451E973F37411B07AC /* Debug */,
+				EC63756422AAD68550D48EE3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		29DCA9F0B3A40325067EB163 /* Build configuration list for PBXNativeTarget "iosApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
