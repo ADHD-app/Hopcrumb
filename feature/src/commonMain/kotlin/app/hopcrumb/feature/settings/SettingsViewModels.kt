@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.settings
 
+import app.hopcrumb.core.domain.usecase.ResetTiming
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hopcrumb.core.common.AppConfig
@@ -253,11 +254,13 @@ class SettingsNotificationsViewModel(
 class SettingsAppearanceViewModel(
     private val settings: SettingsRepository,
     purchases: PurchaseRepository,
+    private val resetTiming: ResetTiming,
 ) : ViewModel() {
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
+    private val timingReset = MutableStateFlow(false)
 
-    val uiState: StateFlow<SettingsAppearanceUiState> = combine(settings.settings, purchases.entitlement) { s, e ->
+    val uiState: StateFlow<SettingsAppearanceUiState> = combine(settings.settings, purchases.entitlement, timingReset) { s, e, reset ->
         SettingsAppearanceUiState(
             themeMode = s.themeMode,
             celebration = s.celebration,
@@ -265,6 +268,9 @@ class SettingsAppearanceViewModel(
             autoStartTimer = s.autoStartTimer,
             keepScreenOn = s.keepScreenOnInFocus,
             lockScreenShowsStep = s.lockScreenShowsStep,
+            useRealTimes = s.useRealTimes,
+            timeCues = s.timeCues,
+            timingReset = reset,
             defaultDetail = s.defaultDetail,
             plusUnlocked = e.plus,
         )
@@ -279,6 +285,12 @@ class SettingsAppearanceViewModel(
             is SettingsAppearanceEvent.SetAutoStartTimer -> update { it.copy(autoStartTimer = event.enabled) }
             is SettingsAppearanceEvent.SetKeepScreenOn -> update { it.copy(keepScreenOnInFocus = event.enabled) }
             is SettingsAppearanceEvent.SetLockScreenShowsStep -> update { it.copy(lockScreenShowsStep = event.enabled) }
+            is SettingsAppearanceEvent.SetUseRealTimes -> update { it.copy(useRealTimes = event.enabled) }
+            is SettingsAppearanceEvent.SetTimeCues -> update { it.copy(timeCues = event.enabled) }
+            SettingsAppearanceEvent.ResetTiming -> viewModelScope.launch {
+                resetTiming()
+                timingReset.value = true
+            }
             is SettingsAppearanceEvent.SetDefaultDetail -> update { it.copy(defaultDetail = event.level) }
             // Plus items open P1, which is not in this build.
             is SettingsAppearanceEvent.OpenLocked -> Unit

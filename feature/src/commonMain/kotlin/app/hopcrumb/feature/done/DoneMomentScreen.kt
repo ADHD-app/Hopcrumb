@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.done
 
+import app.hopcrumb.core.designsystem.resources.done_estimate_line
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -123,6 +124,15 @@ fun DoneMomentScreen(state: DoneMomentUiState, onEvent: (DoneMomentEvent) -> Uni
                 countUp = full && state.loaded,
                 modifier = Modifier.enterStagger(3),
             )
+            state.guessMinutes?.let { guess ->
+                Text(
+                    text = stringResource(Res.string.done_estimate_line, guess.toString()),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().enterStagger(3).testTag("done_estimate_line"),
+                )
+            }
             Text(
                 text = stringResource(Res.string.done_warm_note),
                 style = MaterialTheme.typography.bodyLarge,

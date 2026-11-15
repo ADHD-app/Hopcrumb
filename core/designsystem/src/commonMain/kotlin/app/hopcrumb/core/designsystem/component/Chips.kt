@@ -41,6 +41,8 @@ import app.hopcrumb.core.designsystem.resources.time_about_min
 import app.hopcrumb.core.designsystem.resources.time_add_estimate
 import app.hopcrumb.core.designsystem.resources.time_chip_cd
 import app.hopcrumb.core.designsystem.resources.time_chip_empty_cd
+import app.hopcrumb.core.designsystem.resources.time_chip_learned_cd
+import app.hopcrumb.core.designsystem.resources.time_learned_marker
 import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
 import app.hopcrumb.core.designsystem.theme.Motion
 import app.hopcrumb.core.designsystem.theme.PillShape
@@ -55,11 +57,14 @@ import org.jetbrains.compose.resources.stringResource
  * A soft pill inside a 48 dp touch target; tappable when [onClick] is set (AC-F5-9: one tap to change).
  */
 @Composable
-fun TimeChip(minutes: Int?, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
+fun TimeChip(minutes: Int?, onClick: (() -> Unit)?, modifier: Modifier = Modifier, learnedFrom: Int? = null) {
     val label = if (minutes != null) stringResource(Res.string.time_about_min, minutes.toString())
     else stringResource(Res.string.time_add_estimate)
-    val cd = if (minutes != null) stringResource(Res.string.time_chip_cd, minutes.toString())
-    else stringResource(Res.string.time_chip_empty_cd)
+    val cd = when {
+        minutes == null -> stringResource(Res.string.time_chip_empty_cd)
+        learnedFrom != null -> stringResource(Res.string.time_chip_learned_cd, minutes.toString(), learnedFrom.toString())
+        else -> stringResource(Res.string.time_chip_cd, minutes.toString())
+    }
     val ext = HopcrumbTheme.extendedColors
     val pill = @Composable {
         Box(
@@ -83,6 +88,14 @@ fun TimeChip(minutes: Int?, onClick: (() -> Unit)?, modifier: Modifier = Modifie
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
+                // "≈ you": this time comes from the user's real times (docs/plans/TIME_BLINDNESS.md §4.3).
+                if (minutes != null && learnedFrom != null) {
+                    Text(
+                        text = stringResource(Res.string.time_learned_marker),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

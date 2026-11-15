@@ -61,7 +61,7 @@ val featureModule: Module = module {
     viewModel {
         HomeViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
-            aiStatus = get(), localModels = getOrNull<LocalModelController>(),
+            aiStatus = get(), localModels = getOrNull<LocalModelController>(), localTime = get(), clock = get(),
         )
     }
     viewModelOf(::BrainDumpViewModel)
@@ -70,16 +70,16 @@ val featureModule: Module = module {
         TaskDetailViewModel(
             key = p.get(), tasks = get(), sessions = get(), templates = get(), dumps = get(), aiStatus = get(),
             purchases = get(), settings = get(), localTime = get(), clock = get(), useCases = get(), relay = get(),
-            doneLines = get(), externalActions = get(), haptics = get(), appScope = get(),
+            doneLines = get(), externalActions = get(), haptics = get(), appScope = get(), timing = get(),
         )
     }
     viewModel { p ->
         FocusViewModel(
             key = p.get(), tasks = get(), sessions = get(), settings = get(), deviceState = get(), clock = get(),
-            useCases = get(), caps = get(), relay = get(), appScope = get(),
+            useCases = get(), caps = get(), relay = get(), appScope = get(), localTime = get(), timing = get(),
         )
     }
-    viewModel { p -> DoneMomentViewModel(p.get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { p -> DoneMomentViewModel(p.get(), get(), get(), get(), get(), get(), get(), get(), timing = get()) }
 
     // Sheets
     viewModel { p ->

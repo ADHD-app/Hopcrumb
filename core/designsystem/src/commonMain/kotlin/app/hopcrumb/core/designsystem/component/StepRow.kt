@@ -79,6 +79,8 @@ fun StepRow(
     actions: List<RowAction> = emptyList(),
     dragHandleModifier: Modifier? = null,
     trailing: (@Composable () -> Unit)? = null,
+    /** The typed or generated guess when [estimateMin] was adjusted by the user's real times (shows "≈ you"). */
+    learnedFrom: Int? = null,
 ) {
     val done = status == StepStatus.DONE
     val skipped = status == StepStatus.SKIPPED
@@ -166,6 +168,7 @@ fun StepRow(
         }
         TimeChip(
             minutes = estimateMin,
+            learnedFrom = learnedFrom,
             onClick = onTimeClick,
             modifier = if (tag != null) Modifier.testTag("${tag}_time") else Modifier,
         )

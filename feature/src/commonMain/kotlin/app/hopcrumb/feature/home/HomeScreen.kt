@@ -1,5 +1,7 @@
 package app.hopcrumb.feature.home
 
+import app.hopcrumb.feature.common.text
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedVisibility
@@ -408,12 +410,42 @@ private fun NowCard(now: HomeNowItem, onEvent: (HomeEvent) -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        now.finish?.let { finish ->
+            Text(
+                text = finish.text(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("home_now_finish_time"),
+            )
+        }
+        TimeLeftBar(now.task.doneFraction)
         PrimaryButton(
             text = stringResource(Res.string.home_continue),
             onClick = { onEvent(HomeEvent.Continue(now.task.id)) },
             icon = HopcrumbIcons.Play,
             modifier = Modifier.padding(top = Spacing.xs).testTag("home_continue_button"),
         )
+    }
+}
+
+/**
+ * A thin bar of the task's time: the filled part is the time already done, by (learned) estimates
+ * (docs/plans/TIME_BLINDNESS.md §4.3). Peach track, Coral fill, never red. Decorative: the row's text says the same.
+ */
+@Composable
+private fun TimeLeftBar(fraction: Float?, modifier: Modifier = Modifier) {
+    if (fraction == null) return
+    val ext = HopcrumbTheme.extendedColors
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(4.dp)
+            .clip(PillShape)
+            .background(ext.timerTrack)
+            .clearAndSetSemantics {}
+            .testTag("home_time_bar"),
+    ) {
+        Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).clip(PillShape).background(ext.timerRing))
     }
 }
 
@@ -489,6 +521,7 @@ private fun TaskRow(item: HomeTaskItem, section: HomeSection, index: Int, onEven
                         MiniTrail(item)
                         Text(meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
+                    if (section == HomeSection.READY) TimeLeftBar(item.doneFraction, Modifier.padding(end = Spacing.md))
                 }
                 when (section) {
                     HomeSection.TO_BREAK_DOWN -> SecondaryButton(

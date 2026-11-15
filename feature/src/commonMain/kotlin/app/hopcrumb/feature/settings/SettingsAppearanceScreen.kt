@@ -1,5 +1,13 @@
 package app.hopcrumb.feature.settings
 
+import app.hopcrumb.core.designsystem.resources.settings_time_title
+import app.hopcrumb.core.designsystem.resources.settings_real_times
+import app.hopcrumb.core.designsystem.resources.settings_real_times_sub
+import app.hopcrumb.core.designsystem.resources.settings_time_cues
+import app.hopcrumb.core.designsystem.resources.settings_time_cues_sub
+import app.hopcrumb.core.designsystem.resources.settings_reset_timing
+import app.hopcrumb.core.designsystem.resources.settings_reset_timing_sub
+import app.hopcrumb.core.designsystem.resources.settings_reset_timing_done
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
@@ -163,8 +171,38 @@ fun SettingsAppearanceScreen(
                 )
             }
 
-            SectionHeader(stringResource(Res.string.settings_detail_title), modifier = Modifier.padding(top = Spacing.sm))
+            // Time-blindness aids (docs/plans/TIME_BLINDNESS.md D10).
+            SectionHeader(stringResource(Res.string.settings_time_title), modifier = Modifier.padding(top = Spacing.sm))
             SettingsCard(modifier = Modifier.enterStagger(3)) {
+                SwitchRow(
+                    title = stringResource(Res.string.settings_real_times),
+                    subtitle = stringResource(Res.string.settings_real_times_sub),
+                    checked = state.useRealTimes,
+                    onCheckedChange = { onEvent(SettingsAppearanceEvent.SetUseRealTimes(it)) },
+                    modifier = Modifier.testTag("settings_real_times_switch"),
+                )
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(Res.string.settings_time_cues),
+                    subtitle = stringResource(Res.string.settings_time_cues_sub),
+                    checked = state.timeCues,
+                    onCheckedChange = { onEvent(SettingsAppearanceEvent.SetTimeCues(it)) },
+                    modifier = Modifier.testTag("settings_time_cues_switch"),
+                )
+                CardDivider()
+                NavigationRow(
+                    title = stringResource(Res.string.settings_reset_timing),
+                    subtitle = stringResource(
+                        if (state.timingReset) Res.string.settings_reset_timing_done else Res.string.settings_reset_timing_sub,
+                    ),
+                    onClick = { onEvent(SettingsAppearanceEvent.ResetTiming) },
+                    showChevron = false,
+                    modifier = Modifier.testTag("settings_reset_timing_button"),
+                )
+            }
+
+            SectionHeader(stringResource(Res.string.settings_detail_title), modifier = Modifier.padding(top = Spacing.sm))
+            SettingsCard(modifier = Modifier.enterStagger(4)) {
                 ChoiceGroup {
                     listOf<Triple<DetailLevel, StringResource, String>>(
                         Triple(DetailLevel.FEWER, Res.string.settings_detail_fewer, "fewer"),
@@ -184,7 +222,7 @@ fun SettingsAppearanceScreen(
             if (!state.plusUnlocked) {
                 SectionHeader(stringResource(Res.string.settings_plus_title), modifier = Modifier.padding(top = Spacing.sm))
                 val lockedCd = stringResource(Res.string.settings_locked_cd)
-                SettingsCard(modifier = Modifier.enterStagger(4)) {
+                SettingsCard(modifier = Modifier.enterStagger(5)) {
                     listOf<Triple<LockedAppearanceItem, StringResource, String>>(
                         Triple(LockedAppearanceItem.THEMES, Res.string.settings_locked_themes, "themes"),
                         Triple(LockedAppearanceItem.TIMER_FACES, Res.string.settings_locked_faces, "timer_faces"),

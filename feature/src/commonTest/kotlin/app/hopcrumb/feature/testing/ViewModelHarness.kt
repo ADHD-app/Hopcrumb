@@ -100,7 +100,7 @@ class ViewModelHarness(
     fun home() = with(domain) {
         HomeViewModel(
             observeHome, completeTask, reopenTask, letGoTask, bringBackTask, planDailyCheckIn, settings, stats, relay,
-            doneLines, caps, aiStatus = aiStatus, localModels = localModels,
+            doneLines, caps, aiStatus = aiStatus, localModels = localModels, localTime = localTime, clock = clock,
         )
     }.let { it.recording(it.navigation) }
 
@@ -121,6 +121,7 @@ class ViewModelHarness(
                 completeTask, letGoTask, saveAsTemplate,
             ),
             relay = relay, doneLines = doneLines, externalActions = caps, haptics = caps, appScope = appScope,
+            timing = observeTiming,
         )
     }.let { it.recording(it.navigation) }
 
@@ -132,12 +133,12 @@ class ViewModelHarness(
                 makeStepSmaller, completeTask,
             ),
             caps = FocusCapabilities(timerSurface, foreground, caps, caps, caps, scheduler, caps, caps),
-            relay = relay, appScope = appScope,
+            relay = relay, appScope = appScope, localTime = localTime, timing = observeTiming,
         )
     }.let { it.recording(it.navigation) }
 
     fun doneMoment(key: DoneMoment) = with(domain) {
-        DoneMomentViewModel(key, tasks, settings, observeHome, relay, doneLines, caps, caps)
+        DoneMomentViewModel(key, tasks, settings, observeHome, relay, doneLines, caps, caps, observeTiming)
     }.let { it.recording(it.navigation) }
 
     fun settingsData() = with(domain) {

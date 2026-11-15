@@ -1,5 +1,10 @@
 package app.hopcrumb.feature.focus
 
+import app.hopcrumb.core.domain.logic.EstimateAdjuster
+import app.hopcrumb.core.domain.model.TimingFactors
+import app.hopcrumb.core.domain.usecase.ObserveTiming
+import app.hopcrumb.core.domain.port.LocalTimeCalculator
+import app.hopcrumb.feature.common.finishLine
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hopcrumb.core.domain.logic.FocusSurfaceMapper
@@ -108,6 +113,8 @@ class FocusViewModel(
     private val caps: FocusCapabilities,
     private val relay: UiMessageRelay,
     private val appScope: AppScope,
+    private val localTime: LocalTimeCalculator,
+    timing: ObserveTiming,
 ) : ViewModel() {
     private val taskId = TaskId(key.taskId)
     private val nav = NavEffects()
@@ -116,6 +123,7 @@ class FocusViewModel(
     private val now = MutableStateFlow(clock.nowMs())
     private val local = MutableStateFlow(Local())
     private val settingsState: StateFlow<Settings> = settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
+    private val factors: StateFlow<TimingFactors> = timing().stateIn(viewModelScope, SharingStarted.Eagerly, TimingFactors.NONE)
 
     private val data = combine(
         tasks.observeTask(taskId),
@@ -124,7 +132,7 @@ class FocusViewModel(
     ) { task, steps, session -> Triple(task, StepRules.sorted(steps), session) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    val uiState: StateFlow<FocusUiState> = combine(data, local, now, settingsState) { d, l, t, s -> build(d, l, t, s) }
+    val uiState: StateFlow<FocusUiState> = combine(data, local, now, settingsState, factors) { d, l, t, s, f -> build(d, l, t, s, f) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyState())
 
     private val ops = Mutex()
@@ -186,7 +194,7 @@ class FocusViewModel(
         totalSeconds = 0, remainingSeconds = 0, running = false, loading = true,
     )
 
-    private fun build(d: Triple<Task?, List<Step>, FocusSession?>?, l: Local, t: Long, s: Settings): FocusUiState {
+    private fun build(d: Triple<Task?, List<Step>, FocusSession?>?, l: Local, t: Long, s: Settings, f: TimingFactors): FocusUiState {
         val (task, steps, session) = d ?: return emptyState()
         if (task == null || !l.started) return emptyState()
         val current = steps.firstOrNull { it.id == session?.currentStepId }
@@ -216,6 +224,11 @@ class FocusViewModel(
             editingText = l.editingText,
             stuckSheet = l.stuck,
             loading = session == null && skipped.isEmpty(),
+            finish = if (current == null || snapshot == null) {
+                null
+            } else {
+                localTime.finishLine(t, EstimateAdjuster.remainingMinutes(steps, f, current.id, snapshot.remainingSec))
+            },
         )
     }
 
@@ -246,6 +259,21 @@ class FocusViewModel(
         val previous = lastRemaining
         lastRemaining = remaining
         if (uiState.value.running && previous != null && previous >= 0 && remaining < 0) timerEnded()
+        if (uiState.value.running && previous != null) timeCues(previous, remaining, uiState.value.totalSeconds)
+    }
+
+    /**
+     * Halfway and "2 minutes left" (docs/plans/TIME_BLINDNESS.md D9): one soft haptic each when the remaining time
+     * crosses the mark, only with "Time cues" and Vibration on, and only on steps long enough for the cue to mean
+     * something. Foreground only; the lock-screen countdown covers the background.
+     */
+    private fun timeCues(previous: Int, remaining: Int, total: Int) {
+        val s = settingsState.value
+        if (!s.timeCues || !s.haptics) return
+        val half = total / 2
+        val halfway = total >= HALFWAY_MIN_SEC && previous > half && remaining <= half
+        val twoLeft = total >= TWO_LEFT_MIN_SEC && previous > TWO_LEFT_SEC && remaining <= TWO_LEFT_SEC
+        if (halfway || twoLeft) caps.haptics.tick()
     }
 
     /** AC-F6-6: one soft chime and one short vibration, following Settings; then it counts up. */
@@ -263,13 +291,13 @@ class FocusViewModel(
     /** The surface state with the time fields as of the last timer change (not every tick), or null. */
     private fun surfaceState(d: Triple<Task?, List<Step>, FocusSession?>?, s: Settings): FocusSurfaceState? {
         val (task, steps, session) = d ?: return null
-        return FocusSurfaceMapper.from(task, steps, session, s, clock.nowMs())?.copy(remainingSec = 0)
+        return FocusSurfaceMapper.from(task, steps, session, s, clock.nowMs(), factors.value)?.copy(remainingSec = 0)
     }
 
     /** Background with a running timer: the ongoing notification / Live Activity takes over (plan §8.2 item 2). */
     private fun showSurface() {
         val (task, steps, session) = data.value ?: return
-        val state = FocusSurfaceMapper.from(task, steps, session, settingsState.value, clock.nowMs()) ?: return
+        val state = FocusSurfaceMapper.from(task, steps, session, settingsState.value, clock.nowMs(), factors.value) ?: return
         if (state.paused) return
         caps.timerSurface.show(state)
     }
@@ -483,6 +511,9 @@ class FocusViewModel(
 
     private companion object {
         const val TICK_MS = 1_000L
+        const val HALFWAY_MIN_SEC = 6 * 60
+        const val TWO_LEFT_MIN_SEC = 4 * 60
+        const val TWO_LEFT_SEC = 2 * 60
 
         /** AC-F6-9: a canned line after 3 s. */
         const val NUDGE_TIMEOUT_MS = 3_000L

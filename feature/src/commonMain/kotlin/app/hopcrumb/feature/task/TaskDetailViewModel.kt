@@ -1,5 +1,10 @@
 package app.hopcrumb.feature.task
 
+import app.hopcrumb.core.domain.logic.EstimateAdjuster
+import app.hopcrumb.core.domain.model.TimingFactors
+import app.hopcrumb.core.domain.usecase.ObserveTiming
+import app.hopcrumb.feature.common.finishLine
+import kotlin.math.abs
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hopcrumb.core.designsystem.resources.Res
@@ -128,6 +133,7 @@ class TaskDetailViewModel(
     private val externalActions: ExternalActions,
     private val haptics: Haptics,
     private val appScope: AppScope,
+    private val timing: ObserveTiming,
 ) : ViewModel() {
     private val taskId = TaskId(key.taskId)
     private val nav = NavEffects()
@@ -137,6 +143,10 @@ class TaskDetailViewModel(
     private val suggestion = MutableStateFlow<TemplateSuggestion?>(null)
     private val dumpDate = MutableStateFlow<String?>(null)
     private val reminder = MutableStateFlow(false)
+
+    /** Bumped every 30 s while the screen is visible so "done around …" follows the clock (AC-V2-2-3). */
+    private val minuteTick = MutableStateFlow(0)
+    private var tickJob: Job? = null
 
     /** True shows R1 for this task. */
     val reminderOpen: StateFlow<Boolean> = reminder.asStateFlow()
@@ -156,9 +166,11 @@ class TaskDetailViewModel(
         local,
         aiStatus.activeTier,
         catalog,
-        combine(suggestion, dumpDate, purchases.entitlement) { s, d, e -> Triple(s, d, e.plus) },
-    ) { d, l, tier, templateList, (sugg, date, plus) -> buildState(d, l, tier, templateList, sugg, date, plus) }
+        combine(suggestion, dumpDate, purchases.entitlement, timing(), minuteTick) { s, d, e, f, _ -> Extras(s, d, e.plus, f) },
+    ) { d, l, tier, templateList, x -> buildState(d, l, tier, templateList, x.suggestion, x.dumpDate, x.plus, x.factors) }
         .stateIn(viewModelScope, SharingStarted.Eagerly, TaskDetailUiState(taskId))
+
+    private data class Extras(val suggestion: TemplateSuggestion?, val dumpDate: String?, val plus: Boolean, val factors: TimingFactors)
 
     private val ops = Mutex()
     private var breakdownJob: Job? = null
@@ -226,10 +238,11 @@ class TaskDetailViewModel(
         sugg: TemplateSuggestion?,
         date: String?,
         plus: Boolean,
+        factors: TimingFactors,
     ): TaskDetailUiState {
         val task = d?.task ?: return TaskDetailUiState(taskId)
         val real = d.steps
-        val items = displaySteps(real, l)
+        val items = displaySteps(real, l, factors)
         val mode = when {
             l.generating -> TaskDetailMode.GENERATING
             l.paused -> TaskDetailMode.PAUSED
@@ -260,17 +273,29 @@ class TaskDetailViewModel(
             snackbar = l.snackbar,
             templatePicker = l.pickerQuery?.let { pickerState(it, templateList, plus) },
             estimatePicker = l.estimateFor?.let { id ->
-                real.firstOrNull { it.id == id }?.let { EstimatePickerUiState(id, it.estimateMin) }
+                real.firstOrNull { it.id == id }?.let { step ->
+                    val factor = factors.factorFor(step.source)?.takeIf { abs(it - 1.0) >= SHOWN_FACTOR_DELTA }
+                    EstimatePickerUiState(id, step.estimateMin, factor)
+                }
+            },
+            finish = if (mode == TaskDetailMode.HAS_STEPS) {
+                localTime.finishLine(clock.nowMs(), EstimateAdjuster.remainingMinutes(real, factors))
+            } else {
+                null
             },
         )
     }
 
-    private fun displaySteps(real: List<Step>, l: Local): List<StepItem> {
+    private fun displaySteps(real: List<Step>, l: Local, factors: TimingFactors): List<StepItem> {
         val out = mutableListOf<StepItem>()
         val byAnchor = l.drafts.groupBy { it.anchor }
         for (step in real) {
             val text = if (l.editingStepId == step.id && l.editingText != null) l.editingText else step.text
-            out += StepItem(step.id, text, step.estimateMin, step.status, step.editedByUser)
+            val estimate = EstimateAdjuster.adjust(step, factors)
+            out += StepItem(
+                step.id, text, step.estimateMin, step.status, step.editedByUser,
+                learnedMin = estimate?.takeIf { it.learned }?.minutes,
+            )
             byAnchor[step.id]?.forEach { out += it.toItem() }
         }
         // Drafts whose anchor is gone or null go to the end.
@@ -298,6 +323,23 @@ class TaskDetailViewModel(
                 .map { (packId, ts) -> LockedPackItem(packId, packId, ts.map { it.name }) }
         }
         return TemplatePickerUiState(query, free.map(::item), own.map(::item), locked)
+    }
+
+    // ── Lifecycle from the entry ───────────────────────────────────────────────────────────────────
+
+    fun onStart() {
+        tickJob?.cancel()
+        tickJob = viewModelScope.launch {
+            while (true) {
+                delay(MINUTE_TICK_MS)
+                minuteTick.update { it + 1 }
+            }
+        }
+    }
+
+    fun onStop() {
+        tickJob?.cancel()
+        flush()
     }
 
     // ── Events ─────────────────────────────────────────────────────────────────────────────────────
@@ -902,5 +944,9 @@ class TaskDetailViewModel(
 
     private companion object {
         const val SAVE_DEBOUNCE_MS = 300L
+        const val MINUTE_TICK_MS = 30_000L
+
+        /** The estimate sheet explains the factor only when it moves estimates noticeably. */
+        const val SHOWN_FACTOR_DELTA = 0.15
     }
 }

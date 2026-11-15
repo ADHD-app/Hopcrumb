@@ -51,6 +51,11 @@
     <string name="time_about_min">about %1$s min</string>
     <string name="time_add_estimate">Add time</string>
     <string name="time_chip_cd">Time guess: about %1$s minutes. Double tap to change.</string>
+    <string name="time_learned_marker">≈ you</string>
+    <string name="timing_done_around">Done around %1$s</string>
+    <string name="timing_done_around_tomorrow">Done around %1$s tomorrow</string>
+    <string name="timing_estimate_explain">Steps like this usually take you about %1$s× the first guess. Change it any time.</string>
+    <string name="time_chip_learned_cd">About %1$s minutes, from your real times. Your guess was %2$s. Double tap to change.</string>
     <string name="time_chip_empty_cd">No time guess yet. Double tap to add one.</string>
     <string name="time_total_about">About %1$s min</string>
     <string name="time_total_about_plus">About %1$s min+</string>

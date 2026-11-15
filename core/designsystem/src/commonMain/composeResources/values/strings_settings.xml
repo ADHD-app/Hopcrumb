@@ -109,6 +109,14 @@
     <string name="settings_keep_screen_on">Keep screen on during focus</string>
     <string name="settings_lockscreen_step">Show the step on the lock screen</string>
     <string name="settings_lockscreen_step_sub">Off shows only the timer.</string>
+    <string name="settings_time_title">Time</string>
+    <string name="settings_real_times">Use my real times for estimates</string>
+    <string name="settings_real_times_sub">Learns how long steps really take you. Stays on this phone.</string>
+    <string name="settings_time_cues">Time cues</string>
+    <string name="settings_time_cues_sub">A soft buzz at halfway and at 2 minutes left.</string>
+    <string name="settings_reset_timing">Reset my timing</string>
+    <string name="settings_reset_timing_sub">Start learning your times from scratch.</string>
+    <string name="settings_reset_timing_done">Done. Learning from scratch.</string>
     <string name="settings_detail_title">How many steps</string>
     <string name="settings_detail_sub">Used when AI writes your steps.</string>
     <string name="settings_detail_fewer">Fewer (3 to 5)</string>

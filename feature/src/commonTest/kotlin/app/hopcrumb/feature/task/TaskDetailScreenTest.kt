@@ -1,5 +1,10 @@
 package app.hopcrumb.feature.task
 
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.click
@@ -279,6 +284,32 @@ class TaskDetailScreenTest : UiTest() {
             ),
             events.events,
         )
+    }
+}
+
+@OptIn(ExperimentalTestApi::class)
+class TimeBlindnessScreenTest : UiTest() {
+    @Test
+    fun learnedChips_showTheMarker_andTheFinishLineShows() = uiTest {
+        val learned = TaskDetailSamples.hasStepsTemplate.let { s ->
+            s.copy(
+                steps = s.steps.mapIndexed { i, step -> if (i == 0) step.copy(estimateMin = 10, learnedMin = 15) else step },
+                finish = app.hopcrumb.feature.common.FinishLine("4:35 PM", tomorrow = false),
+            )
+        }
+        setThemedContent { TaskDetailScreen(learned, EventRecorder()) }
+
+        onNodeWithTag("task_step_row_0_time").assertTextContains("about 15 min")
+        onNodeWithTag("task_step_row_0_time").assertContentDescriptionContains("Your guess was 10", substring = true)
+        onAllNodesWithText("≈ you").assertCountEquals(1)
+        onNodeWithTag("task_finish_time").assertTextEquals("Done around 4:35 PM")
+    }
+
+    @Test
+    fun estimatePicker_explainsALearnedFactor() = uiTest {
+        setThemedContent { EstimatePickerSheetContent(TaskDetailSamples.estimatePicker.copy(factor = 1.5), EventRecorder()) }
+        onNodeWithTag("estimate_learned_explain")
+            .assertTextEquals("Steps like this usually take you about 1.5× the first guess. Change it any time.")
     }
 }
 

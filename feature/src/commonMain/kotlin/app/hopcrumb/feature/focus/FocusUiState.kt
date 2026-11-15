@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.focus
 
+import app.hopcrumb.feature.common.FinishLine
 import androidx.compose.runtime.Immutable
 import app.hopcrumb.core.domain.model.CelebrationLevel
 import app.hopcrumb.core.domain.model.StepId
@@ -41,6 +42,8 @@ data class FocusUiState(
     /** The "I'm stuck" sheet while it is open. */
     val stuckSheet: StuckSheetUiState? = null,
     val loading: Boolean = false,
+    /** "Done around 4:35" for the whole task, live timer included (docs/plans/TIME_BLINDNESS.md §4.3). */
+    val finish: FinishLine? = null,
 ) {
     val overtime: Boolean get() = remainingSeconds < 0
     val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()

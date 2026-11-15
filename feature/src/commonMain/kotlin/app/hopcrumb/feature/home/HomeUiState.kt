@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.home
 
+import app.hopcrumb.feature.common.FinishLine
 import androidx.compose.runtime.Immutable
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.feature.common.HelperDownloadUi
@@ -22,11 +23,13 @@ data class HomeTaskItem(
     val hasReminder: Boolean = false,
     /** Ready section: in-progress tasks show "Paused at step {n}" (1-based). */
     val pausedAtStep: Int? = null,
+    /** Share of the task's time done (0..1) for the thin time-left bar; null hides it (docs/plans/TIME_BLINDNESS.md). */
+    val doneFraction: Float? = null,
 )
 
 /** The Now card: most recently touched in-progress task and its next step, with [Continue] (AC-F8-1). */
 @Immutable
-data class HomeNowItem(val task: HomeTaskItem, val nextStepText: String?)
+data class HomeNowItem(val task: HomeTaskItem, val nextStepText: String?, val finish: FinishLine? = null)
 
 /** One-off Home cards (at most one at a time). */
 sealed interface HomeCard {

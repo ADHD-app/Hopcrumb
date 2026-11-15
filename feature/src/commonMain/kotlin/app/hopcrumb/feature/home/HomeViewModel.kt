@@ -1,5 +1,9 @@
 package app.hopcrumb.feature.home
 
+import app.hopcrumb.core.domain.port.Clock
+import app.hopcrumb.core.domain.port.LocalTimeCalculator
+import app.hopcrumb.feature.common.FinishLine
+import app.hopcrumb.feature.common.finishLine
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hopcrumb.core.domain.model.CelebrationLevel
@@ -69,7 +73,34 @@ class HomeViewModel(
     private val aiStatus: AiStatusRepository? = null,
     /** Null when the LOCAL tier is not in this build: no download card then. */
     private val localModels: LocalModelController? = null,
+    /** "Done around …" on the Now card (docs/plans/TIME_BLINDNESS.md); null leaves it out. */
+    private val localTime: LocalTimeCalculator? = null,
+    private val clock: Clock? = null,
 ) : ViewModel() {
+    private var lastModel: HomeModel? = null
+    private var tickJob: Job? = null
+
+    private fun finishOf(minutes: Int?): FinishLine? {
+        val lt = localTime ?: return null
+        val c = clock ?: return null
+        return lt.finishLine(c.nowMs(), minutes)
+    }
+
+    /** Home is visible: keep "done around …" on the clock (AC-V2-2-3). */
+    fun onStart() {
+        tickJob?.cancel()
+        tickJob = viewModelScope.launch {
+            while (true) {
+                delay(MINUTE_TICK_MS)
+                lastModel?.let { m -> state.update { it.apply(m, ::finishOf) } }
+            }
+        }
+    }
+
+    fun onStop() {
+        tickJob?.cancel()
+    }
+
     private val state = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = state.asStateFlow()
 
@@ -124,7 +155,8 @@ class HomeViewModel(
                 observeHome().collect { model ->
                     loaded = true
                     loadingLine.cancel()
-                    state.update { it.apply(model) }
+                    lastModel = model
+                    state.update { it.apply(model, ::finishOf) }
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -261,11 +293,11 @@ class HomeViewModel(
 }
 
 /** Maps the domain [HomeModel] onto the screen state, keeping UI-only fields. */
-internal fun HomeUiState.apply(model: HomeModel): HomeUiState = copy(
+internal fun HomeUiState.apply(model: HomeModel, finishOf: (Int?) -> FinishLine? = { null }): HomeUiState = copy(
     showLoading = false,
     loadError = false,
     hasUnfinishedDump = model.unfinishedDump != null,
-    now = model.now?.let { HomeNowItem(it.toUi(showPaused = false), it.nextStep?.text) },
+    now = model.now?.let { HomeNowItem(it.toUi(showPaused = false), it.nextStep?.text, finishOf(it.finishMinutes)) },
     ready = model.ready.map { it.toUi(showPaused = true) },
     toBreakDown = model.toBreakDown.map { it.toUi(showPaused = false) },
     resting = model.resting.map { it.toUi(showPaused = false) },
@@ -281,4 +313,7 @@ internal fun DomainTaskItem.toUi(showPaused: Boolean): HomeTaskItem = HomeTaskIt
     minutesLeft = if (stepCount == 0 || doneCount == stepCount || remaining.minutes == 0) null else remaining.minutes,
     hasReminder = hasReminder,
     pausedAtStep = if (showPaused && task.status == TaskStatus.IN_PROGRESS) nextStepNumber else null,
+    doneFraction = if (stepCount == 0 || doneCount == stepCount || task.status == TaskStatus.DONE) null else doneFraction,
 )
+
+private const val MINUTE_TICK_MS = 30_000L

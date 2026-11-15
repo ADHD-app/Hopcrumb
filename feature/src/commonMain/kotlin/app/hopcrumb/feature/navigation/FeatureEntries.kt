@@ -100,6 +100,10 @@ internal fun HowItWorksRoute(
 @Composable
 internal fun HomeRoute(onNavigate: (NavAction) -> Unit, vm: HomeViewModel = koinViewModel()) {
     CollectNavigation(vm.navigation, onNavigate)
+    LifecycleStartEffect(vm) {
+        vm.onStart()
+        onStopOrDispose { vm.onStop() }
+    }
     val state by vm.uiState.collectAsStateWithLifecycle()
     val reminderTask by vm.reminderTaskId.collectAsStateWithLifecycle()
     HomeScreen(state, vm::onEvent)
@@ -132,7 +136,10 @@ internal fun TaskDetailRoute(
     vm: TaskDetailViewModel = koinViewModel { parametersOf(key) },
 ) {
     CollectNavigation(vm.navigation, onNavigate)
-    LifecycleStartEffect(vm) { onStopOrDispose { vm.flush() } }
+    LifecycleStartEffect(vm) {
+        vm.onStart()
+        onStopOrDispose { vm.onStop() }
+    }
     val state by vm.uiState.collectAsStateWithLifecycle()
     val reminderOpen by vm.reminderOpen.collectAsStateWithLifecycle()
     TaskDetailScreen(state, vm::onEvent)

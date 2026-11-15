@@ -37,7 +37,7 @@ no comparison between days. Free (no Plus gate).
 | D7 | The finish time shows only when the remaining time is known and **under 8 hours**; past local midnight it reads "done around 0:15 tomorrow". 12/24-hour follows the phone (new `LocalTimeCalculator.is24HourClock()`). | Long totals make a clock time meaningless; the phone's own clock setting decides the format. |
 | D8 | Remaining time = adjusted estimates of the steps not done; a step **without** an estimate counts as 5 min (the timer default) **only if at least one step has an estimate**; with no estimates at all, nothing shows. In Focus the current step counts as its live timer (0 once in overtime). | Matches what the timer will actually do. |
 | D9 | **Time cues** (halfway, 2 minutes left) are one soft haptic each, **in the foreground Focus screen only**, default off. Halfway only when the step is ≥ 6 min; "2 minutes left" only when ≥ 4 min. No tick sound in v2.0. | Background cues would need extra alarms; the lock-screen countdown covers the background. The sound budget is still an owner decision. |
-| D10 | Settings gains **"Focus and time"** (S7). The four timer switches move there from Appearance (timer digits, start automatically, keep screen on, lock-screen step), plus "Use my real times for estimates" (default on), "Time cues" (default off) and "Reset my timing". | The v2 plan places these under "Settings → Focus"; there was no such screen. |
+| D10 | The settings go in a new **"Time"** section of the existing **S4 "Appearance and focus"** screen, under its Focus switches: "Use my real times for estimates" (default on), "Time cues" (default off) and "Reset my timing". | S4 already holds the timer settings and is titled "Appearance and focus"; a separate screen would split them. The v2 plan said "Settings → Focus". |
 | D11 | The Done-moment estimate line shows only when a factor exists **and** the task took ≥ 1.25× the sum of its done steps' guesses: "Your guess was 15 min. That's normal. I'll plan bigger next time." This relaxes v1 AC-F7-1 ("no comparison with the estimate") as the v2 plan asks. | One fact plus reassurance, never a score. |
 
 ## 4. Design
@@ -81,7 +81,7 @@ no comparison between days. Free (no Plus gate).
   Decorative (the row already says "about 15 min left").
 - F1 time cues (D9) through `Haptics.tick()`.
 - C1 line (D11).
-- S7 "Focus and time" (D10), row `settings_row_focus` on S1.
+- S4 "Time" section (D10): `settings_real_times_switch`, `settings_time_cues_switch`, `settings_reset_timing_button`.
 
 ### 4.4 Lock screen (feature-1 tie-in)
 - Android: `setSubText("Done around 4:35")` via `DateFormat.getTimeFormat(context)` (follows the phone's 12/24 h).
@@ -112,6 +112,6 @@ no comparison between days. Free (no Plus gate).
 |---|---|---|
 | 1 | Domain: model, `TimingModel`, `EstimateAdjuster`, `FinishTime`, ports, `ObserveTiming`, settings, timer planning, with tests | 1 d |
 | 2 | Data: query, repository, DataStore keys, with tests | 0.5 d |
-| 3 | UI: chip, estimate sheet line, finish lines, Home bar, Focus cues, Done line, S7, with tests | 1.5 d |
+| 3 | UI: chip, estimate sheet line, finish lines, Home bar, Focus cues, Done line, S4 Time section, with tests | 1.5 d |
 | 4 | Platforms: `is24HourClock`, lock-screen line (Android + iOS) | 0.5 d |
 | 5 | Device pass (Pixel 6a, iPhone 11), docs, `docs/test-tags.md` | 0.5 d |

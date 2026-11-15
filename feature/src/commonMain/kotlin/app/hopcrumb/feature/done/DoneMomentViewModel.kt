@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.done
 
+import app.hopcrumb.core.domain.usecase.ObserveTiming
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hopcrumb.core.domain.model.CelebrationLevel
@@ -37,6 +38,7 @@ class DoneMomentViewModel(
     doneLines: DoneLineRotation,
     private val sound: SoundPlayer,
     private val haptics: Haptics,
+    private val timing: ObserveTiming? = null,
 ) : ViewModel() {
     private val taskId = TaskId(key.taskId)
     private val state = MutableStateFlow(DoneMomentUiState(taskId, taskTitle = "", lineIndex = doneLines.nextIndex(), stepsDone = 0, minutesTaken = 0, loaded = false))
@@ -49,11 +51,16 @@ class DoneMomentViewModel(
             val s = settings.settings.first()
             val summary = relay.completion(taskId)
             val task = tasks.getTask(taskId)
-            val stepsDone = summary?.stepsDone ?: tasks.getSteps(taskId).count { it.status == StepStatus.DONE }
+            val steps = tasks.getSteps(taskId)
+            val stepsDone = summary?.stepsDone ?: steps.count { it.status == StepStatus.DONE }
+            val minutesTaken = (summary?.focusedSec ?: 0) / 60
+            val guess = steps.filter { it.status == StepStatus.DONE }.mapNotNull { it.estimateMin }.sum()
+            val learned = timing?.current()?.isEmpty == false
             state.value = state.value.copy(
                 taskTitle = summary?.taskTitle ?: task?.title.orEmpty(),
                 stepsDone = stepsDone,
-                minutesTaken = (summary?.focusedSec ?: 0) / 60,
+                minutesTaken = minutesTaken,
+                guessMinutes = guess.takeIf { learned && it > 0 && minutesTaken * 4 >= it * 5 },
                 celebration = s.celebration,
                 loaded = true,
             )

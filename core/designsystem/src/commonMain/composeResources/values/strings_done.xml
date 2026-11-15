@@ -10,6 +10,7 @@
         <item quantity="other">%1$s minutes</item>
     </plurals>
     <string name="done_facts_under_minute">under a minute</string>
+    <string name="done_estimate_line">Your guess was %1$s min. That's normal. I'll plan bigger next time.</string>
     <string name="done_facts_join">%1$s · %2$s</string>
     <!-- Stat tiles: a large count-up number above each label. Screen readers hear the facts line (done_facts_join) instead. -->
     <plurals name="done_stat_steps">

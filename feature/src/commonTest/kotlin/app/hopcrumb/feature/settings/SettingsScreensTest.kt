@@ -111,6 +111,9 @@ class SettingsScreensTest : UiTest() {
         onNodeWithTag("settings_theme_dark").performScrollTo().performClick()
         onNodeWithTag("settings_celebration_subtle").performScrollTo().performClick()
         onNodeWithTag("settings_timer_digits_switch").performScrollTo().performClick()
+        onNodeWithTag("settings_real_times_switch").performScrollTo().performClick()
+        onNodeWithTag("settings_time_cues_switch").performScrollTo().performClick()
+        onNodeWithTag("settings_reset_timing_button").performScrollTo().performClick()
         onNodeWithTag("settings_detail_tinier").performScrollTo().performClick()
         onNodeWithTag("settings_locked_themes").performScrollTo().performClick()
 
@@ -119,6 +122,9 @@ class SettingsScreensTest : UiTest() {
                 SettingsAppearanceEvent.SetTheme(ThemeMode.DARK),
                 SettingsAppearanceEvent.SetCelebration(CelebrationLevel.SUBTLE),
                 SettingsAppearanceEvent.SetShowTimerDigits(false),
+                SettingsAppearanceEvent.SetUseRealTimes(false),
+                SettingsAppearanceEvent.SetTimeCues(true),
+                SettingsAppearanceEvent.ResetTiming,
                 SettingsAppearanceEvent.SetDefaultDetail(DetailLevel.TINIER),
                 SettingsAppearanceEvent.OpenLocked(LockedAppearanceItem.THEMES),
             ),

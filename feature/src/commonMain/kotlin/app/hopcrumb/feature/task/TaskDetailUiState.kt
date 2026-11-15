@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.task
 
+import app.hopcrumb.feature.common.FinishLine
 import androidx.compose.runtime.Immutable
 import app.hopcrumb.core.domain.model.AiTier
 import app.hopcrumb.core.domain.model.DetailLevel
@@ -35,10 +36,19 @@ enum class StarterChip { GET_WHAT_I_NEED, GO_TO_WHERE, TWO_MINUTES }
 data class StepItem(
     val id: StepId,
     val text: String,
+    /** The typed or generated guess (what the estimate sheet edits). */
     val estimateMin: Int?,
     val status: StepStatus,
     val editedByUser: Boolean = false,
-)
+    /** The guess adjusted by the user's real times when that differs from it (docs/plans/TIME_BLINDNESS.md). */
+    val learnedMin: Int? = null,
+) {
+    /** What the chip and totals show. */
+    val shownMin: Int? get() = learnedMin ?: estimateMin
+
+    /** The chip adds "≈ you". */
+    val learned: Boolean get() = learnedMin != null
+}
 
 /** NONE tier, no steps yet: the matched template (AC-F4-6, plan §6.5.6). */
 @Immutable
@@ -131,6 +141,8 @@ data class TaskDetailUiState(
     val templatePicker: TemplatePickerUiState? = null,
     /** Non-null shows the estimate sheet. */
     val estimatePicker: EstimatePickerUiState? = null,
+    /** "Done around 4:35" next to the total (docs/plans/TIME_BLINDNESS.md §4.3); null hides it. */
+    val finish: FinishLine? = null,
 ) {
     val isAiTier: Boolean get() = tier != AiTier.NONE
     val isAiWritten: Boolean get() = source == StepSource.AI_PLATFORM || source == StepSource.AI_LOCAL
@@ -139,8 +151,8 @@ data class TaskDetailUiState(
     val hasStepToDo: Boolean get() = steps.any { it.status != StepStatus.DONE }
 
     /** Minutes left over steps not done; [totalIsPartial] adds the "+" (AC-F4-8). */
-    val totalMinutes: Int get() = steps.filter { it.status != StepStatus.DONE }.sumOf { it.estimateMin ?: 0 }
-    val totalIsPartial: Boolean get() = steps.any { it.status != StepStatus.DONE && it.estimateMin == null }
+    val totalMinutes: Int get() = steps.filter { it.status != StepStatus.DONE }.sumOf { it.shownMin ?: 0 }
+    val totalIsPartial: Boolean get() = steps.any { it.status != StepStatus.DONE && it.shownMin == null }
 
     companion object {
         /** AC-F5-11. */

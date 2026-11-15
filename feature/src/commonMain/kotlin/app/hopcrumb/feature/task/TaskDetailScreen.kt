@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.task
 
+import app.hopcrumb.feature.common.text
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -410,6 +411,17 @@ private fun HeaderProgress(state: TaskDetailUiState) {
             )
         }
     }
+    // "Done around 4:35": no colour change, never "late" (AC-V2-2-4).
+    if (state.hasStepToDo) {
+        state.finish?.let { finish ->
+            Text(
+                text = finish.text(),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = Spacing.xs).testTag("task_finish_time"),
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -564,7 +576,8 @@ private fun LazyListScope.readOnlySteps(state: TaskDetailUiState, entrance: List
     itemsIndexed(state.steps, key = { _, s -> s.id.value }) { index, step ->
         StepRow(
             text = step.text,
-            estimateMin = step.estimateMin,
+            estimateMin = step.shownMin,
+            learnedFrom = step.estimateMin.takeIf { step.learned },
             status = step.status,
             number = index + 1,
             tag = "task_step_row_$index",
@@ -776,7 +789,8 @@ private fun EditableStepRow(
     }
     StepRow(
         text = step.text,
-        estimateMin = step.estimateMin,
+        estimateMin = step.shownMin,
+        learnedFrom = step.estimateMin.takeIf { step.learned },
         status = step.status,
         number = index + 1,
         tag = "task_step_row_$index",

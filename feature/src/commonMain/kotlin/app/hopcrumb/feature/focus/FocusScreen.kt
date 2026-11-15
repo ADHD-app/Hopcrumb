@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.focus
 
+import app.hopcrumb.feature.common.text
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterExitState
@@ -214,12 +215,23 @@ private fun StepContent(state: FocusUiState, onEvent: (FocusEvent) -> Unit) {
             .padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
-        Text(
-            text = state.taskTitle,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("focus_task_title"),
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                text = state.taskTitle,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("focus_task_title"),
+            )
+            // "Done around 4:35" for the whole task: same quiet colour in overtime, never "late" (AC-V2-2-4).
+            state.finish?.let { finish ->
+                Text(
+                    text = finish.text(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("focus_finish_time"),
+                )
+            }
+        }
         Row(
             modifier = Modifier.testTag("focus_progress").semantics(mergeDescendants = true) {},
             verticalAlignment = Alignment.CenterVertically,

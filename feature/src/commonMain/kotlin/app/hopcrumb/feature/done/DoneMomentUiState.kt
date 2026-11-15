@@ -21,6 +21,11 @@ data class DoneMomentUiState(
     val celebration: CelebrationLevel = CelebrationLevel.FULL,
     /** False until the facts and the celebration setting are read, so a SUBTLE user never sees FULL start. */
     val loaded: Boolean = true,
+    /**
+     * The sum of the done steps' guesses, set only when the user's real times are learned and this task took at least
+     * 1.25× that (docs/plans/TIME_BLINDNESS.md D11): "Your guess was 15 min. That's normal. I'll plan bigger next time."
+     */
+    val guessMinutes: Int? = null,
 )
 
 sealed interface DoneMomentEvent {

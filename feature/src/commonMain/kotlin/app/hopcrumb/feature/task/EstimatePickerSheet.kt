@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.task
 
+import app.hopcrumb.core.designsystem.resources.timing_estimate_explain
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -57,6 +58,8 @@ import org.jetbrains.compose.resources.stringResource
 data class EstimatePickerUiState(
     val stepId: StepId,
     val currentMinutes: Int?,
+    /** The user's factor for this step's source, when learned and not ~1×: "about 1.5× the first guess". */
+    val factor: Double? = null,
 ) {
     companion object {
         val PRESETS: List<Int> = listOf(1, 2, 5, 10, 15, 25, 45)
@@ -99,6 +102,17 @@ fun EstimatePickerSheetContent(state: EstimatePickerUiState, onEvent: (EstimateP
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun EstimatePickerBody(state: EstimatePickerUiState, onEvent: (EstimatePickerEvent) -> Unit) {
+    state.factor?.let { factor ->
+        // One decimal, no trailing ".0" ("1.5", "2"); never a score, just what the chip is based on.
+        val tenths = kotlin.math.round(factor * 10).toInt()
+        val shown = if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
+        Text(
+            text = stringResource(Res.string.timing_estimate_explain, shown),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.sm).testTag("estimate_learned_explain"),
+        )
+    }
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
