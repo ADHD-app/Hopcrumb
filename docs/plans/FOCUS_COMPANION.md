@@ -77,7 +77,7 @@ accounts, no network, no analytics, calm copy, never red, no guilt. **No new per
 - `check-privacy.sh` green (AC-V2-3-1).
 
 ## 6. Blocked on the owner
-- **Ambient loops** (v2 plan owner decision (b)): CC0 or commissioned, about 1 MB each (Opus/AAC), with licence text.
+- ~~Ambient loops~~: decided 2026-11-16, free CC0 loops (docs/licences/AMBIENT_SOUNDS.md).
 - **Plus extras** need the Plus purchase flow in the build.
 
 ## 7. Steps
@@ -87,4 +87,4 @@ accounts, no network, no analytics, calm copy, never red, no guilt. **No new per
 | 2 | UI: `CompanionUi`, panel, bubble, check-ins, break, start/finish lines, settings, with tests | 3 d |
 | 3 | Platform: check-in chime through `SoundPlayer` (C11) | done in step 2 |
 | 4 | Device pass (Pixel 6a, iPhone 11), docs, test tags | 0.5 d |
-| 5 | Ambient loops: `AmbientSoundPlayer` (Android `MediaPlayer` + audio focus, iOS `AVAudioPlayer` `.ambient`), picker, Licences entries (when the owner supplies the loops) | 1.5 d |
+| 5 | Room sound: CC0 loops, `AmbientSoundPlayer` (Android `MediaPlayer` + audio focus, iOS `AVAudioPlayer` `.ambient`), picker, Licences entries | done |

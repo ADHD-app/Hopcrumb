@@ -85,7 +85,9 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 ## F1 Focus, F2 I'm stuck (`feature/focus`)
 
 - `focus_screen`, `focus_back_button` (End for now), `focus_overflow_button`, menu items `focus_skip_button`,
-  `focus_menu_edit`, `focus_menu_all_steps`, `focus_menu_end`, `focus_menu_companion` (checkable "Work with me")
+  `focus_menu_edit`, `focus_menu_all_steps`, `focus_menu_end`, `focus_menu_companion` (checkable "Work with me"),
+  `focus_menu_room_sound`; room sound sheet: `room_sound_sheet`, `room_sound_<off|rain|cafe|brown_noise|library>`,
+  `room_sound_volume`, `room_sound_phone_quiet`, `room_sound_done_button`
 - Focus companion: `focus_companion` (panel), `focus_companion_bird_<working|resting|napping>`,
   `focus_companion_bubble`, `focus_companion_text`, `focus_companion_dismiss` (start line), `focus_companion_yes`,
   `focus_companion_smaller`, `focus_companion_break` (check-in), `focus_companion_back` (Back to it, on the break)

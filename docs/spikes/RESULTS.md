@@ -477,3 +477,11 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
   which stay the owner's), the iOS Control Center control and Siri phrase, a routine reminder firing, check-in
   timing over 10 real minutes, auto-advance on the device. Unit, ViewModel and data tests cover them.
 - Checks: `check-privacy.sh` OK (10 permissions, no WorkManager), `check-16kb.sh` OK, iOS device build OK.
+
+### Room sound (2026-11-16, Pixel 6a)
+- Focus overflow → "Room sound · Off" → Rain: `dumpsys audio` shows Hopcrumb's `MediaPlayer` started (48 kHz stereo,
+  `USAGE_MEDIA`) holding `GAIN_TRANSIENT_MAY_DUCK` focus. Home button: the player and the focus are released. Back to
+  Focus: it plays again. "Off": stopped. Release APK keeps all four loops (renamed by resource shrinking).
+- iPhone: build bundles the four `.m4a` loops and installs; playback not checked by ear.
+- Note: one `installDebug` was run without `ANDROID_SERIAL` and installed the debug app on the connected SM-A057F;
+  it was uninstalled straight away (the app was not on that phone before).
