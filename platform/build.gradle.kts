@@ -34,6 +34,8 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(projects.bridge)
+            // The Live Activity payload (LiveActivityJson); builder API only, no serialization plugin.
+            implementation(libs.kotlinx.serialization.json)
         }
         commonTest.dependencies {
             implementation(projects.core.testing)

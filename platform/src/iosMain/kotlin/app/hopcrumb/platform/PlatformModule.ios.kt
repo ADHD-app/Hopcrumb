@@ -1,5 +1,6 @@
 package app.hopcrumb.platform
 
+import app.hopcrumb.bridge.NativeLiveActivityBridge
 import app.hopcrumb.core.domain.port.AppForegroundState
 import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.DeviceInfo
@@ -31,7 +32,9 @@ actual val platformModule: Module = module {
     }
 
     single { IosNotificationScheduler(get(), get(), get(), get<PlatformScope>().scope) } bind NotificationScheduler::class
-    single<FocusTimerSurface> { IosFocusTimerSurface(get(), inject(), get<PlatformScope>().scope) }
+    single<FocusTimerSurface> {
+        IosFocusTimerSurface(get(), inject(), get<PlatformScope>().scope, getOrNull<NativeLiveActivityBridge>())
+    }
     // Keeps a helper download running in the background (BGContinuedProcessingTask); stopping it pauses the download.
     single<ModelDownloadSurface> {
         val koin = getKoin()

@@ -1,7 +1,17 @@
 package app.hopcrumb.shared
 
 import app.hopcrumb.ai.provider.apple.appleAiModule
+import app.hopcrumb.bridge.NativeLiveActivityBridge
 import app.hopcrumb.bridge.NativeLlmBridge
+import app.hopcrumb.core.common.Log
+import app.hopcrumb.core.domain.model.StepId
+import app.hopcrumb.core.domain.model.TaskId
+import app.hopcrumb.core.domain.usecase.FocusRemoteAction
+import app.hopcrumb.core.domain.usecase.FocusRemoteControl
+import app.hopcrumb.platform.PlatformScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+import org.koin.mp.KoinPlatformTools
 import app.hopcrumb.core.common.AppConfig
 import app.hopcrumb.core.common.BackgroundDownloadEvents
 import app.hopcrumb.core.common.ModelDelivery
@@ -19,6 +29,8 @@ import platform.Foundation.NSBundle
 class IosBridges(
     /** Foundation Models (`FoundationModelsBridge.swift`); null leaves the PLATFORM tier unavailable. */
     val llm: NativeLlmBridge? = null,
+    /** Focus timer Live Activity (`LiveActivityBridge.swift`); null leaves only the end-of-step notification. */
+    val liveActivity: NativeLiveActivityBridge? = null,
 )
 
 /**
@@ -38,8 +50,31 @@ fun handleBackgroundDownloadEvents(identifier: String, completion: () -> Unit) {
     if (identifier.endsWith(".helper-download")) BackgroundDownloadEvents.handle(completion) else completion()
 }
 
-/** Called once from `iOSApp.init()`. */
+/**
+ * A lock-screen button on the Focus Live Activity (`FocusActionIntent.swift`, a `LiveActivityIntent` that runs in the
+ * app process, launching it in the background if needed). [action] is a [FocusRemoteAction] name. [completion] runs
+ * when the action has been applied and the activity redrawn; the intent awaits it.
+ */
+fun handleFocusAction(taskId: String, stepId: String, action: String, completion: () -> Unit) {
+    val koin = KoinPlatformTools.defaultContext().getOrNull()
+    val remote = FocusRemoteAction.entries.firstOrNull { it.name == action }
+    if (koin == null || remote == null || taskId.isBlank()) return completion()
+    koin.get<PlatformScope>().scope.launch {
+        try {
+            koin.get<FocusRemoteControl>()(TaskId(taskId), stepId.takeIf { it.isNotBlank() }?.let(::StepId), remote)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.tag("FocusAction").w(e) { "lock-screen action failed" }
+        } finally {
+            completion()
+        }
+    }
+}
+
+/** Called from `iOSApp.init()`. Idempotent: a relaunch for a Live Activity button may reach it twice. */
 fun startShared(bridges: IosBridges, isDebug: Boolean, versionName: String) {
+    if (KoinPlatformTools.defaultContext().getOrNull() != null) return
     val config = AppConfig(
         isDebug = isDebug,
         versionName = versionName,
@@ -56,5 +91,6 @@ fun startShared(bridges: IosBridges, isDebug: Boolean, versionName: String) {
 internal fun iosModule(bridges: IosBridges): Module = module {
     single { bridges }
     bridges.llm?.let { b -> single<NativeLlmBridge> { b } }
+    bridges.liveActivity?.let { b -> single<NativeLiveActivityBridge> { b } }
     includes(appleAiModule)
 }

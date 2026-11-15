@@ -1,5 +1,6 @@
 package app.hopcrumb.platform
 
+import app.hopcrumb.bridge.NativeLiveActivityBridge
 import app.hopcrumb.core.common.Log
 import app.hopcrumb.core.domain.model.Reminder
 import app.hopcrumb.core.domain.model.ReminderId
@@ -176,49 +177,83 @@ class IosNotificationScheduler(
 }
 
 /**
- * Plan §8.2 (iOS): the end-of-step local notification, re-scheduled on every timer change and removed when paused or
- * cleared. Calls are applied in order on one coroutine (latest state wins). The Live Activity (Swift,
- * `NativeLiveActivityBridge`) is out of scope today.
+ * Plan §8.2 and docs/plans/FOCUS_LOCK_SCREEN.md §4.3 (iOS): the Live Activity plus the end-of-step local notification.
+ * - [start] (timer changed with Focus in front): start or update the activity; no notification, the app chimes itself.
+ * - [show] / [update] (background, lock-screen action): update the activity and schedule the end notification.
+ * - [hide] (back in front): remove the pending notification; the activity stays (iOS hides it inside its own app).
+ * - [clear] (paused in the app, ended, completed): remove the notification and end the activity.
+ * Calls are applied in order on one coroutine.
  */
 class IosFocusTimerSurface(
     private val scheduler: IosNotificationScheduler,
     private val handler: Lazy<ReminderEventHandler>,
     scope: CoroutineScope,
+    liveActivity: NativeLiveActivityBridge? = null,
 ) : FocusTimerSurface {
     private val center: UNUserNotificationCenter get() = UNUserNotificationCenter.currentNotificationCenter()
-    private val updates = Channel<FocusSurfaceState?>(Channel.CONFLATED)
+    private val activity = LiveActivityDriver(liveActivity)
+    private val updates = Channel<Op>(Channel.UNLIMITED)
     private val log = Log.tag("FocusSurface")
+
+    private sealed interface Op {
+        data class Start(val state: FocusSurfaceState) : Op
+        data class Update(val state: FocusSurfaceState) : Op
+        data object Hide : Op
+        data object Clear : Op
+    }
 
     init {
         scope.launch {
-            for (state in updates) {
+            for (op in updates) {
                 try {
-                    apply(state)
+                    when (op) {
+                        is Op.Start -> {
+                            activity.start(op.state)
+                            remove()
+                        }
+                        is Op.Update -> {
+                            activity.update(op.state)
+                            apply(op.state)
+                        }
+                        Op.Hide -> remove()
+                        Op.Clear -> {
+                            activity.end()
+                            remove()
+                        }
+                    }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    log.w(e) { "timer notification update failed" }
+                    log.w(e) { "timer surface update failed" }
                 }
             }
         }
     }
 
+    override fun start(state: FocusSurfaceState) {
+        updates.trySend(Op.Start(state))
+    }
+
     override fun show(state: FocusSurfaceState) {
-        updates.trySend(state)
+        updates.trySend(Op.Update(state))
     }
 
     override fun update(state: FocusSurfaceState) {
-        updates.trySend(state)
+        updates.trySend(Op.Update(state))
+    }
+
+    override fun hide() {
+        updates.trySend(Op.Hide)
     }
 
     override fun clear() {
-        updates.trySend(null)
+        updates.trySend(Op.Clear)
     }
 
-    private suspend fun apply(state: FocusSurfaceState?) {
+    private suspend fun apply(state: FocusSurfaceState) {
         remove()
-        val endAt = state?.endAtMs
-        if (state == null || state.paused || endAt == null) return
+        val endAt = state.endAtMs
+        if (state.paused || endAt == null) return
         val content = UNMutableNotificationContent().apply {
             setTitle(IosStrings.timerEndTitle)
             setBody(IosStrings.timerEndBody)
