@@ -107,11 +107,15 @@ class FakeFocusTimerSurface : FocusTimerSurface {
         private set
 
     sealed interface Event {
+        data class Start(val state: FocusSurfaceState) : Event
         data class Show(val state: FocusSurfaceState) : Event
         data class Update(val state: FocusSurfaceState) : Event
+        data object Hide : Event
         data object Clear : Event
     }
 
+    override fun start(state: FocusSurfaceState) { events += Event.Start(state); current = state }
+    override fun hide() { events += Event.Hide; current = null }
     override fun show(state: FocusSurfaceState) { events += Event.Show(state); current = state }
     override fun update(state: FocusSurfaceState) { events += Event.Update(state); current = state }
     override fun clear() { events += Event.Clear; current = null }

@@ -153,6 +153,14 @@ fun SettingsAppearanceScreen(
                     onCheckedChange = { onEvent(SettingsAppearanceEvent.SetKeepScreenOn(it)) },
                     modifier = Modifier.testTag("settings_keep_screen_on_switch"),
                 )
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(Res.string.settings_lockscreen_step),
+                    subtitle = stringResource(Res.string.settings_lockscreen_step_sub),
+                    checked = state.lockScreenShowsStep,
+                    onCheckedChange = { onEvent(SettingsAppearanceEvent.SetLockScreenShowsStep(it)) },
+                    modifier = Modifier.testTag("settings_lockscreen_step_switch"),
+                )
             }
 
             SectionHeader(stringResource(Res.string.settings_detail_title), modifier = Modifier.padding(top = Spacing.sm))

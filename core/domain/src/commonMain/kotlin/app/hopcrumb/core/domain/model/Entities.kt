@@ -112,6 +112,8 @@ data class Settings(
     val showTimerDigits: Boolean = true,
     val autoStartTimer: Boolean = true,
     val keepScreenOnInFocus: Boolean = true,
+    /** The Focus timer on the lock screen shows the step and task text; off shows only "Focus timer" and the time. */
+    val lockScreenShowsStep: Boolean = true,
     val timerSound: Boolean = true,
     val haptics: Boolean = true,
     val celebration: CelebrationLevel = CelebrationLevel.FULL,

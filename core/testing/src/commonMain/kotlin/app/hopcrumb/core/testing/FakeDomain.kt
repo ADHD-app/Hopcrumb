@@ -3,6 +3,7 @@ package app.hopcrumb.core.testing
 import app.hopcrumb.core.domain.logic.ReminderPlanner
 import app.hopcrumb.core.domain.usecase.AddStep
 import app.hopcrumb.core.domain.usecase.AdjustTimer
+import app.hopcrumb.core.domain.usecase.FocusRemoteControl
 import app.hopcrumb.core.domain.usecase.ApplyTemplate
 import app.hopcrumb.core.domain.usecase.BreakDownTask
 import app.hopcrumb.core.domain.usecase.BringBackTask
@@ -93,6 +94,9 @@ class FakeDomain(
     val skipCurrentStep by lazy { SkipCurrentStep(tasks, sessions, settings, tx, clock) }
     val pauseFocus by lazy { PauseFocus(tasks, sessions, tx, clock) }
     val adjustTimer by lazy { AdjustTimer(sessions, clock) }
+    val focusRemoteControl by lazy {
+        FocusRemoteControl(tasks, sessions, settings, completeCurrentStep, adjustTimer, timerSurface, clock)
+    }
     val getStuckNudge by lazy { GetStuckNudge(tasks, sessions, stepWriter, stats) }
     val completeTask by lazy { CompleteTask(tasks, sessions, reminders, scheduler, stats, tx, clock) }
     val letGoTask by lazy { LetGoTask(tasks, sessions, reminders, scheduler, tx, clock) }

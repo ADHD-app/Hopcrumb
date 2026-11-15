@@ -148,10 +148,22 @@ interface NotificationScheduler {
 
 enum class NotificationPermission { NOT_ASKED, GRANTED, DENIED }
 
-/** [:platform] */
+/**
+ * [:platform] The Focus timer outside the app: Android's ongoing notification / Live Update, iOS's Live Activity
+ * (docs/plans/FOCUS_LOCK_SCREEN.md). The calls describe what happened; each platform decides what to draw:
+ * - [start]: the timer changed while Focus is in front. iOS starts or updates the Live Activity (ActivityKit can only
+ *   start one from the foreground); Android draws nothing in front, the in-app ticker covers it.
+ * - [show]: the app went to the background with a running timer.
+ * - [update]: the state changed from outside the app (a lock-screen action, the end alarm).
+ * - [hide]: the app came back to the front. Android removes the notification; iOS keeps the activity (the system
+ *   hides it inside its own app).
+ * - [clear]: the session paused in the app, ended or completed. Removes everything.
+ */
 interface FocusTimerSurface {
+    fun start(state: FocusSurfaceState) = Unit
     fun show(state: FocusSurfaceState)
     fun update(state: FocusSurfaceState)
+    fun hide() = clear()
     fun clear()
 }
 
@@ -167,6 +179,15 @@ data class FocusSurfaceState(
     val paused: Boolean,
     /** Remaining seconds when paused (negative = overtime). */
     val remainingSec: Int,
+    /** The current step; lock-screen actions carry it so a stale tap is ignored. */
+    val stepId: String = "",
+    /** Start of the current countdown (`endAtMs - plannedSec`), for a progress ring. Null while paused. */
+    val startedAtMs: EpochMs? = null,
+    val plannedSec: Int = 0,
+    val stepsDone: Int = 0,
+    /** "Show the step on the lock screen"; false → only "Focus timer" and the time, no step or task text. */
+    val showStepText: Boolean = true,
+    val sessionId: String = "",
 )
 
 /** [:platform] */

@@ -16,6 +16,7 @@ import app.hopcrumb.core.domain.usecase.DeleteAllData
 import app.hopcrumb.core.domain.usecase.DeleteStep
 import app.hopcrumb.core.domain.usecase.EditStep
 import app.hopcrumb.core.domain.usecase.ExportData
+import app.hopcrumb.core.domain.usecase.FocusRemoteControl
 import app.hopcrumb.core.domain.usecase.GetStuckNudge
 import app.hopcrumb.core.domain.usecase.HandleReminderEvent
 import app.hopcrumb.core.domain.usecase.LetGoTask
@@ -93,6 +94,7 @@ val useCaseModule: Module = module {
     factoryOf(::SkipCurrentStep)
     factoryOf(::PauseFocus)
     factoryOf(::AdjustTimer)
+    factoryOf(::FocusRemoteControl)
     factoryOf(::GetStuckNudge)
     factoryOf(::CompleteTask)
     factoryOf(::LetGoTask)

@@ -107,6 +107,8 @@
     <string name="settings_timer_digits">Show timer digits</string>
     <string name="settings_auto_start">Start timer automatically</string>
     <string name="settings_keep_screen_on">Keep screen on during focus</string>
+    <string name="settings_lockscreen_step">Show the step on the lock screen</string>
+    <string name="settings_lockscreen_step_sub">Off shows only the timer.</string>
     <string name="settings_detail_title">How many steps</string>
     <string name="settings_detail_sub">Used when AI writes your steps.</string>
     <string name="settings_detail_fewer">Fewer (3 to 5)</string>

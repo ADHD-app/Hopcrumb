@@ -264,6 +264,7 @@ class SettingsAppearanceViewModel(
             showTimerDigits = s.showTimerDigits,
             autoStartTimer = s.autoStartTimer,
             keepScreenOn = s.keepScreenOnInFocus,
+            lockScreenShowsStep = s.lockScreenShowsStep,
             defaultDetail = s.defaultDetail,
             plusUnlocked = e.plus,
         )
@@ -277,6 +278,7 @@ class SettingsAppearanceViewModel(
             is SettingsAppearanceEvent.SetShowTimerDigits -> update { it.copy(showTimerDigits = event.show) }
             is SettingsAppearanceEvent.SetAutoStartTimer -> update { it.copy(autoStartTimer = event.enabled) }
             is SettingsAppearanceEvent.SetKeepScreenOn -> update { it.copy(keepScreenOnInFocus = event.enabled) }
+            is SettingsAppearanceEvent.SetLockScreenShowsStep -> update { it.copy(lockScreenShowsStep = event.enabled) }
             is SettingsAppearanceEvent.SetDefaultDetail -> update { it.copy(defaultDetail = event.level) }
             // Plus items open P1, which is not in this build.
             is SettingsAppearanceEvent.OpenLocked -> Unit

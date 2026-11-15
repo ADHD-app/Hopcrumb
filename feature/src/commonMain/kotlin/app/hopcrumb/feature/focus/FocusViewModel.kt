@@ -2,15 +2,16 @@ package app.hopcrumb.feature.focus
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.hopcrumb.core.domain.logic.FocusSurfaceMapper
 import app.hopcrumb.core.domain.logic.FocusTimerEngine
 import app.hopcrumb.core.domain.logic.StepRules
 import app.hopcrumb.core.domain.model.CelebrationLevel
 import app.hopcrumb.core.domain.model.FocusSession
-import app.hopcrumb.core.domain.model.FocusSessionState
 import app.hopcrumb.core.domain.model.Settings
 import app.hopcrumb.core.domain.model.Step
 import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.Task
+import app.hopcrumb.core.domain.model.TaskStatus
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.port.AppForegroundState
 import app.hopcrumb.core.domain.port.Clock
@@ -132,13 +133,15 @@ class FocusViewModel(
     private var lastRemaining: Int? = null
     private var pendingAdvance: FocusAdvance? = null
     private var leaving = false
+    private var surfaceStarted = false
 
     init {
         viewModelScope.launch {
             ops.withLock {
                 val session = useCases.startOrResumeFocus(taskId)
                 if (session == null) {
-                    nav.send(NavAction.Back)
+                    // Finished from the lock screen while the app was away: the Done moment is deferred, never skipped.
+                    if (tasks.getTask(taskId)?.status == TaskStatus.DONE) finishedElsewhere() else nav.send(NavAction.Back)
                 } else {
                     local.update { it.copy(started = true) }
                     offerPermissionCard()
@@ -146,7 +149,32 @@ class FocusViewModel(
             }
         }
         viewModelScope.launch {
-            caps.foreground.isForeground.collect { foreground -> if (foreground) caps.timerSurface.clear() else showSurface() }
+            caps.foreground.isForeground.collect { foreground ->
+                if (foreground) {
+                    caps.timerSurface.hide()
+                    ops.withLock { checkFinishedElsewhere() }
+                } else {
+                    showSurface()
+                }
+            }
+        }
+        viewModelScope.launch {
+            // In front, every timer change goes to the surface's start(): iOS keeps the Live Activity in step (it can
+            // only be started from the foreground); Android draws nothing until the app leaves.
+            combine(data, settingsState, local.map { it.started }.distinctUntilChanged()) { d, s, started ->
+                if (started) surfaceState(d, s) else null
+            }
+                .distinctUntilChanged()
+                .collect { state ->
+                    if (!caps.foreground.isForeground.value || leaving || !local.value.started) return@collect
+                    if (state != null && !state.paused) {
+                        caps.timerSurface.start(state)
+                        surfaceStarted = true
+                    } else if (surfaceStarted) {
+                        caps.timerSurface.clear()
+                        surfaceStarted = false
+                    }
+                }
         }
         viewModelScope.launch {
             data.map { it?.third?.timer?.running == true }.distinctUntilChanged().collect { updateKeepScreenOn() }
@@ -232,18 +260,37 @@ class FocusViewModel(
         caps.keepScreenOn.set(visible && running && settingsState.value.keepScreenOnInFocus)
     }
 
+    /** The surface state with the time fields as of the last timer change (not every tick), or null. */
+    private fun surfaceState(d: Triple<Task?, List<Step>, FocusSession?>?, s: Settings): FocusSurfaceState? {
+        val (task, steps, session) = d ?: return null
+        return FocusSurfaceMapper.from(task, steps, session, s, clock.nowMs())?.copy(remainingSec = 0)
+    }
+
+    /** Background with a running timer: the ongoing notification / Live Activity takes over (plan §8.2 item 2). */
     private fun showSurface() {
         val (task, steps, session) = data.value ?: return
-        val timer = session?.timer ?: return
-        if (task == null || !timer.running || session.state != FocusSessionState.RUNNING) return
-        val step = steps.firstOrNull { it.id == session.currentStepId } ?: return
-        val snap = FocusTimerEngine.snapshot(timer, clock.nowMs())
-        caps.timerSurface.show(
-            FocusSurfaceState(
-                taskId = taskId.value, taskTitle = task.title, stepText = step.text, stepIndex = steps.indexOf(step),
-                stepCount = steps.size, endAtMs = snap.endAtMs, paused = !snap.running, remainingSec = snap.remainingSec,
-            ),
-        )
+        val state = FocusSurfaceMapper.from(task, steps, session, settingsState.value, clock.nowMs()) ?: return
+        if (state.paused) return
+        caps.timerSurface.show(state)
+    }
+
+    /** Back in front after a lock-screen Done finished the task: route to the Done moment. */
+    private suspend fun checkFinishedElsewhere() {
+        if (leaving || pendingAdvance != null || local.value.acknowledging || !local.value.started) return
+        if (tasks.getTask(taskId)?.status != TaskStatus.DONE || sessions.getActive(taskId) != null) return
+        finishedElsewhere()
+    }
+
+    private suspend fun finishedElsewhere() {
+        leaving = true
+        caps.timerSurface.clear()
+        val s = settings.settings.first()
+        if (s.celebration == CelebrationLevel.OFF) {
+            relay.post(UiMessage.TaskDone(taskId, tasks.getTask(taskId)?.title.orEmpty(), null))
+            nav.send(NavAction.PopToHome)
+        } else {
+            nav.send(NavAction.ResetTo(listOf(Home, DoneMoment(taskId.value))))
+        }
     }
 
     // ── Events ────────────────────────────────────────────────────────────────────────────────────

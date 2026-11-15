@@ -1,5 +1,9 @@
 package app.hopcrumb.feature
 
+import kotlin.test.assertIs
+import app.hopcrumb.core.domain.model.StepId
+import app.hopcrumb.core.domain.usecase.FocusRemoteAction
+import app.hopcrumb.core.testing.FakeFocusTimerSurface
 import app.hopcrumb.core.domain.model.StepSource
 import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.TaskId
@@ -212,6 +216,46 @@ class CoreLoopViewModelTest {
         advanceUntilIdle()
         assertEquals("Open the doc", reopened.uiState.value.stepText)
         assertEquals(10 * 60 - 90, reopened.uiState.value.remainingSeconds)
+    }
+
+    @Test
+    fun focusFeedsTheLockScreenSurface_startInFront_showInBackground_hideOnReturn() = loopTest { h ->
+        h.domain.db.seed(
+            Fixtures.task(id = "t1", title = "Laundry", status = TaskStatus.READY),
+            listOf(Fixtures.step(id = "s1", taskId = "t1", position = 0, text = "Carry the hamper")),
+        )
+        val surface = h.domain.timerSurface
+        h.focus(Focus("t1"))
+        advanceUntilIdle()
+        val start = surface.events.filterIsInstance<FakeFocusTimerSurface.Event.Start>().last().state
+        assertEquals("Carry the hamper", start.stepText)
+        assertEquals("s1", start.stepId)
+
+        h.domain.foreground.set(false)
+        advanceUntilIdle()
+        assertIs<FakeFocusTimerSurface.Event.Show>(surface.events.last())
+
+        h.domain.foreground.set(true)
+        advanceUntilIdle()
+        assertEquals(FakeFocusTimerSurface.Event.Hide, surface.events.last())
+    }
+
+    @Test
+    fun aTaskFinishedFromTheLockScreen_showsTheDoneMomentOnReturn() = loopTest { h ->
+        h.domain.db.seed(
+            Fixtures.task(id = "t1", title = "Laundry", status = TaskStatus.READY),
+            listOf(Fixtures.step(id = "s1", taskId = "t1", position = 0, text = "Carry the hamper")),
+        )
+        h.focus(Focus("t1"))
+        advanceUntilIdle()
+        h.domain.foreground.set(false)
+        advanceUntilIdle()
+
+        h.domain.focusRemoteControl(TaskId("t1"), StepId("s1"), FocusRemoteAction.DONE)
+        h.domain.foreground.set(true)
+        advanceUntilIdle()
+
+        assertEquals(NavAction.ResetTo(listOf(Home, DoneMoment("t1"))), h.navigation.last())
     }
 
     @Test

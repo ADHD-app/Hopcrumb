@@ -13,6 +13,7 @@ data class SettingsAppearanceUiState(
     val showTimerDigits: Boolean = true,
     val autoStartTimer: Boolean = true,
     val keepScreenOn: Boolean = true,
+    val lockScreenShowsStep: Boolean = true,
     val defaultDetail: DetailLevel = DetailLevel.REGULAR,
     /** Plus themes, timer faces and celebration styles are shown locked until Plus is unlocked. */
     val plusUnlocked: Boolean = false,
@@ -28,6 +29,7 @@ sealed interface SettingsAppearanceEvent {
     data class SetShowTimerDigits(val show: Boolean) : SettingsAppearanceEvent
     data class SetAutoStartTimer(val enabled: Boolean) : SettingsAppearanceEvent
     data class SetKeepScreenOn(val enabled: Boolean) : SettingsAppearanceEvent
+    data class SetLockScreenShowsStep(val enabled: Boolean) : SettingsAppearanceEvent
     data class SetDefaultDetail(val level: DetailLevel) : SettingsAppearanceEvent
     data class OpenLocked(val item: LockedAppearanceItem) : SettingsAppearanceEvent
 }

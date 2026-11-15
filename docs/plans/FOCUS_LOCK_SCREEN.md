@@ -76,7 +76,7 @@ While a Focus step runs and the user leaves the app, the current step and its co
 3. Updates the surface in place with a light haptic on Android. iOS gives no haptic from a Live Activity.
 4. **After the last step**, it ends the surface and posts nothing. The Done moment shows the next time the app opens: Focus routes to the Done moment when the session is complete, which is already the behaviour on reopen. **(Deviation:** plan F7 assumes Done always happens in-app. The Done moment is simply deferred, never skipped.)
 
-**+5 min** calls `AdjustTimer(+300)`. **Pause** / **Resume** call `PauseFocus` / `StartOrResumeFocus`. There is no "Skip" and no "I'm stuck" on the lock screen: those need the full sheet, so the body tap opens Focus.
+**+5 min** calls `AdjustTimer(+300)`. **Pause** / **Resume** call `AdjustTimer(Pause)` / `AdjustTimer(Resume)`: they pause only the timer, like tapping the timer in Focus, and the session stays RUNNING. **(Deviation**, found while building: `PauseFocus` is "End for now" and closes the step run as LEFT, which would end the lock-screen surface.) There is no "Skip" and no "I'm stuck" on the lock screen: those need the full sheet, so the body tap opens Focus.
 
 ### 4.3 When the surface appears
 - **Android:** unchanged. The ongoing notification shows only while the app is **not** in front (the in-app ticker covers the foreground), and is cleared on return.
@@ -96,7 +96,7 @@ While a Focus step runs and the user leaves the app, the current step and its co
   - `showStepText: Boolean` (from the setting).
 
   Keep `remainingSec` (negative = overtime).
-- New port method `FocusTimerSurface.start(state)`. On Android it is the same as `show`; on iOS it starts the activity. `FocusViewModel` calls `start` when a timer starts in front, and keeps calling `show` on background. Default implementation: `start = show`.
+- New port methods `FocusTimerSurface.start(state)` and `hide()` **(deviation:** `start = show` on Android would post the notification while Focus is in front). `start`: the timer changed while Focus is in front; iOS starts or updates the activity, Android draws nothing. `hide`: the app came back to the front; Android removes the notification, iOS keeps the activity. `clear` stays "session paused in the app, ended or completed". Defaults: `start` does nothing, `hide = clear`.
 - New use case **`FocusRemoteControl`** (`usecase/FocusRemoteControl.kt`):
   ```kotlin
   enum class FocusRemoteAction { DONE, PLUS_FIVE, PAUSE, RESUME }

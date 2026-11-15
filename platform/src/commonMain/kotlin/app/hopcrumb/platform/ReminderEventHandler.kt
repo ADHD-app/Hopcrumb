@@ -1,10 +1,9 @@
 package app.hopcrumb.platform
 
-import app.hopcrumb.core.domain.logic.FocusTimerEngine
+import app.hopcrumb.core.domain.logic.FocusSurfaceMapper
 import app.hopcrumb.core.domain.logic.ReminderPlanner
 import app.hopcrumb.core.domain.logic.StepRules
 import app.hopcrumb.core.domain.logic.TaskRules
-import app.hopcrumb.core.domain.model.FocusSessionState
 import app.hopcrumb.core.domain.model.Reminder
 import app.hopcrumb.core.domain.model.ReminderId
 import app.hopcrumb.core.domain.model.ReminderKind
@@ -134,21 +133,12 @@ class ReminderEventHandler(
     /** The surface state of a running or paused focus session, or null when none is active (boot re-registration). */
     suspend fun activeFocusState(): FocusSurfaceState? {
         val session = sessions.observeActive().first() ?: return null
-        if (session.state == FocusSessionState.ENDED) return null
-        val timer = session.timer ?: return null
-        val task = tasks.getTask(session.taskId) ?: return null
-        val steps = tasks.getSteps(task.id)
-        val index = steps.indexOfFirst { it.id == session.currentStepId }.takeIf { it >= 0 }
-            ?: steps.indexOf(StepRules.firstNotDone(steps)).coerceAtLeast(0)
-        return FocusSurfaceState(
-            taskId = task.id.value,
-            taskTitle = task.title,
-            stepText = steps.getOrNull(index)?.text ?: task.title,
-            stepIndex = index,
-            stepCount = steps.size,
-            endAtMs = FocusTimerEngine.endAt(timer),
-            paused = !timer.running,
-            remainingSec = FocusTimerEngine.remainingSec(timer, clock.nowMs()),
+        return FocusSurfaceMapper.from(
+            task = tasks.getTask(session.taskId),
+            steps = tasks.getSteps(session.taskId),
+            session = session,
+            settings = settings.settings.first(),
+            now = clock.nowMs(),
         )
     }
 
