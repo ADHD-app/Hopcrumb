@@ -110,7 +110,7 @@ class ExportTest {
         assertEquals("$dir/hopcrumb-export-2026-11-13.json".toPath(), jsonPath.toPath())
         assertEquals("$dir/hopcrumb-export-2026-11-13.md".toPath(), mdPath.toPath())
         val json = FileSystem.SYSTEM.read(jsonPath.toPath()) { readUtf8() }
-        assertTrue(json.contains("\"schemaVersion\": 1"))
+        assertTrue(json.contains("\"schemaVersion\": 2"))
         assertTrue(json.contains("\"exportedAt\": \"2026-11-13T10:00:00Z\""))
         assertTrue(FileSystem.SYSTEM.read(mdPath.toPath()) { readUtf8() }.startsWith("# Hopcrumb export"))
     }

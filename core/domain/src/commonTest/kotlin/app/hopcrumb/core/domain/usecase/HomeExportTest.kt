@@ -100,7 +100,7 @@ class HomeExportTest {
         d.stats.increment(app.hopcrumb.core.domain.port.StatCounter.TASKS_COMPLETED)
 
         val snapshot = d.exportData()
-        assertEquals(1, snapshot.schemaVersion)
+        assertEquals(2, snapshot.schemaVersion)
         assertEquals(d.clock.now, snapshot.exportedAt)
         assertEquals(listOf("a", "b", "c"), snapshot.tasks.map { it.task.id.value })
         assertEquals(2, snapshot.tasks[1].steps.size)

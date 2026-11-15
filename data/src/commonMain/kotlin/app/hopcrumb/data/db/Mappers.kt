@@ -20,7 +20,6 @@ import app.hopcrumb.core.domain.model.Step
 import app.hopcrumb.core.domain.model.StepId
 import app.hopcrumb.core.domain.model.StepOutcome
 import app.hopcrumb.core.domain.model.StepRun
-import app.hopcrumb.core.domain.model.StepSource
 import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.core.domain.model.Task
 import app.hopcrumb.core.domain.model.TaskId
@@ -31,6 +30,11 @@ import app.hopcrumb.core.domain.model.TemplateOrigin
 import app.hopcrumb.core.domain.model.TemplateStep
 import app.hopcrumb.core.domain.model.TimerState
 import kotlinx.serialization.Serializable
+import app.hopcrumb.core.domain.model.RoutineId
+import app.hopcrumb.core.domain.model.Routine
+import app.hopcrumb.core.domain.model.RoutineStep
+import app.hopcrumb.core.domain.model.RecurrenceRule
+import app.hopcrumb.core.domain.model.StepSource
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -72,6 +76,8 @@ internal fun TaskEntity.toDomain(): Task = Task(
     lastTouchedAt = lastTouchedAt,
     completedAt = completedAt,
     archivedAt = archivedAt,
+    routineId = routineId?.let(::RoutineId),
+    occurrenceDay = occurrenceDay,
 )
 
 internal fun Task.toEntity(statusBeforeArchive: String? = null): TaskEntity = TaskEntity(
@@ -88,6 +94,8 @@ internal fun Task.toEntity(statusBeforeArchive: String? = null): TaskEntity = Ta
     lastTouchedAt = lastTouchedAt,
     completedAt = completedAt,
     archivedAt = archivedAt,
+    routineId = routineId?.value,
+    occurrenceDay = occurrenceDay,
 )
 
 // ── step ──
@@ -236,4 +244,40 @@ internal fun LocalStatsEntity.toDomain(): LocalStats = LocalStats(
     stuckUses = stuckUses,
     focusSessions = focusSessions,
     firstUseAt = firstUseAt,
+)
+
+// ── routine (v2) ──
+@Serializable
+internal data class RoutineStepJson(val text: String, val estimateMin: Int? = null, val source: String = "MANUAL")
+
+private val routineStepsSerializer = ListSerializer(RoutineStepJson.serializer())
+
+internal fun RoutineEntity.toDomain(): Routine = Routine(
+    id = RoutineId(id),
+    title = title,
+    notes = notes,
+    steps = templateJson.decodeFromString(routineStepsSerializer, stepsJson).map {
+        RoutineStep(it.text, it.estimateMin, StepSource.entries.firstOrNull { s -> s.name == it.source } ?: StepSource.MANUAL)
+    },
+    rule = RecurrenceRule(days, everyWeeks, startDay),
+    reminderMinute = reminderMinute,
+    autoAdvance = autoAdvance,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    archivedAt = archivedAt,
+)
+
+internal fun Routine.toEntity(): RoutineEntity = RoutineEntity(
+    id = id.value,
+    title = title,
+    notes = notes,
+    stepsJson = templateJson.encodeToString(routineStepsSerializer, steps.map { RoutineStepJson(it.text, it.estimateMin, it.source.name) }),
+    days = rule.days,
+    everyWeeks = rule.everyWeeks,
+    startDay = rule.startDay,
+    reminderMinute = reminderMinute,
+    autoAdvance = autoAdvance,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+    archivedAt = archivedAt,
 )

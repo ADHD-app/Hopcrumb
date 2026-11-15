@@ -6,7 +6,7 @@ import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.feature.common.HelperDownloadUi
 
 /** Section a task row is in (AC-F8-1). Within a section: most recently touched first (AC-F8-6), sorted by the VM. */
-enum class HomeSection { READY, TO_BREAK_DOWN, RESTING, DONE }
+enum class HomeSection { ROUTINES, READY, TO_BREAK_DOWN, RESTING, DONE }
 
 /**
  * One task row (AC-F8-3): title, progress "2 of 6", remaining time "about 15 min left", a bell if a reminder is set.
@@ -64,6 +64,10 @@ data class HomeUiState(
     /** "Unfinished dump" first row (AC-F2-10). */
     val hasUnfinishedDump: Boolean = false,
     val now: HomeNowItem? = null,
+    /** "Today's routines" above Ready (docs/plans/ROUTINES.md R7); shown only on days a routine is due. */
+    val todaysRoutines: List<HomeTaskItem> = emptyList(),
+    /** Today's occurrences done; with none left open the section shows one quiet line. */
+    val routinesDoneToday: Int = 0,
     /** Other in-progress tasks first (with [HomeTaskItem.pausedAtStep]), then tasks with steps. */
     val ready: List<HomeTaskItem> = emptyList(),
     /** Each row has [Break it down]; new tasks from a dump come first (AC-F3-8). */
@@ -85,7 +89,8 @@ data class HomeUiState(
      */
     val helperDownload: HelperDownloadUi? = null,
 ) {
-    private val hasOpenTasks: Boolean get() = now != null || ready.isNotEmpty() || toBreakDown.isNotEmpty() || resting.isNotEmpty()
+    private val hasOpenTasks: Boolean get() =
+        now != null || ready.isNotEmpty() || toBreakDown.isNotEmpty() || resting.isNotEmpty() || todaysRoutines.isNotEmpty()
 
     /** Nothing at all yet: the empty state (never a dead end). */
     val isEmpty: Boolean get() = !showLoading && !loadError && !hasUnfinishedDump && !hasOpenTasks && done.isEmpty()
@@ -102,6 +107,9 @@ sealed interface HomeEvent {
     data object BrainDumpByVoice : HomeEvent
 
     data object OpenSettings : HomeEvent
+
+    /** Top bar → R1 Routines (docs/plans/ROUTINES.md R6). */
+    data object OpenRoutines : HomeEvent
 
     /** Tap a row or the Now card → T1. */
     data class OpenTask(val taskId: TaskId) : HomeEvent

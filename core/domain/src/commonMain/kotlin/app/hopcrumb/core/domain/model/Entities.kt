@@ -26,6 +26,10 @@ data class Task(
     val lastTouchedAt: EpochMs,
     val completedAt: EpochMs?,
     val archivedAt: EpochMs?,
+    /** Set on a routine's occurrence (docs/plans/ROUTINES.md R1); null for a one-off task. */
+    val routineId: RoutineId? = null,
+    /** Local date the occurrence is for, as days since 1970-01-01; exactly one per routine and day (R2). */
+    val occurrenceDay: Long? = null,
 )
 
 data class Step(

@@ -1,5 +1,7 @@
 package app.hopcrumb.feature.task
 
+import app.hopcrumb.feature.routines.reduce
+
 import app.hopcrumb.core.domain.logic.EstimateAdjuster
 import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.usecase.ObserveTiming
@@ -134,8 +136,13 @@ class TaskDetailViewModel(
     private val haptics: Haptics,
     private val appScope: AppScope,
     private val timing: ObserveTiming,
+    /** Routines (docs/plans/ROUTINES.md R3); null leaves "Repeat…" out (tests that do not need it). */
+    private val routines: app.hopcrumb.core.domain.port.RoutineRepository? = null,
+    private val saveRoutine: app.hopcrumb.core.domain.usecase.SaveRoutine? = null,
+    private val stopRoutine: app.hopcrumb.core.domain.usecase.StopRoutine? = null,
 ) : ViewModel() {
     private val taskId = TaskId(key.taskId)
+    private val repeatSheet = MutableStateFlow<app.hopcrumb.feature.routines.RepeatSheetUiState?>(null)
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
 
@@ -168,7 +175,58 @@ class TaskDetailViewModel(
         catalog,
         combine(suggestion, dumpDate, purchases.entitlement, timing(), minuteTick) { s, d, e, f, _ -> Extras(s, d, e.plus, f) },
     ) { d, l, tier, templateList, x -> buildState(d, l, tier, templateList, x.suggestion, x.dumpDate, x.plus, x.factors) }
+        .let { base -> combine(base, routineLabel(), repeatSheet) { s, label, sheet ->
+            s.copy(repeats = label, repeatSheet = sheet, canRepeat = routines != null && s.steps.isNotEmpty())
+        } }
         .stateIn(viewModelScope, SharingStarted.Eagerly, TaskDetailUiState(taskId))
+
+    /** The routine of this task, as the header shows it; follows edits and "Stop repeating". */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun routineLabel(): Flow<RoutineLabel?> {
+        val repo = routines ?: return kotlinx.coroutines.flow.flowOf(null)
+        return combine(tasks.observeTask(taskId), repo.observeActive()) { task, active ->
+            val r = active.firstOrNull { it.id == task?.routineId } ?: return@combine null
+            RoutineLabel(r.rule.days, r.rule.everyWeeks, r.reminderMinute?.let { clockText(it) })
+        }
+    }
+
+    private fun clockText(minute: Int) = app.hopcrumb.core.domain.logic.FinishTimeCalculator.clockText(minute, localTime.is24HourClock())
+
+    private fun openRepeat() = op {
+        val task = tasks.getTask(taskId) ?: return@op
+        val routine = task.routineId?.let { routines?.get(it) }?.takeIf { it.archivedAt == null }
+        repeatSheet.value = app.hopcrumb.feature.routines.RepeatSheetUiState(
+            days = routine?.rule?.days ?: app.hopcrumb.core.domain.model.RecurrenceRule.ALL,
+            everyWeeks = routine?.rule?.everyWeeks ?: 1,
+            reminderMinute = routine?.reminderMinute,
+            clock = routine?.reminderMinute?.let { clockText(it) },
+            autoAdvance = routine?.autoAdvance ?: false,
+            existing = routine != null,
+        )
+    }
+
+    private fun onRepeat(event: app.hopcrumb.feature.routines.RepeatEvent) {
+        val sheet = repeatSheet.value ?: return
+        when (event) {
+            app.hopcrumb.feature.routines.RepeatEvent.Dismiss -> repeatSheet.value = null
+            app.hopcrumb.feature.routines.RepeatEvent.Save -> op {
+                flushNow()
+                repeatSheet.value = null
+                saveRoutine?.invoke(
+                    taskId,
+                    app.hopcrumb.core.domain.usecase.RepeatChoice(sheet.days, sheet.everyWeeks, sheet.reminderMinute, sheet.autoAdvance),
+                )
+            }
+            app.hopcrumb.feature.routines.RepeatEvent.Stop -> op {
+                repeatSheet.value = null
+                tasks.getTask(taskId)?.routineId?.let { stopRoutine?.invoke(it) }
+            }
+            else -> {
+                val next = sheet.reduce(event)
+                repeatSheet.value = next.copy(clock = next.reminderMinute?.let { clockText(it) })
+            }
+        }
+    }
 
     private data class Extras(val suggestion: TemplateSuggestion?, val dumpDate: String?, val plus: Boolean, val factors: TimingFactors)
 
@@ -435,6 +493,8 @@ class TaskDetailViewModel(
             TaskDetailEvent.TryAgain -> runBreakdown(null, keepFirst = false, replacing = true)
             TaskDetailEvent.SaveAsTemplate -> op { useCases.saveAsTemplate(taskId) }
             TaskDetailEvent.MarkTaskDone -> op { markDone() }
+            TaskDetailEvent.OpenRepeat -> openRepeat()
+            is TaskDetailEvent.Repeat -> onRepeat(event.event)
             TaskDetailEvent.LetGo -> op {
                 flushNow()
                 if (useCases.letGoTask(taskId)) {

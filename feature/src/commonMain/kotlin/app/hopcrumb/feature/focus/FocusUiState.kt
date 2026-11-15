@@ -46,6 +46,8 @@ data class FocusUiState(
     val finish: FinishLine? = null,
     /** The focus companion; null when "Work with me" is off (docs/plans/FOCUS_COMPANION.md §4.2). */
     val companion: CompanionUi? = null,
+    /** Routine mode with auto-advance on: seconds until the next step starts ("Next step in 3…"), else null (R10). */
+    val autoAdvanceIn: Int? = null,
 ) {
     val overtime: Boolean get() = remainingSeconds < 0
     val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()
@@ -140,6 +142,9 @@ sealed interface FocusEvent {
 
     /** Only-skipped list: [Finish without them]. */
     data object FinishWithoutSkipped : FocusEvent
+
+    /** "Wait" on the routine-mode countdown: stay on this step (docs/plans/ROUTINES.md R10). */
+    data object CancelAutoAdvance : FocusEvent
 
     data class PermissionAllow(val card: FocusPermissionCard) : FocusEvent
     data class PermissionDismiss(val card: FocusPermissionCard) : FocusEvent

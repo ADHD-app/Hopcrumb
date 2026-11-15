@@ -86,7 +86,7 @@ class ImportTest {
         assertEquals(ImportResult.NotAnExport, importer().import("[1, 2]"))
         assertEquals(ImportResult.NotAnExport, importer().import("""{"schemaVersion": 1}"""))
         assertEquals(ImportResult.NotAnExport, importer().import(json.replace("\"name\": \"Hopcrumb\"", "\"name\": \"Other\"")))
-        assertEquals(ImportResult.NewerVersion, importer().import(json.replace("\"schemaVersion\": 1", "\"schemaVersion\": 2")))
+        assertEquals(ImportResult.NewerVersion, importer().import(json.replace("\"schemaVersion\": 2", "\"schemaVersion\": 3")))
         assertTrue(target.tasks.observeTasks().first().isEmpty())
     }
 

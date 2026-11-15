@@ -13,6 +13,7 @@ import app.hopcrumb.feature.focus.FocusCapabilities
 import app.hopcrumb.feature.focus.FocusUseCases
 import app.hopcrumb.feature.focus.FocusViewModel
 import app.hopcrumb.feature.home.HomeViewModel
+import app.hopcrumb.feature.routines.RoutinesViewModel
 import app.hopcrumb.feature.navigation.AppViewModel
 import app.hopcrumb.feature.onboarding.HowItWorksViewModel
 import app.hopcrumb.feature.onboarding.WelcomeViewModel
@@ -53,7 +54,7 @@ val featureModule: Module = module {
     factoryOf(::FocusCapabilities)
 
     // Root and onboarding
-    viewModelOf(::AppViewModel)
+    viewModel { AppViewModel(get(), get(), get(), get(), get(), get()) }
     viewModelOf(::WelcomeViewModel)
     viewModel { p -> HowItWorksViewModel(p.get(), get(), get(), getOrNull<LocalModelController>(), get(), get()) }
 
@@ -62,6 +63,7 @@ val featureModule: Module = module {
         HomeViewModel(
             get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
             aiStatus = get(), localModels = getOrNull<LocalModelController>(), localTime = get(), clock = get(),
+            spawnDueOccurrences = get(),
         )
     }
     viewModelOf(::BrainDumpViewModel)
@@ -71,12 +73,14 @@ val featureModule: Module = module {
             key = p.get(), tasks = get(), sessions = get(), templates = get(), dumps = get(), aiStatus = get(),
             purchases = get(), settings = get(), localTime = get(), clock = get(), useCases = get(), relay = get(),
             doneLines = get(), externalActions = get(), haptics = get(), appScope = get(), timing = get(),
+            routines = get(), saveRoutine = get(), stopRoutine = get(),
         )
     }
     viewModel { p ->
         FocusViewModel(
             key = p.get(), tasks = get(), sessions = get(), settings = get(), deviceState = get(), clock = get(),
             useCases = get(), caps = get(), relay = get(), appScope = get(), localTime = get(), timing = get(),
+            routines = get(),
         )
     }
     viewModel { p -> DoneMomentViewModel(p.get(), get(), get(), get(), get(), get(), get(), get(), timing = get()) }
@@ -99,4 +103,5 @@ val featureModule: Module = module {
     viewModelOf(::SettingsDataViewModel)
     viewModelOf(::AboutViewModel)
     viewModelOf(::LicencesViewModel)
+    viewModelOf(::RoutinesViewModel)
 }

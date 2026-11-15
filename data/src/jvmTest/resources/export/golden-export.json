@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 1,
+    "schemaVersion": 2,
     "exportedAt": "2026-11-13T10:00:00Z",
     "app": {
         "name": "Hopcrumb",
@@ -22,6 +22,8 @@
             "brainDumpId": "d1",
             "createdAt": "2026-11-13T09:01:00Z",
             "completedAt": null,
+            "routineId": null,
+            "occurrenceDay": null,
             "steps": [
                 {
                     "position": 0,
@@ -54,6 +56,8 @@
             "brainDumpId": null,
             "createdAt": "2026-11-13T09:02:00Z",
             "completedAt": "2026-11-13T09:03:00Z",
+            "routineId": null,
+            "occurrenceDay": null,
             "steps": [
                 {
                     "position": 0,
@@ -83,5 +87,6 @@
     "stats": {
         "tasksCompleted": 1,
         "stepsCompleted": 2
-    }
+    },
+    "routines": []
 }

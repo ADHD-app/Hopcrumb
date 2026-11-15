@@ -13,6 +13,8 @@ import app.hopcrumb.core.domain.model.FocusSessionId
 import app.hopcrumb.core.domain.model.InputMethod
 import app.hopcrumb.core.domain.model.LocalStats
 import app.hopcrumb.core.domain.model.Reminder
+import app.hopcrumb.core.domain.model.Routine
+import app.hopcrumb.core.domain.model.RoutineId
 import app.hopcrumb.core.domain.model.ReminderId
 import app.hopcrumb.core.domain.model.ReminderStatus
 import app.hopcrumb.core.domain.model.Settings
@@ -58,6 +60,21 @@ interface TaskRepository {
     /** Writes the task's whole step list in one transaction, rewriting positions densely from 0. */
     suspend fun replaceSteps(taskId: TaskId, steps: List<Step>)
     suspend fun deleteStep(id: StepId)
+
+    /** The occurrence of [routineId] for local date [day] (docs/plans/ROUTINES.md R2), or null. */
+    suspend fun findOccurrence(routineId: RoutineId, day: Long): Task?
+}
+
+/** Routines (docs/plans/ROUTINES.md R1). Occurrences are ordinary tasks in [TaskRepository]. */
+interface RoutineRepository {
+    /** Routines not stopped, oldest first. */
+    fun observeActive(): Flow<List<Routine>>
+    suspend fun getActive(): List<Routine>
+    suspend fun get(id: RoutineId): Routine?
+    suspend fun upsert(routine: Routine)
+
+    /** Every routine, stopped ones included (export). */
+    suspend fun getAll(): List<Routine>
 }
 
 interface BrainDumpRepository {

@@ -18,6 +18,8 @@ internal object IosStrings {
     val timerEndBody get() = s("notif_timer_end_body", "Keep going or wrap up. Either works.")
     val actionStart get() = s("notif_action_start", "Start")
     val actionLater get() = s("notif_action_later", "Later")
+    val routineBody get() = s("notif_routine_body", "Ready when you are.")
+    fun routineFirst(step: String) = s("notif_routine_first", "First: %@").replace("%@", step)
 
     // Helper download progress, shown by the system while the continued processing task runs (Android: hc_notif_download_*).
     val downloadQueued get() = s("notif_download_queued", "Getting ready to download the helper…")

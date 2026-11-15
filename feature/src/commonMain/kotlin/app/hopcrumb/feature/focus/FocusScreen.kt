@@ -88,6 +88,8 @@ import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.resources.Res
 import app.hopcrumb.core.designsystem.resources.action_cancel
 import app.hopcrumb.core.designsystem.resources.action_more
+import app.hopcrumb.core.designsystem.resources.focus_next_in
+import app.hopcrumb.core.designsystem.resources.focus_next_wait
 import app.hopcrumb.core.designsystem.resources.companion_toggle
 import app.hopcrumb.core.designsystem.resources.focus_add_2
 import app.hopcrumb.core.designsystem.resources.focus_add_2_cd
@@ -289,6 +291,15 @@ private fun StepContent(state: FocusUiState, onEvent: (FocusEvent) -> Unit) {
                 }
                 .testTag("focus_timer"),
         )
+        // Routine mode (docs/plans/ROUTINES.md R10): a quiet countdown with Wait. Text only, so reduced motion needs nothing.
+        state.autoAdvanceIn?.let { seconds ->
+            NoticeCard(
+                text = stringResource(Res.string.focus_next_in, seconds.toString()),
+                tag = "focus_auto_advance",
+                actionLabel = stringResource(Res.string.focus_next_wait),
+                onAction = { onEvent(FocusEvent.CancelAutoAdvance) },
+            )
+        }
         AnimatedVisibility(
             visible = state.overtime,
             enter = fadeIn(motionTween(Motion.MEDIUM)) + expandVertically(motionTween(Motion.MEDIUM)),

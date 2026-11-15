@@ -32,6 +32,10 @@ import app.hopcrumb.data.db.toEntity
 import app.hopcrumb.data.db.toUserEntity
 import app.hopcrumb.data.repository.StatsWriter
 import kotlinx.coroutines.CoroutineDispatcher
+import app.hopcrumb.core.domain.model.RecurrenceRule
+import app.hopcrumb.core.domain.model.Routine
+import app.hopcrumb.core.domain.model.RoutineId
+import app.hopcrumb.core.domain.model.RoutineStep
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -97,6 +101,26 @@ class DataImporter internal constructor(
             dumpsAdded++
         }
 
+        // v2: routines first, so occurrences can keep their link. Added by id; never replaces one already here.
+        val routineDao = db.routineDao()
+        val routineIds = routineDao.getAll().mapTo(mutableSetOf()) { it.id }
+        for (r in doc.routines) {
+            val title = TaskRules.cleanTitle(r.title)
+            if (title.isEmpty() || r.id.isBlank() || r.id in routineIds) continue
+            val rule = runCatching { RecurrenceRule(r.days, r.everyWeeks, r.startDay) }.getOrNull() ?: continue
+            val steps = r.steps.mapNotNull { s ->
+                StepRules.cleanText(s.text)?.let { RoutineStep(it, StepRules.clampEstimate(s.estimateMin), enumOr(s.source, StepSource.MANUAL)) }
+            }.take(TaskRules.MAX_STEPS)
+            val at = epochMs(r.createdAt, now)
+            val routine = Routine(
+                id = RoutineId(r.id), title = title, notes = r.notes?.trim()?.take(TaskRules.MAX_NOTES_CHARS)?.ifEmpty { null },
+                steps = steps, rule = rule, reminderMinute = r.reminderMinute?.takeIf { it in 0 until 24 * 60 },
+                autoAdvance = r.autoAdvance, createdAt = at, updatedAt = at, archivedAt = if (r.stopped) now else null,
+            )
+            routineDao.upsert(routine.toEntity())
+            routineIds += r.id
+        }
+
         val taskIds = taskDao.getAll().mapTo(mutableSetOf()) { it.id }
         var tasksAdded = 0
         var tasksDone = 0
@@ -123,7 +147,16 @@ class DataImporter internal constructor(
                 lastTouchedAt = touched,
                 completedAt = completedAt,
                 archivedAt = if (status == TaskStatus.ARCHIVED) touched else null,
-            )
+            ).let { base ->
+                // Keep the occurrence link only when its routine is here and that day has no occurrence yet.
+                val routineId = t.routineId?.takeIf { it in routineIds }
+                val day = t.occurrenceDay
+                if (routineId != null && day != null && taskDao.findOccurrence(routineId, day) == null) {
+                    base.copy(routineId = RoutineId(routineId), occurrenceDay = day)
+                } else {
+                    base
+                }
+            }
             taskDao.upsert(task.toEntity())
             val steps = t.steps.sortedBy { it.position }
                 .mapNotNull { s -> StepRules.cleanText(s.text)?.let { text -> s to text } }

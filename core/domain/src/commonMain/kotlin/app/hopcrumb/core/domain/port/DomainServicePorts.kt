@@ -106,4 +106,22 @@ interface LocalTimeCalculator {
 
     /** The phone's clock setting, for "done around 16:35" vs "4:35 PM" (docs/plans/TIME_BLINDNESS.md D7). */
     fun is24HourClock(): Boolean = true
+
+    /**
+     * The local date of [at] as days since 1970-01-01 (docs/plans/ROUTINES.md R2). Derived from [minuteOfDay], so every
+     * implementation agrees with it: the UTC offset is the difference between local and UTC minute of day, folded into
+     * the real range of offsets (−12 h … +14 h).
+     */
+    fun epochDay(at: EpochMs): Long {
+        val utcMinute = (at.mod(DAY_MS) / MINUTE_MS).toInt()
+        var offset = minuteOfDay(at) - utcMinute
+        if (offset > 14 * 60) offset -= 24 * 60
+        if (offset < -12 * 60) offset += 24 * 60
+        return (at + offset * MINUTE_MS).floorDiv(DAY_MS)
+    }
+
+    private companion object {
+        const val MINUTE_MS = 60_000L
+        const val DAY_MS = 86_400_000L
+    }
 }

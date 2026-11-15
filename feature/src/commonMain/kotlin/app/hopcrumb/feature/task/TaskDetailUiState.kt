@@ -97,6 +97,10 @@ enum class TaskSnackbarKind {
     TASK_DONE,
 }
 
+/** The routine a task repeats with; [clock] is the reminder time already formatted. */
+@Immutable
+data class RoutineLabel(val days: Int, val everyWeeks: Int, val clock: String?)
+
 /** One snackbar; a new [id] shows a new bar. */
 @Immutable
 data class TaskSnackbar(
@@ -113,6 +117,12 @@ data class TaskSnackbar(
 @Immutable
 data class TaskDetailUiState(
     val taskId: TaskId,
+    /** "Repeats: Weekdays · at 7:30" for a routine's occurrence (docs/plans/ROUTINES.md R3); null for a one-off task. */
+    val repeats: RoutineLabel? = null,
+    /** "Repeat…" is offered (routines are available and the task has steps). */
+    val canRepeat: Boolean = false,
+    /** The Repeat sheet while it is open. */
+    val repeatSheet: app.hopcrumb.feature.routines.RepeatSheetUiState? = null,
     val mode: TaskDetailMode = TaskDetailMode.LOADING,
     val title: String = "",
     val notes: String = "",
@@ -227,6 +237,12 @@ sealed interface TaskDetailEvent {
     data object SaveAsTemplate : TaskDetailEvent
     data object MarkTaskDone : TaskDetailEvent
     data object LetGo : TaskDetailEvent
+
+    /** Overflow → "Repeat…" (docs/plans/ROUTINES.md R3). */
+    data object OpenRepeat : TaskDetailEvent
+
+    /** Actions inside the Repeat sheet. */
+    data class Repeat(val event: app.hopcrumb.feature.routines.RepeatEvent) : TaskDetailEvent
     data object ReportSteps : TaskDetailEvent
 
     // Sheets

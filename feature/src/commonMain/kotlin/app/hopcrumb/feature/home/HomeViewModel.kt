@@ -76,6 +76,8 @@ class HomeViewModel(
     /** "Done around …" on the Now card (docs/plans/TIME_BLINDNESS.md); null leaves it out. */
     private val localTime: LocalTimeCalculator? = null,
     private val clock: Clock? = null,
+    /** Today's routine occurrences, made when Home shows (the date may have changed while away). */
+    private val spawnDueOccurrences: app.hopcrumb.core.domain.usecase.SpawnDueOccurrences? = null,
 ) : ViewModel() {
     private var lastModel: HomeModel? = null
     private var tickJob: Job? = null
@@ -88,6 +90,7 @@ class HomeViewModel(
 
     /** Home is visible: keep "done around …" on the clock (AC-V2-2-3). */
     fun onStart() {
+        spawnDueOccurrences?.let { spawn -> viewModelScope.launch { runCatching { spawn() } } }
         tickJob?.cancel()
         tickJob = viewModelScope.launch {
             while (true) {
@@ -172,6 +175,7 @@ class HomeViewModel(
             HomeEvent.BrainDump, HomeEvent.BrainDumpByVoice, HomeEvent.OpenUnfinishedDump, HomeEvent.TryExample ->
                 nav.send(NavAction.Push(BrainDump))
             HomeEvent.OpenSettings -> nav.send(NavAction.Push(SettingsHome))
+            HomeEvent.OpenRoutines -> nav.send(NavAction.Push(app.hopcrumb.feature.navigation.Routines))
             is HomeEvent.OpenTask -> nav.send(NavAction.Push(TaskDetail(event.taskId.value)))
             is HomeEvent.Continue -> {
                 // F1 sits on T1 so Back / "End for now" lands on the task (plan §7.3).
@@ -298,6 +302,8 @@ internal fun HomeUiState.apply(model: HomeModel, finishOf: (Int?) -> FinishLine?
     loadError = false,
     hasUnfinishedDump = model.unfinishedDump != null,
     now = model.now?.let { HomeNowItem(it.toUi(showPaused = false), it.nextStep?.text, finishOf(it.finishMinutes)) },
+    todaysRoutines = model.todaysRoutines.map { it.toUi(showPaused = true) },
+    routinesDoneToday = model.routinesDoneToday,
     ready = model.ready.map { it.toUi(showPaused = true) },
     toBreakDown = model.toBreakDown.map { it.toUi(showPaused = false) },
     resting = model.resting.map { it.toUi(showPaused = false) },

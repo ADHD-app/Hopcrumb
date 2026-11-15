@@ -9,7 +9,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The JSON export (plan §5.5, `schemaVersion: 1`) must match `resources/export/golden-export.json` byte for byte. */
+/** The JSON export (plan §5.5, `schemaVersion: 2`) must match `resources/export/golden-export.json` byte for byte. */
 class ExportJsonGoldenTest {
     private val t = TestDb()
     private val root = tempDir()

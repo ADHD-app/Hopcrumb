@@ -49,6 +49,9 @@ internal object IosNotificationIds {
     const val CATEGORY_NUDGE = "hopcrumb.nudge"
     const val CATEGORY_CHECK_IN = "hopcrumb.checkin"
     const val CATEGORY_TIMER_END = "hopcrumb.timer_end"
+
+    /** A routine's reminder (docs/plans/ROUTINES.md R5): Start only; the occurrence is made when it is opened. */
+    const val CATEGORY_ROUTINE = "hopcrumb.routine"
     const val ACTION_START = "hopcrumb.start"
     const val ACTION_LATER = "hopcrumb.later"
     const val TIMER_END_REQUEST = "hopcrumb.focus.timer_end"
@@ -115,6 +118,12 @@ class IosNotificationScheduler(
                 content.setCategoryIdentifier(IosNotificationIds.CATEGORY_NUDGE)
                 timeInterval(reminder.fireAt)
             }
+            ReminderKind.ROUTINE -> {
+                content.setTitle(title)
+                content.setBody(if (body.isBlank()) IosStrings.routineBody else IosStrings.routineFirst(body))
+                content.setCategoryIdentifier(IosNotificationIds.CATEGORY_ROUTINE)
+                timeInterval(reminder.fireAt)
+            }
             ReminderKind.DAILY_CHECK_IN -> {
                 content.setTitle(IosStrings.checkInTitle)
                 content.setBody(IosStrings.checkInBody)
@@ -166,6 +175,10 @@ class IosNotificationScheduler(
                 ),
                 UNNotificationCategory.categoryWithIdentifier(
                     IosNotificationIds.CATEGORY_CHECK_IN, emptyList<UNNotificationAction>(), emptyList<String>(),
+                    UNNotificationCategoryOptionCustomDismissAction,
+                ),
+                UNNotificationCategory.categoryWithIdentifier(
+                    IosNotificationIds.CATEGORY_ROUTINE, listOf(start), emptyList<String>(),
                     UNNotificationCategoryOptionCustomDismissAction,
                 ),
                 UNNotificationCategory.categoryWithIdentifier(

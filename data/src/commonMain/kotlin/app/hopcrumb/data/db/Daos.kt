@@ -62,6 +62,31 @@ interface TaskDao {
 
     @Query("DELETE FROM task WHERE id = :id")
     suspend fun delete(id: String)
+
+    /** Plain insert (no upsert fallback), for constraint tests. */
+    @androidx.room3.Insert
+    suspend fun insertForTest(task: TaskEntity)
+
+    @Query("SELECT * FROM task WHERE routine_id = :routineId AND occurrence_day = :day LIMIT 1")
+    suspend fun findOccurrence(routineId: String, day: Long): TaskEntity?
+}
+
+@Dao
+interface RoutineDao {
+    @Query("SELECT * FROM routine WHERE archived_at IS NULL ORDER BY created_at ASC")
+    fun observeActive(): Flow<List<RoutineEntity>>
+
+    @Query("SELECT * FROM routine WHERE archived_at IS NULL ORDER BY created_at ASC")
+    suspend fun getActive(): List<RoutineEntity>
+
+    @Query("SELECT * FROM routine ORDER BY created_at ASC")
+    suspend fun getAll(): List<RoutineEntity>
+
+    @Query("SELECT * FROM routine WHERE id = :id")
+    suspend fun get(id: String): RoutineEntity?
+
+    @Upsert
+    suspend fun upsert(routine: RoutineEntity)
 }
 
 @Dao

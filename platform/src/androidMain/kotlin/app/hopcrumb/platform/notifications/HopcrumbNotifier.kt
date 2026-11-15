@@ -44,6 +44,16 @@ class HopcrumbNotifier(context: Context) {
                     .addAction(0, context.getString(R.string.hc_notif_action_start), start)
                     .addAction(0, context.getString(R.string.hc_notif_action_later), NotificationIntents.later(context, id))
             }
+            is ReminderContent.Routine -> {
+                val start = NotificationIntents.openApp(context, LaunchTarget.Focus(content.taskId), id)
+                builder.setContentTitle(content.title)
+                    .setContentText(
+                        content.firstStep?.let { context.getString(R.string.hc_notif_routine_first, it) }
+                            ?: context.getString(R.string.hc_notif_routine_body),
+                    )
+                    .setContentIntent(start)
+                    .addAction(0, context.getString(R.string.hc_notif_action_start), start)
+            }
             is ReminderContent.CheckIn -> {
                 builder.setContentTitle(context.getString(R.string.hc_notif_checkin_title))
                     .setContentText(context.getString(R.string.hc_notif_checkin_body))

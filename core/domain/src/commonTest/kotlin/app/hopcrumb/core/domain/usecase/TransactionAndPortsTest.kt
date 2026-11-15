@@ -122,7 +122,7 @@ class TransactionAndPortsTest {
             override suspend fun writeJson(snapshot: ExportSnapshot) = "j".also { calls += it }
             override suspend fun writeMarkdown(snapshot: ExportSnapshot) = "m".also { calls += it }
         }
-        val export = ExportData(d.tasks, d.dumps, d.templates, d.stats, writer, d.clock)
+        val export = ExportData(d.tasks, d.dumps, d.templates, d.stats, writer, d.clock, d.routines)
         assertEquals("m", export.writeFile(ExportFileFormat.MARKDOWN))
         assertEquals(listOf("m"), calls)
     }

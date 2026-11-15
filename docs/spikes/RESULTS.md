@@ -458,3 +458,22 @@ Debug build, free team AF97PVM7U3, iOS 26, task "reply to Sam about Saturday" (2
 | Existing e2e (settings, focus controls, smoke) | 8 of 8 pass | |
 | Learned estimates ("≈ you") | Needs 8 finished steps; covered by unit, VM and screen tests, not by hand | |
 
+
+## v2 features 3–5 device pass (2026-11-16)
+
+Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
+
+- **Room v1 → v2 migration**: the existing Pixel database opened as v2 on install; the app started normally. iPhone:
+  installed over the previous build, launched, and kept running with the `HopcrumbWidgets` extension (now also
+  holding the Brain dump control).
+- **Focus companion (Pixel)**: overflow → "Work with me" shows the bird (pecking) beside "Step 1 of 5" with the
+  start line "I've got my crumb. You've got your step." in a speech bubble; the step text and timer stay clear.
+  "End for now" → T1 snackbar "Nice. I'll keep your spot."
+- **Routines (Pixel)**: Routines screen lists the four starters; adding Morning puts "Today's routines · Morning ·
+  0 of 5 · about 23 min left" on Home; T1 shows "Repeats: Every day" and "Done around …"; Start opens Focus.
+- **Share to Hopcrumb (Pixel)**: `ACTION_SEND` text/plain "buy stamps" opened Brain dump with the text in the field
+  and "Draft saved"; nothing was sorted.
+- **Not checked by hand**: placing the widgets and the Quick Settings tile (they change the launcher and the shade,
+  which stay the owner's), the iOS Control Center control and Siri phrase, a routine reminder firing, check-in
+  timing over 10 real minutes, auto-advance on the device. Unit, ViewModel and data tests cover them.
+- Checks: `check-privacy.sh` OK (10 permissions, no WorkManager), `check-16kb.sh` OK, iOS device build OK.

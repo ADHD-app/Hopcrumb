@@ -83,6 +83,7 @@ val dataModule: Module = module {
     single<BrainDumpRepository> { RoomBrainDumpRepository(get()) }
     single<FocusSessionRepository> { RoomFocusSessionRepository(get()) }
     single<TimingRepository> { RoomTimingRepository(get()) }
+    single<app.hopcrumb.core.domain.port.RoutineRepository> { app.hopcrumb.data.repository.RoomRoutineRepository(get()) }
     single<ReminderRepository> { RoomReminderRepository(get()) }
     single<TemplateRepository> { MergedTemplateRepository(get()) }
     single<StatsRepository> { RoomStatsRepository(get(), get(), get()) }

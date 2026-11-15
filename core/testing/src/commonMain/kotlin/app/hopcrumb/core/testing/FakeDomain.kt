@@ -114,10 +114,18 @@ class FakeDomain(
     val reconcileReminders by lazy { ReconcileReminders(reminders, planner, clock) }
     val planDailyCheckIn by lazy { PlanDailyCheckIn(settings, reminders, scheduler, planner, clock) }
     val observeHome by lazy { ObserveHome(tasks, dumps, reminders, localTime, clock, observeTiming) }
+    val routines = InMemoryRoutineRepository(db)
+    val planRoutineReminders by lazy { app.hopcrumb.core.domain.usecase.PlanRoutineReminders(routines, tasks, reminders, scheduler, clock, localTime) }
+    val spawnDueOccurrences by lazy { app.hopcrumb.core.domain.usecase.SpawnDueOccurrences(tasks, routines, tx, clock, localTime, ids) }
+    val saveRoutine by lazy { app.hopcrumb.core.domain.usecase.SaveRoutine(tasks, routines, tx, clock, localTime, ids, planRoutineReminders) }
+    val stopRoutine by lazy { app.hopcrumb.core.domain.usecase.StopRoutine(routines, clock, planRoutineReminders) }
+    val addStarterRoutine by lazy {
+        app.hopcrumb.core.domain.usecase.AddStarterRoutine(routines, spawnDueOccurrences, clock, localTime, ids, planRoutineReminders)
+    }
     val observeNextStep by lazy { app.hopcrumb.core.domain.usecase.ObserveNextStep(observeHome, tasks) }
     val widgetDone by lazy { app.hopcrumb.core.domain.usecase.WidgetDone(tasks, sessions, toggleStepDone, focusRemoteControl) }
     val addToDumpDraft by lazy { app.hopcrumb.core.domain.usecase.AddToDumpDraft(dumps, saveDumpDraft) }
-    val exportData by lazy { ExportData(tasks, dumps, templates, stats, exportWriter, clock) }
+    val exportData by lazy { ExportData(tasks, dumps, templates, stats, exportWriter, clock, routines) }
     val deleteAllData by lazy { DeleteAllData(eraser, scheduler, timerSurface) }
     val saveAsTemplate by lazy { SaveAsTemplate(tasks, templates, purchases, clock, ids) }
     val matchTemplate by lazy { MatchTemplate(templates, purchases) }

@@ -122,6 +122,12 @@ fun HomeScreen(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modif
                 titleStyle = MaterialTheme.typography.headlineSmall,
             ) {
                 CircleIconButton(
+                    icon = HopcrumbIcons.Schedule,
+                    contentDescription = stringResource(Res.string.routines_open_cd),
+                    onClick = { onEvent(HomeEvent.OpenRoutines) },
+                    modifier = Modifier.testTag("home_routines_button"),
+                )
+                CircleIconButton(
                     icon = HopcrumbIcons.Settings,
                     contentDescription = stringResource(Res.string.action_settings),
                     onClick = { onEvent(HomeEvent.OpenSettings) },
@@ -251,6 +257,27 @@ private fun LazyListScope.homeContent(state: HomeUiState, onEvent: (HomeEvent) -
         rowIndex += items.size
     }
 
+    // "Today's routines" (docs/plans/ROUTINES.md R7): above Ready, only on days a routine is due; one quiet line
+    // once all of today's are done. Never a missed count.
+    if (state.todaysRoutines.isNotEmpty() || state.routinesDoneToday > 0) {
+        item(key = "routines_header") {
+            SectionHeader(
+                text = stringResource(Res.string.home_section_routines),
+                modifier = Modifier.padding(top = Spacing.sm).testTag("home_section_routines"),
+            )
+        }
+        if (state.todaysRoutines.isEmpty()) {
+            item(key = "routines_done") {
+                Paragraph(
+                    stringResource(Res.string.home_routines_done),
+                    muted = true,
+                    modifier = Modifier.padding(horizontal = Spacing.screenGutter).testTag("home_routines_done"),
+                )
+            }
+        } else {
+            section(state.todaysRoutines, HomeSection.ROUTINES)
+        }
+    }
     if (state.ready.isNotEmpty()) {
         item(key = "ready_header") {
             SectionHeader(
@@ -521,7 +548,7 @@ private fun TaskRow(item: HomeTaskItem, section: HomeSection, index: Int, onEven
                         MiniTrail(item)
                         Text(meta, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    if (section == HomeSection.READY) TimeLeftBar(item.doneFraction, Modifier.padding(end = Spacing.md))
+                    if (section == HomeSection.READY || section == HomeSection.ROUTINES) TimeLeftBar(item.doneFraction, Modifier.padding(end = Spacing.md))
                 }
                 when (section) {
                     HomeSection.TO_BREAK_DOWN -> SecondaryButton(

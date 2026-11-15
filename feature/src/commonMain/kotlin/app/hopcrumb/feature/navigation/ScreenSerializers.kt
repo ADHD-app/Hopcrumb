@@ -27,5 +27,6 @@ val screenSerializersModule: SerializersModule = SerializersModule {
         subclass(About::class)
         subclass(Licences::class)
         subclass(EvalRunner::class)
+        subclass(Routines::class)
     }
 }

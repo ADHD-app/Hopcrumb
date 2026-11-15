@@ -102,6 +102,9 @@ class InMemoryTaskRepository(val db: InMemoryDatabase = InMemoryDatabase()) : Ta
         db.steps.update { m -> m.filterValues { it.taskId != taskId } + dense.associateBy { it.id } }
     }
 
+    override suspend fun findOccurrence(routineId: app.hopcrumb.core.domain.model.RoutineId, day: Long): Task? =
+        db.tasks.value.values.firstOrNull { it.routineId == routineId && it.occurrenceDay == day }
+
     override suspend fun deleteStep(id: StepId) {
         db.countWrite("step")
         val removed = db.steps.value[id] ?: return
@@ -293,5 +296,20 @@ class FakeDataEraser(
         calls++
         db.clear(db.stats.value.firstUseAt)
         deviceState?.resetKeepingDeviceFacts()
+    }
+}
+
+/** In-memory [app.hopcrumb.core.domain.port.RoutineRepository] (docs/plans/ROUTINES.md). */
+class InMemoryRoutineRepository(val db: InMemoryDatabase = InMemoryDatabase()) : app.hopcrumb.core.domain.port.RoutineRepository {
+    override fun observeActive(): Flow<List<app.hopcrumb.core.domain.model.Routine>> =
+        db.routines.map { m -> m.values.filter { it.archivedAt == null }.sortedBy { it.createdAt } }.distinctUntilChanged()
+
+    override suspend fun getActive() = db.routines.value.values.filter { it.archivedAt == null }.sortedBy { it.createdAt }
+    override suspend fun get(id: app.hopcrumb.core.domain.model.RoutineId) = db.routines.value[id]
+    override suspend fun getAll() = db.routines.value.values.sortedBy { it.createdAt }
+
+    override suspend fun upsert(routine: app.hopcrumb.core.domain.model.Routine) {
+        db.countWrite("routine")
+        db.routines.update { it + (routine.id to routine) }
     }
 }

@@ -59,6 +59,7 @@ class KoinVerifyTest {
         TaskRepository::class, BrainDumpRepository::class, FocusSessionRepository::class, ReminderRepository::class,
         TemplateRepository::class, SettingsRepository::class, StatsRepository::class, TransactionRunner::class,
         DeviceStateRepository::class, ExportWriter::class, ImportReader::class, TimingRepository::class, DataEraser::class,
+        app.hopcrumb.core.domain.port.RoutineRepository::class,
         // :ai:core (and the optional LOCAL tier)
         StepWriter::class, AiStatusRepository::class, SafetyCheck::class, DumpSplitter::class, LocalModelController::class,
         // :platform

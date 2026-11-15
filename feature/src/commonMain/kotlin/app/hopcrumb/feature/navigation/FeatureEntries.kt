@@ -69,6 +69,7 @@ fun EntryProviderScope<NavKey>.featureEntries(onNavigate: (NavAction) -> Unit) {
     entry<SettingsData> { SettingsDataRoute(onNavigate) }
     entry<About> { AboutRoute(onNavigate) }
     entry<Licences> { LicencesRoute(onNavigate) }
+    entry<Routines> { RoutinesRoute(onNavigate) }
     entry<EvalRunner> { EvalRunnerScreen(onBack = { onNavigate(NavAction.Back) }) }
 }
 
@@ -219,6 +220,13 @@ internal fun LicencesRoute(onNavigate: (NavAction) -> Unit, vm: LicencesViewMode
     CollectNavigation(vm.navigation, onNavigate)
     val state by vm.uiState.collectAsStateWithLifecycle()
     LicencesScreen(state, vm::onEvent)
+}
+
+@Composable
+internal fun RoutinesRoute(onNavigate: (NavAction) -> Unit, vm: app.hopcrumb.feature.routines.RoutinesViewModel = koinViewModel()) {
+    CollectNavigation(vm.navigation, onNavigate)
+    val state by vm.uiState.collectAsStateWithLifecycle()
+    app.hopcrumb.feature.routines.RoutinesScreen(state, vm::onEvent)
 }
 
 /** R1, hosted by H1 and T1 (plan §7.3). One ViewModel per task inside the host entry's store. */

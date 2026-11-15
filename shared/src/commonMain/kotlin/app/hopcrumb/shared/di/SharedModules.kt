@@ -20,6 +20,11 @@ import app.hopcrumb.core.domain.usecase.FocusRemoteControl
 import app.hopcrumb.core.domain.usecase.AddToDumpDraft
 import app.hopcrumb.core.domain.usecase.ObserveNextStep
 import app.hopcrumb.core.domain.usecase.WidgetDone
+import app.hopcrumb.core.domain.usecase.AddStarterRoutine
+import app.hopcrumb.core.domain.usecase.PlanRoutineReminders
+import app.hopcrumb.core.domain.usecase.SaveRoutine
+import app.hopcrumb.core.domain.usecase.SpawnDueOccurrences
+import app.hopcrumb.core.domain.usecase.StopRoutine
 import app.hopcrumb.core.domain.usecase.GetStuckNudge
 import app.hopcrumb.core.domain.usecase.HandleReminderEvent
 import app.hopcrumb.core.domain.usecase.LetGoTask
@@ -122,4 +127,10 @@ val useCaseModule: Module = module {
     // One instance: its lock makes a double tap on a widget complete one step (AC-V2-4-2).
     singleOf(::WidgetDone)
     factoryOf(::AddToDumpDraft)
+    // Routines (docs/plans/ROUTINES.md). One spawner: its lock keeps one occurrence per routine and day.
+    singleOf(::SpawnDueOccurrences)
+    factoryOf(::PlanRoutineReminders)
+    factoryOf(::SaveRoutine)
+    factoryOf(::StopRoutine)
+    factoryOf(::AddStarterRoutine)
 }

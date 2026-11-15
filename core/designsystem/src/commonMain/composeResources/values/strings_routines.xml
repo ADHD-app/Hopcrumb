@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Routines and repeats (docs/plans/ROUTINES.md). Never "missed", "streak" or "overdue". -->
+    <string name="routines_title">Routines</string>
+    <string name="routines_open_cd">Routines</string>
+    <string name="routines_yours">Your routines</string>
+    <string name="routines_none">No routines yet. Add a starter below, or open any task and choose Repeat.</string>
+    <string name="routines_starters">Starter routines</string>
+    <string name="routines_starters_sub">Free and yours to change. Each one is a few tiny steps.</string>
+    <string name="routines_add">Add</string>
+    <string name="routines_stop">Stop repeating</string>
+    <string name="routines_steps">%1$s steps</string>
+    <string name="routines_added">Added. It shows on Home on the days it repeats.</string>
+
+    <string name="routine_every_day">Every day</string>
+    <string name="routine_weekdays">Weekdays</string>
+    <string name="routine_weekend">Weekends</string>
+    <string name="routine_every_weeks">every %1$s weeks</string>
+    <string name="routine_at">at %1$s</string>
+    <string name="routine_day_1">Mon</string>
+    <string name="routine_day_2">Tue</string>
+    <string name="routine_day_3">Wed</string>
+    <string name="routine_day_4">Thu</string>
+    <string name="routine_day_5">Fri</string>
+    <string name="routine_day_6">Sat</string>
+    <string name="routine_day_7">Sun</string>
+    <string name="routine_repeats">Repeats: %1$s</string>
+
+    <!-- T1 overflow and the Repeat sheet (R3). -->
+    <string name="repeat_menu">Repeat…</string>
+    <string name="repeat_title">Repeat this task</string>
+    <string name="repeat_sub">A fresh copy shows up on the days you pick. If one is not done, it simply rests.</string>
+    <string name="repeat_days">On these days</string>
+    <string name="repeat_every_week">Every week</string>
+    <string name="repeat_every_n_weeks">Every %1$s weeks</string>
+    <string name="repeat_how_often">How often</string>
+    <string name="repeat_reminder">Remind me</string>
+    <string name="repeat_reminder_sub">One gentle notification on those days.</string>
+    <string name="repeat_reminder_at">At %1$s. Tap to change.</string>
+    <string name="repeat_auto_advance">Start the next step by itself</string>
+    <string name="repeat_auto_advance_sub">When a step's time is up, the next one starts after 3 seconds. Off: Done is always your tap.</string>
+    <string name="repeat_save">Save</string>
+    <string name="repeat_saved_note">Saving also keeps these steps for the next copies.</string>
+    <string name="repeat_stop">Stop repeating</string>
+
+    <!-- H1 "Today's routines" (R7). -->
+    <string name="home_section_routines">Today's routines</string>
+    <string name="home_routines_done">Today's routines are done.</string>
+
+    <!-- F1 routine mode (R10). -->
+    <string name="focus_next_in">Next step in %1$s…</string>
+    <string name="focus_next_wait">Wait</string>
+</resources>

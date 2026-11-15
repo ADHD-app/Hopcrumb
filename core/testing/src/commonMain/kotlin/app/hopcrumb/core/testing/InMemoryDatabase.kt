@@ -32,6 +32,7 @@ class InMemoryDatabase(firstUseAt: EpochMs = 0L) {
     val sessions = MutableStateFlow<Map<FocusSessionId, FocusSession>>(emptyMap())
     val reminders = MutableStateFlow<Map<ReminderId, Reminder>>(emptyMap())
     val userTemplates = MutableStateFlow<Map<TemplateId, Template>>(emptyMap())
+    val routines = MutableStateFlow<Map<app.hopcrumb.core.domain.model.RoutineId, app.hopcrumb.core.domain.model.Routine>>(emptyMap())
     val settings = MutableStateFlow(Settings())
     val stats = MutableStateFlow(emptyStats(firstUseAt))
 
@@ -55,6 +56,7 @@ class InMemoryDatabase(firstUseAt: EpochMs = 0L) {
     /** Wipes everything except what "Delete all my data" keeps (nothing here: purchases and models live elsewhere). */
     fun clear(firstUseAt: EpochMs = 0L) {
         tasks.value = emptyMap()
+        routines.value = emptyMap()
         statusBeforeArchive.value = emptyMap()
         steps.value = emptyMap()
         dumps.value = emptyMap()

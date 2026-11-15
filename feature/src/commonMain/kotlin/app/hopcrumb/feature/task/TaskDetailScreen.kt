@@ -126,6 +126,9 @@ fun TaskDetailScreen(
     state.templatePicker?.let { picker ->
         TemplatePickerSheet(picker, onEvent = { onEvent(TaskDetailEvent.TemplatePicker(it)) })
     }
+    state.repeatSheet?.let { sheet ->
+        app.hopcrumb.feature.routines.RepeatSheet(sheet, onEvent = { onEvent(TaskDetailEvent.Repeat(it)) })
+    }
     state.estimatePicker?.let { picker ->
         EstimatePickerSheet(picker, onEvent = { onEvent(TaskDetailEvent.EstimatePicker(it)) })
     }
@@ -181,6 +184,7 @@ private fun overflowEntries(
     if (hasSteps && state.mode == TaskDetailMode.HAS_STEPS) {
         add(Triple("save_template", Res.string.task_menu_save_template, TaskDetailEvent.SaveAsTemplate))
     }
+    if (state.canRepeat) add(Triple("repeat", Res.string.repeat_menu, TaskDetailEvent.OpenRepeat))
     add(Triple("mark_done", Res.string.task_menu_mark_done, TaskDetailEvent.MarkTaskDone))
     add(Triple("let_go", Res.string.task_menu_let_go, TaskDetailEvent.LetGo))
     if (state.isAiWritten && hasSteps) add(Triple("report", Res.string.task_menu_report, TaskDetailEvent.ReportSteps))
@@ -411,6 +415,14 @@ private fun HeaderProgress(state: TaskDetailUiState) {
                     .testTag("task_total_time"),
             )
         }
+    }
+    state.repeats?.let { r ->
+        Text(
+            text = stringResource(Res.string.routine_repeats, app.hopcrumb.feature.routines.routineSummary(r.days, r.everyWeeks, r.clock)),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Spacing.xs).testTag("task_repeats_line"),
+        )
     }
     // "Done around 4:35": no colour change, never "late" (AC-V2-2-4).
     if (state.hasStepToDo) {

@@ -117,6 +117,8 @@ class FocusViewModel(
     private val appScope: AppScope,
     private val localTime: LocalTimeCalculator,
     timing: ObserveTiming,
+    /** Routine mode (docs/plans/ROUTINES.md R10); null: never auto-advance. */
+    routines: app.hopcrumb.core.domain.port.RoutineRepository? = null,
 ) : ViewModel() {
     private val taskId = TaskId(key.taskId)
     private val nav = NavEffects()
@@ -126,6 +128,15 @@ class FocusViewModel(
     private val local = MutableStateFlow(Local())
     private val settingsState: StateFlow<Settings> = settings.settings.stateIn(viewModelScope, SharingStarted.Eagerly, Settings())
     private val factors: StateFlow<TimingFactors> = timing().stateIn(viewModelScope, SharingStarted.Eagerly, TimingFactors.NONE)
+
+    /** Auto-advance is on for this task's routine (AC-V2-5-4: off unless the user turned it on). */
+    private val autoAdvance: StateFlow<Boolean> = if (routines == null) {
+        MutableStateFlow(false)
+    } else {
+        combine(tasks.observeTask(taskId), routines.observeActive()) { task, active ->
+            active.firstOrNull { it.id == task?.routineId }?.autoAdvance == true
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    }
 
     private val data = combine(
         tasks.observeTask(taskId),
@@ -245,6 +256,7 @@ class FocusViewModel(
                 localTime.finishLine(t, EstimateAdjuster.remainingMinutes(steps, f, current.id, snapshot.remainingSec))
             },
             companion = if (s.companionDefault && current != null) companion(session, l, t, s, snapshot?.running == true) else null,
+            autoAdvanceIn = l.autoAdvanceAt?.let { ((it - t + 999) / 1000).toInt().coerceIn(1, AUTO_ADVANCE_SEC) },
         )
     }
 
@@ -300,6 +312,7 @@ class FocusViewModel(
         val previous = lastRemaining
         lastRemaining = remaining
         if (uiState.value.running && previous != null && previous >= 0 && remaining < 0) timerEnded()
+        local.value.autoAdvanceAt?.let { at -> if (clock.nowMs() >= at) autoAdvanceNow() }
         if (uiState.value.running && previous != null) timeCues(previous, remaining, uiState.value.totalSeconds)
         companionTick()
     }
@@ -336,6 +349,15 @@ class FocusViewModel(
         val s = settingsState.value
         if (s.timerSound) caps.sound.playTimerEnd()
         if (s.haptics) caps.haptics.tick()
+        // Routine mode with auto-advance: "Next step in 3…", then Done, unless the user taps Wait or changes the timer.
+        if (autoAdvance.value && !local.value.acknowledging) {
+            local.update { it.copy(autoAdvanceAt = clock.nowMs() + AUTO_ADVANCE_SEC * 1000L) }
+        }
+    }
+
+    private fun autoAdvanceNow() {
+        local.update { it.copy(autoAdvanceAt = null) }
+        if (uiState.value.stepId != null && local.value.editingText == null && local.value.stuck == null) onEvent(FocusEvent.Done)
     }
 
     private fun updateKeepScreenOn() {
@@ -379,6 +401,10 @@ class FocusViewModel(
     // ── Events ────────────────────────────────────────────────────────────────────────────────────
 
     fun onEvent(event: FocusEvent) {
+        // Any other choice on the step cancels a pending auto-advance (R10).
+        if (event !is FocusEvent.Done && event !is FocusEvent.DoneAcknowledged && local.value.autoAdvanceAt != null) {
+            local.update { it.copy(autoAdvanceAt = null) }
+        }
         when (event) {
             FocusEvent.Done -> op {
                 if (local.value.acknowledging) return@op
@@ -415,6 +441,7 @@ class FocusViewModel(
                 finishTask(summary)
             }
             is CompanionEvent -> onCompanion(event)
+            FocusEvent.CancelAutoAdvance -> Unit
             is FocusEvent.PermissionAllow -> op { permissionAllow(event.card) }
             is FocusEvent.PermissionDismiss -> op { permissionDismiss(event.card) }
             StuckSheetEvent.TwoMinutesOnly -> {
@@ -619,6 +646,8 @@ class FocusViewModel(
         val startShownAt: Long = 0,
         /** Wall-clock end of the companion break (C3); null when no break runs. */
         val breakEndsAt: Long? = null,
+        /** Routine mode: when the next step starts by itself (R10); null when not counting down. */
+        val autoAdvanceAt: Long? = null,
     )
 
     private companion object {
@@ -628,6 +657,7 @@ class FocusViewModel(
         const val TWO_LEFT_SEC = 2 * 60
         const val START_LINE_MS = 8_000L
         const val BREAK_MS = 5 * 60_000L
+        const val AUTO_ADVANCE_SEC = 3
 
         /** AC-F6-9: a canned line after 3 s. */
         const val NUDGE_TIMEOUT_MS = 3_000L

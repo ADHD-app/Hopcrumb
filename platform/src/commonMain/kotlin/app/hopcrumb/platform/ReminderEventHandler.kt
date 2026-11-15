@@ -33,6 +33,12 @@ sealed interface ReminderContent {
     data class Nudge(override val reminder: Reminder, val taskId: String, val stepText: String, val taskTitle: String) : ReminderContent
 
     data class CheckIn(override val reminder: Reminder) : ReminderContent
+
+    /**
+     * A routine's reminder (docs/plans/ROUTINES.md R5): title = the routine, body = its first step. [taskId] is today's
+     * occurrence, made when the reminder fires; **Start** opens Focus on it.
+     */
+    data class Routine(override val reminder: Reminder, val taskId: String, val title: String, val firstStep: String?) : ReminderContent
 }
 
 /**
@@ -51,7 +57,21 @@ class ReminderEventHandler(
     private val clock: Clock,
     /** Learned estimates for the lock-screen "done around" line; null in tests that do not need it. */
     private val timing: ObserveTiming? = null,
+    /** Routines (docs/plans/ROUTINES.md R5); null leaves routine reminders out (tests that do not need them). */
+    private val routines: app.hopcrumb.core.domain.port.RoutineRepository? = null,
+    private val spawn: app.hopcrumb.core.domain.usecase.SpawnDueOccurrences? = null,
 ) {
+    private val localTime = localTime
+    private val planRoutines = routines?.let {
+        app.hopcrumb.core.domain.usecase.PlanRoutineReminders(it, tasks, reminders, scheduler, clock, localTime)
+    }
+
+    /** Today's occurrence of the routine behind [reminder], made now if it is due and missing; null otherwise. */
+    private suspend fun routineOccurrence(reminder: Reminder): app.hopcrumb.core.domain.model.Task? {
+        val routineId = app.hopcrumb.core.domain.usecase.RoutineReminders.routineOf(reminder.id) ?: return null
+        spawn?.invoke(only = routineId)
+        return tasks.findOccurrence(routineId, localTime.epochDay(clock.nowMs()))
+    }
     private val planner = ReminderPlanner(localTime)
     private val handleEvent = HandleReminderEvent(reminders, settings, planner)
     private val snooze = SnoozeReminder(reminders, tasks, scheduler, settings, planner, clock)
@@ -67,6 +87,17 @@ class ReminderEventHandler(
         if (reminder.status != ReminderStatus.SCHEDULED && reminder.status != ReminderStatus.SNOOZED) return null
         return when (reminder.kind) {
             ReminderKind.DAILY_CHECK_IN -> ReminderContent.CheckIn(reminder)
+            ReminderKind.ROUTINE -> {
+                val routine = app.hopcrumb.core.domain.usecase.RoutineReminders.routineOf(reminder.id)?.let { routines?.get(it) }
+                val task = routineOccurrence(reminder)
+                if (routine == null || routine.archivedAt != null || task == null || !TaskRules.isOpen(task.status)) {
+                    // Stopped, not due, or already done today: nothing to show; the next one is planned.
+                    reminders.updateStatus(reminder.id, ReminderStatus.ENDED)
+                    planRoutines?.invoke()
+                    return null
+                }
+                ReminderContent.Routine(reminder, task.id.value, routine.title, StepRules.firstNotDone(tasks.getSteps(task.id))?.text)
+            }
             ReminderKind.TASK_NUDGE -> {
                 val task = reminder.taskId?.let { tasks.getTask(it) } ?: return null
                 if (!TaskRules.isOpen(task.status)) return null
@@ -80,6 +111,7 @@ class ReminderEventHandler(
     suspend fun onFired(id: ReminderId) {
         val after = handleEvent(id, ReminderEvent.FIRED) ?: return
         if (after.kind == ReminderKind.DAILY_CHECK_IN) planCheckIn()
+        if (after.kind == ReminderKind.ROUTINE) planRoutines?.invoke()
     }
 
     /**
@@ -91,8 +123,11 @@ class ReminderEventHandler(
         val target = when (after.kind) {
             ReminderKind.TASK_NUDGE -> after.taskId?.let { LaunchTarget.Focus(it.value) }
             ReminderKind.DAILY_CHECK_IN -> LaunchTarget.BrainDump
+            // iOS cannot run code when it fires, so today's occurrence may first be made here.
+            ReminderKind.ROUTINE -> routineOccurrence(after)?.let { LaunchTarget.Focus(it.id.value) }
         }
         if (after.kind == ReminderKind.DAILY_CHECK_IN) planCheckIn()
+        if (after.kind == ReminderKind.ROUTINE) planRoutines?.invoke()
         target?.let(pendingNavigation::post)
         return target
     }
@@ -100,6 +135,11 @@ class ReminderEventHandler(
     /** **Later**: snooze one hour out of quiet hours, or end quietly after the third snooze (AC-F9-2, AC-F9-3). */
     suspend fun onLater(id: ReminderId): Reminder? {
         val reminder = reminders.get(id) ?: return null
+        // Routine reminders have no Later (R5): treat it like a swipe, and plan the next one.
+        if (reminder.kind == ReminderKind.ROUTINE) {
+            onDismissed(id)
+            return reminders.get(id)
+        }
         // iOS cannot record delivery while the app is in the background, so an action can arrive before FIRED.
         if (reminder.status == ReminderStatus.SCHEDULED || reminder.status == ReminderStatus.SNOOZED) {
             handleEvent(id, ReminderEvent.FIRED)
@@ -111,6 +151,7 @@ class ReminderEventHandler(
     suspend fun onDismissed(id: ReminderId) {
         val after = handleEvent(id, ReminderEvent.DISMISSED) ?: return
         if (after.kind == ReminderKind.DAILY_CHECK_IN) planCheckIn()
+        if (after.kind == ReminderKind.ROUTINE) planRoutines?.invoke()
     }
 
     /**
@@ -131,6 +172,7 @@ class ReminderEventHandler(
             scheduled++
         }
         planCheckIn()
+        planRoutines?.invoke()
         return scheduled
     }
 

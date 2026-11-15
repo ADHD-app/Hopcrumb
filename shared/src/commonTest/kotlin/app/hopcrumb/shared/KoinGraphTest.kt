@@ -109,6 +109,7 @@ class KoinGraphTest {
         single<ExportWriter> { domain.exportWriter }
         single<ImportReader> { domain.importReader }
         single<TimingRepository> { domain.timing }
+        single<app.hopcrumb.core.domain.port.RoutineRepository> { domain.routines }
         single<DataEraser> { domain.eraser }
         single<StepWriter> { domain.stepWriter }
         single<SafetyCheck> { domain.safety }

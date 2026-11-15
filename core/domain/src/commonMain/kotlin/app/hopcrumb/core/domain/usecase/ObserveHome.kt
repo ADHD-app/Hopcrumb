@@ -55,6 +55,9 @@ data class HomeTaskItem(
  * @property resting open tasks not touched for more than 7 days (derived, collapsed).
  * @property done DONE tasks, most recently completed first (collapsed).
  * @property doneToday tasks completed since local midnight: "{n} done today" (AC-F7-5).
+ * @property todaysRoutines today's routine occurrences not done (docs/plans/ROUTINES.md R7), above Ready; the one in
+ *   progress may be [now] instead. Occurrences of earlier days that were not done simply rest (no "missed").
+ * @property routinesDoneToday today's occurrences already done: the section collapses to "{n} done" once all are.
  */
 data class HomeModel(
     val unfinishedDump: BrainDump?,
@@ -64,8 +67,10 @@ data class HomeModel(
     val resting: List<HomeTaskItem>,
     val done: List<HomeTaskItem>,
     val doneToday: Int,
+    val todaysRoutines: List<HomeTaskItem> = emptyList(),
+    val routinesDoneToday: Int = 0,
 ) {
-    private val openCount: Int get() = (if (now != null) 1 else 0) + ready.size + toBreakDown.size + resting.size
+    private val openCount: Int get() = (if (now != null) 1 else 0) + ready.size + toBreakDown.size + resting.size + todaysRoutines.size
 
     /** "Nothing here yet. Dump what's in your head." */
     val isEmpty: Boolean get() = openCount == 0 && done.isEmpty() && unfinishedDump == null
@@ -112,22 +117,30 @@ class ObserveHome(
     ): HomeModel {
         val items = rows.map { (task, steps) -> item(task, steps, task.id in reminded, factors) }
         val byTouch = compareByDescending<HomeTaskItem> { it.task.lastTouchedAt }.thenByDescending { it.task.createdAt }
+        val today = localTime.epochDay(now)
         val open = items.filter { TaskRules.isOpen(it.task.status) }
-        val (resting, active) = open.partition { TaskRules.isResting(it.task, now) }
+        // An occurrence of an earlier day that was not done rests at once (R7: forgiving, never "missed").
+        val (resting, active) = open.partition {
+            TaskRules.isResting(it.task, now) || (it.task.occurrenceDay != null && it.task.occurrenceDay < today)
+        }
         val inProgress = active.filter { it.task.status == TaskStatus.IN_PROGRESS }.sortedWith(byTouch)
         val nowItem = inProgress.firstOrNull()
-        val readyOnly = active.filter { it.task.status == TaskStatus.READY }.sortedWith(byTouch)
+        val isTodaysRoutine = { i: HomeTaskItem -> i.task.occurrenceDay == today && i !== nowItem }
+        val routinesToday = active.filter(isTodaysRoutine).sortedBy { it.task.createdAt }
+        val readyOnly = active.filter { it.task.status == TaskStatus.READY && !isTodaysRoutine(it) }.sortedWith(byTouch)
         val startOfToday = localTime.startOfDay(now)
         val done = items.filter { it.task.status == TaskStatus.DONE }
             .sortedWith(compareByDescending<HomeTaskItem> { it.task.completedAt ?: it.task.updatedAt }.thenByDescending { it.task.lastTouchedAt })
         return HomeModel(
             unfinishedDump = dump,
             now = nowItem,
-            ready = inProgress.drop(1) + readyOnly,
-            toBreakDown = active.filter { it.task.status == TaskStatus.INBOX }.sortedWith(byTouch),
+            ready = inProgress.drop(1).filterNot(isTodaysRoutine) + readyOnly,
+            toBreakDown = active.filter { it.task.status == TaskStatus.INBOX && !isTodaysRoutine(it) }.sortedWith(byTouch),
             resting = resting.sortedWith(byTouch),
             done = done,
             doneToday = done.count { (it.task.completedAt ?: Long.MIN_VALUE) >= startOfToday },
+            todaysRoutines = routinesToday,
+            routinesDoneToday = done.count { it.task.occurrenceDay == today },
         )
     }
 

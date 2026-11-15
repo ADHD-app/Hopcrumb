@@ -33,6 +33,9 @@ internal class RoomTaskRepository(private val db: AppDatabase) : TaskRepository 
 
     override suspend fun getTask(id: TaskId): Task? = tasks.get(id.value)?.toDomain()
 
+    override suspend fun findOccurrence(routineId: app.hopcrumb.core.domain.model.RoutineId, day: Long): Task? =
+        tasks.findOccurrence(routineId.value, day)?.toDomain()
+
     override suspend fun getSteps(taskId: TaskId): List<Step> = steps.getForTask(taskId.value).map { it.toDomain() }
 
     override suspend fun upsertTask(task: Task) = db.withWriteTransaction { writeTask(task) }

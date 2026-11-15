@@ -15,7 +15,13 @@ enum class SplitMethod { SINGLE, RULES, AI_PLATFORM, AI_LOCAL }
 enum class FocusSessionState { RUNNING, PAUSED, ENDED }
 enum class FocusEndReason { TASK_COMPLETED, USER_ENDED, TASK_REMOVED }
 enum class StepOutcome { DONE, SKIPPED, MADE_SMALLER, LEFT }
-enum class ReminderKind { TASK_NUDGE, DAILY_CHECK_IN }
+enum class ReminderKind {
+    TASK_NUDGE,
+    DAILY_CHECK_IN,
+
+    /** "Start my morning at 7:30" (docs/plans/ROUTINES.md R5): one row per routine, id `routine-<routineId>`. */
+    ROUTINE,
+}
 
 /** No MISSED or OVERDUE, by design. */
 enum class ReminderStatus { SCHEDULED, FIRED, SNOOZED, ACTED, ENDED, CANCELLED }

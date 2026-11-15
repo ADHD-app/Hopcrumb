@@ -30,6 +30,9 @@ import kotlinx.serialization.Serializable
 /** C1 */
 @Serializable data class DoneMoment(val taskId: String) : Screen
 
+/** R1 Routines (docs/plans/ROUTINES.md R6). */
+@Serializable data object Routines : Screen
+
 /** S1 */
 @Serializable data object SettingsHome : Screen
 

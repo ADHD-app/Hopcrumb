@@ -33,7 +33,11 @@ data class BrainDumpEntity(
             onDelete = ForeignKey.SET_NULL,
         ),
     ],
-    indices = [Index(value = ["status", "last_touched_at"])],
+    indices = [
+        Index(value = ["status", "last_touched_at"]),
+        // v2: one occurrence per routine and local date (docs/plans/ROUTINES.md R2). NULLs never collide.
+        Index(value = ["routine_id", "occurrence_day"], unique = true),
+    ],
 )
 data class TaskEntity(
     @PrimaryKey val id: String,
@@ -49,6 +53,10 @@ data class TaskEntity(
     @ColumnInfo(name = "last_touched_at") val lastTouchedAt: Long,
     @ColumnInfo(name = "completed_at") val completedAt: Long?,
     @ColumnInfo(name = "archived_at") val archivedAt: Long?,
+    /** v2 (docs/plans/ROUTINES.md R1): the routine this task is an occurrence of. No foreign key: routines are never deleted, only stopped. */
+    @ColumnInfo(name = "routine_id") val routineId: String? = null,
+    /** v2: the occurrence's local date, days since 1970-01-01. */
+    @ColumnInfo(name = "occurrence_day") val occurrenceDay: Long? = null,
 )
 
 /** Index (`task_id`, `position`) is not unique: reorders run in one transaction and rewrite positions densely. */
@@ -180,3 +188,21 @@ data class LocalStatsEntity(
         const val ID = 1
     }
 }
+
+/** v2 (docs/plans/ROUTINES.md R1): a repeating task. Its own copy of the title and steps builds each occurrence. */
+@Entity(tableName = "routine")
+data class RoutineEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val notes: String?,
+    @ColumnInfo(name = "steps_json") val stepsJson: String,
+    /** Monday = bit 0 … Sunday = bit 6. */
+    val days: Int,
+    @ColumnInfo(name = "every_weeks") val everyWeeks: Int,
+    @ColumnInfo(name = "start_day") val startDay: Long,
+    @ColumnInfo(name = "reminder_minute") val reminderMinute: Int?,
+    @ColumnInfo(name = "auto_advance") val autoAdvance: Boolean,
+    @ColumnInfo(name = "created_at") val createdAt: Long,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+    @ColumnInfo(name = "archived_at") val archivedAt: Long?,
+)

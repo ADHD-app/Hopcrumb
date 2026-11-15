@@ -32,9 +32,12 @@ data class ExportSnapshot(
     val tasks: List<ExportedTask>,
     val userTemplates: List<Template>,
     val stats: LocalStats,
+    /** v2: routines, stopped ones included (docs/plans/ROUTINES.md R9). */
+    val routines: List<app.hopcrumb.core.domain.model.Routine> = emptyList(),
 ) {
     companion object {
-        const val SCHEMA_VERSION: Int = 1
+        /** 2 adds routines and the occurrence fields of tasks (docs/plans/ROUTINES.md R9); v1 files still import. */
+        const val SCHEMA_VERSION: Int = 2
     }
 }
 
@@ -52,6 +55,7 @@ class ExportData(
     private val stats: StatsRepository,
     private val writer: ExportWriter,
     private val clock: Clock,
+    private val routines: app.hopcrumb.core.domain.port.RoutineRepository,
 ) {
     suspend fun writeFile(format: ExportFileFormat): String {
         val snapshot = invoke()
@@ -72,6 +76,7 @@ class ExportData(
             tasks = allTasks.map { ExportedTask(it, StepRules.sorted(tasks.getSteps(it.id))) },
             userTemplates = templates.observeAll().first().filter { it.origin == TemplateOrigin.USER },
             stats = stats.observe().first(),
+            routines = routines.getAll(),
         )
     }
 }

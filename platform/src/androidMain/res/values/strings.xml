@@ -43,6 +43,9 @@
     <string name="hc_focus_task_and_finish">%1$s · Done around %2$s</string>
     <string name="hc_focus_action_done">Done</string>
     <string name="hc_focus_action_plus5">+5 min</string>
+    <!-- Routine reminder (docs/plans/ROUTINES.md R5). -->
+    <string name="hc_notif_routine_body">Ready when you are.</string>
+    <string name="hc_notif_routine_first">First: %1$s</string>
     <!-- Widgets and quick capture (docs/plans/WIDGETS.md). -->
     <string name="hc_capture_tile_label">Brain dump</string>
     <string name="hc_share_label">Add to brain dump</string>

@@ -37,6 +37,8 @@ object ExportFormat {
                     brainDumpId = task.brainDumpId?.value,
                     createdAt = iso(task.createdAt),
                     completedAt = task.completedAt?.let(::iso),
+                    routineId = task.routineId?.value,
+                    occurrenceDay = task.occurrenceDay,
                     steps = steps.map {
                         ExportStep(
                             position = it.position, text = it.text, estimateMin = it.estimateMin,
@@ -49,6 +51,15 @@ object ExportFormat {
                 ExportTemplate(name = t.name, steps = t.steps.map { ExportTemplateStep(it.text, it.estimateMin) })
             },
             stats = ExportStats(tasksCompleted = snapshot.stats.tasksCompleted, stepsCompleted = snapshot.stats.stepsCompleted),
+            routines = snapshot.routines.map { r ->
+                ExportRoutine(
+                    id = r.id.value, title = r.title, notes = r.notes,
+                    steps = r.steps.map { ExportRoutineStep(it.text, it.estimateMin, it.source.name) },
+                    days = r.rule.days, everyWeeks = r.rule.everyWeeks, startDay = r.rule.startDay,
+                    reminderMinute = r.reminderMinute, autoAdvance = r.autoAdvance,
+                    createdAt = iso(r.createdAt), stopped = r.archivedAt != null,
+                )
+            },
         )
         return json.encodeToString(ExportDocument.serializer(), doc)
     }
@@ -78,6 +89,17 @@ object ExportFormat {
                 }
             }
         }
+        val active = snapshot.routines.filter { it.archivedAt == null }
+        if (active.isNotEmpty()) {
+            appendLine()
+            appendLine("## Routines")
+            appendLine()
+            active.forEach { r ->
+                val days = DAY_NAMES.filterIndexed { i, _ -> r.rule.days and (1 shl i) != 0 }.joinToString(" ")
+                val weeks = if (r.rule.everyWeeks > 1) ", every ${r.rule.everyWeeks} weeks" else ""
+                appendLine("- ${oneLine(r.title)} ($days$weeks)")
+            }
+        }
         appendLine()
         appendLine("## Brain dumps")
         snapshot.brainDumps.forEach { dump ->
@@ -101,6 +123,8 @@ object ExportFormat {
 
     private fun Int.pad() = toString().padStart(2, '0')
 
+    private val DAY_NAMES = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
     private fun oneLine(text: String) = text.replace('\n', ' ').trim()
 }
 
@@ -113,6 +137,8 @@ internal data class ExportDocument(
     val tasks: List<ExportTask>,
     val userTemplates: List<ExportTemplate>,
     val stats: ExportStats,
+    /** v2. Absent in v1 files. */
+    val routines: List<ExportRoutine> = emptyList(),
 )
 
 @Serializable
@@ -130,6 +156,9 @@ internal data class ExportTask(
     val brainDumpId: String?,
     val createdAt: String,
     val completedAt: String?,
+    /** v2: the routine this task is an occurrence of, and its local date (days since 1970-01-01). */
+    val routineId: String? = null,
+    val occurrenceDay: Long? = null,
     val steps: List<ExportStep>,
 )
 
@@ -144,3 +173,22 @@ internal data class ExportTemplateStep(val text: String, val estimateMin: Int?)
 
 @Serializable
 internal data class ExportStats(val tasksCompleted: Int, val stepsCompleted: Int)
+
+/** v2 (docs/plans/ROUTINES.md R9). */
+@Serializable
+internal data class ExportRoutine(
+    val id: String,
+    val title: String,
+    val notes: String?,
+    val steps: List<ExportRoutineStep>,
+    val days: Int,
+    val everyWeeks: Int,
+    val startDay: Long,
+    val reminderMinute: Int?,
+    val autoAdvance: Boolean,
+    val createdAt: String,
+    val stopped: Boolean,
+)
+
+@Serializable
+internal data class ExportRoutineStep(val text: String, val estimateMin: Int?, val source: String)

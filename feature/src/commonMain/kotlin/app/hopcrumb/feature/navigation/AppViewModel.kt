@@ -29,6 +29,9 @@ class AppViewModel(
     private val aiStatus: AiStatusRepository,
     private val reconcileReminders: ReconcileReminders,
     private val planDailyCheckIn: PlanDailyCheckIn,
+    /** Routines (docs/plans/ROUTINES.md R2, R5): today's occurrences and the next reminders, on every app open. */
+    private val spawnDueOccurrences: app.hopcrumb.core.domain.usecase.SpawnDueOccurrences? = null,
+    private val planRoutineReminders: app.hopcrumb.core.domain.usecase.PlanRoutineReminders? = null,
 ) : ViewModel() {
     private val start = MutableStateFlow<Screen?>(null)
 
@@ -45,6 +48,12 @@ class AppViewModel(
         viewModelScope.launch { housekeeping("ai refresh") { aiStatus.refresh() } }
         viewModelScope.launch { housekeeping("reconcile reminders") { reconcileReminders() } }
         viewModelScope.launch { housekeeping("daily check-in") { planDailyCheckIn() } }
+        viewModelScope.launch {
+            housekeeping("routines") {
+                spawnDueOccurrences?.invoke()
+                planRoutineReminders?.invoke()
+            }
+        }
     }
 
     private suspend fun housekeeping(what: String, block: suspend () -> Unit) {

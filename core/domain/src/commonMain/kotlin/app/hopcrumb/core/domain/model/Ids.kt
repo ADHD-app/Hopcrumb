@@ -12,3 +12,4 @@ typealias EpochMs = Long
 @JvmInline value class FocusSessionId(val value: String)
 @JvmInline value class ReminderId(val value: String)
 @JvmInline value class TemplateId(val value: String)
+@JvmInline value class RoutineId(val value: String)

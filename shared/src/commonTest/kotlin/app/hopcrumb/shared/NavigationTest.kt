@@ -31,7 +31,7 @@ class NavigationTest {
     private val allKeys: List<Screen> = listOf(
         Welcome, HowItWorks(), Home, BrainDump, ReviewTasks(dumpId = "d1"), TaskDetail("t1"), Focus("t1"),
         DoneMoment("t1"), SettingsHome, SettingsAi, SettingsNotifications, SettingsAppearance, SettingsData, About,
-        Licences, EvalRunner,
+        Licences, EvalRunner, app.hopcrumb.feature.navigation.Routines,
     )
 
     @Test

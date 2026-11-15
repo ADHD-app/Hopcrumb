@@ -46,6 +46,7 @@ internal class TestDb(val clock: FakeClock = FakeClock()) {
     val templates = MergedTemplateRepository(db)
     val stats = RoomStatsRepository(db, statsWriter, clock)
     val tx = RoomTransactionRunner(db)
+    val routines = app.hopcrumb.data.repository.RoomRoutineRepository(db)
 
     fun close() = db.close()
 }

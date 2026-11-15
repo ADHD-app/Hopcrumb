@@ -59,6 +59,7 @@ class DataExporter internal constructor(
             },
             userTemplates = db.userTemplateDao().getAll().map { it.toDomain() },
             stats = (db.localStatsDao().get() ?: LocalStatsEntity(firstUseAt = clock.nowMs())).toDomain(),
+            routines = db.routineDao().getAll().map { it.toDomain() },
         )
     }
 
