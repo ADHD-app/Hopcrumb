@@ -61,8 +61,9 @@ class IosSoundPlayer(private val foreground: AppForegroundState) : SoundPlayer {
 
     override fun playTimerEnd() = play("hopcrumb_chime")
     override fun playCelebration() = play("hopcrumb_celebration")
+    override fun playCheckIn() = play("hopcrumb_chime", CHECK_IN_VOLUME)
 
-    private fun play(name: String) = onMain {
+    private fun play(name: String, volume: Float = VOLUME) = onMain {
         if (!foreground.isForeground.value) return@onMain
         if (!sessionReady) {
             val session = AVAudioSession.sharedInstance()
@@ -73,17 +74,18 @@ class IosSoundPlayer(private val foreground: AppForegroundState) : SoundPlayer {
         val player = players[name] ?: run {
             val path = NSBundle.mainBundle.pathForResource(name, ofType = "caf") ?: return@onMain
             AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(path), error = null).also {
-                it.setVolume(VOLUME)
                 it.prepareToPlay()
                 players[name] = it
             }
         }
+        player.setVolume(volume)
         player.setCurrentTime(0.0)
         player.play()
     }
 
     private companion object {
         const val VOLUME = 0.6f
+        const val CHECK_IN_VOLUME = 0.3f
     }
 }
 

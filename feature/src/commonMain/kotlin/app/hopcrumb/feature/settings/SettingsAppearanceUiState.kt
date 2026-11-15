@@ -20,6 +20,11 @@ data class SettingsAppearanceUiState(
     val timeCues: Boolean = false,
     /** "Reset my timing" was tapped on this visit: show "Done. Learning from scratch." */
     val timingReset: Boolean = false,
+    /** Companion section (docs/plans/FOCUS_COMPANION.md C5). */
+    val companionDefault: Boolean = false,
+    /** Minutes between check-ins; 0 = off. */
+    val checkInMinutes: Int = 10,
+    val companionSounds: Boolean = false,
     val defaultDetail: DetailLevel = DetailLevel.REGULAR,
     /** Plus themes, timer faces and celebration styles are shown locked until Plus is unlocked. */
     val plusUnlocked: Boolean = false,
@@ -39,6 +44,9 @@ sealed interface SettingsAppearanceEvent {
     data class SetUseRealTimes(val enabled: Boolean) : SettingsAppearanceEvent
     data class SetTimeCues(val enabled: Boolean) : SettingsAppearanceEvent
     data object ResetTiming : SettingsAppearanceEvent
+    data class SetCompanionDefault(val enabled: Boolean) : SettingsAppearanceEvent
+    data class SetCheckInMinutes(val minutes: Int) : SettingsAppearanceEvent
+    data class SetCompanionSounds(val enabled: Boolean) : SettingsAppearanceEvent
     data class SetDefaultDetail(val level: DetailLevel) : SettingsAppearanceEvent
     data class OpenLocked(val item: LockedAppearanceItem) : SettingsAppearanceEvent
 }

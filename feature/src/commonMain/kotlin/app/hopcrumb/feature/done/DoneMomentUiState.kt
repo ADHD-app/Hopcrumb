@@ -26,6 +26,8 @@ data class DoneMomentUiState(
      * 1.25× that (docs/plans/TIME_BLINDNESS.md D11): "Your guess was 15 min. That's normal. I'll plan bigger next time."
      */
     val guessMinutes: Int? = null,
+    /** The focus companion was working along: the bird says "We did 25 minutes." (docs/plans/FOCUS_COMPANION.md §1 item 4). */
+    val companion: Boolean = false,
 )
 
 sealed interface DoneMomentEvent {

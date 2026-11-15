@@ -202,7 +202,11 @@ class TaskDetailViewModel(
                         (m is UiMessage.StepsDone && m.taskId == taskId) || (m is UiMessage.MakeSmaller && m.taskId == taskId)
                     } ?: break
                     when (m) {
-                        is UiMessage.StepsDone -> showSnackbar(TaskSnackbarKind.STEPS_DONE_COUNT, count = m.count)
+                        is UiMessage.StepsDone -> if (m.companionLine != null) {
+                            showSnackbar(TaskSnackbarKind.COMPANION_BYE, count = m.count, doneLine = m.companionLine)
+                        } else {
+                            showSnackbar(TaskSnackbarKind.STEPS_DONE_COUNT, count = m.count)
+                        }
                         is UiMessage.MakeSmaller -> openManualSmaller(m.stepId)
                         else -> Unit
                     }

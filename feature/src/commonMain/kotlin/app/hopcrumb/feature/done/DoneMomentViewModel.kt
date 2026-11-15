@@ -62,6 +62,7 @@ class DoneMomentViewModel(
                 minutesTaken = minutesTaken,
                 guessMinutes = guess.takeIf { learned && it > 0 && minutesTaken * 4 >= it * 5 },
                 celebration = s.celebration,
+                companion = s.companionDefault,
                 loaded = true,
             )
             if (s.celebration != CelebrationLevel.OFF && s.celebrationSound) sound.playCelebration()

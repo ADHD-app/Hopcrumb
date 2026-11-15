@@ -37,6 +37,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -62,6 +63,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.hopcrumb.core.designsystem.a11y.exposeTestTagsInWindow
@@ -83,6 +88,7 @@ import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.resources.Res
 import app.hopcrumb.core.designsystem.resources.action_cancel
 import app.hopcrumb.core.designsystem.resources.action_more
+import app.hopcrumb.core.designsystem.resources.companion_toggle
 import app.hopcrumb.core.designsystem.resources.focus_add_2
 import app.hopcrumb.core.designsystem.resources.focus_add_2_cd
 import app.hopcrumb.core.designsystem.resources.focus_add_5
@@ -154,7 +160,12 @@ fun FocusScreen(state: FocusUiState, onEvent: (FocusEvent) -> Unit, modifier: Mo
                             onClick = { menuOpen = true },
                             modifier = Modifier.testTag("focus_overflow_button"),
                         )
-                        FocusOverflowMenu(expanded = menuOpen, onDismiss = { menuOpen = false }, onEvent = onEvent)
+                        FocusOverflowMenu(
+                            expanded = menuOpen,
+                            companionOn = state.companion != null,
+                            onDismiss = { menuOpen = false },
+                            onEvent = onEvent,
+                        )
                     }
                 }
             }
@@ -247,6 +258,7 @@ private fun StepContent(state: FocusUiState, onEvent: (FocusEvent) -> Unit) {
             )
             ProgressDots(current = state.stepNumber - 1, total = state.stepCount)
         }
+        state.companion?.let { CompanionPanel(it, onEvent) }
         FocusStepText(stepId = state.stepId, text = state.stepText)
         val halo = HopcrumbTheme.extendedColors.heroWash
         TimerRing(
@@ -374,8 +386,23 @@ private fun OnlySkippedContent(state: FocusUiState, onEvent: (FocusEvent) -> Uni
 }
 
 @Composable
-private fun FocusOverflowMenu(expanded: Boolean, onDismiss: () -> Unit, onEvent: (FocusEvent) -> Unit) {
+private fun FocusOverflowMenu(expanded: Boolean, companionOn: Boolean, onDismiss: () -> Unit, onEvent: (FocusEvent) -> Unit) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss, modifier = Modifier.exposeTestTagsInWindow()) {
+        // "Work with me" (docs/plans/FOCUS_COMPANION.md §1 item 1): a checkable item, remembered as the Settings default.
+        val toggleLabel = stringResource(Res.string.companion_toggle)
+        DropdownMenuItem(
+            text = { Text(toggleLabel) },
+            onClick = { onDismiss(); onEvent(CompanionEvent.Toggle) },
+            trailingIcon = if (companionOn) {
+                { Icon(HopcrumbIcons.Check, contentDescription = null) }
+            } else {
+                null
+            },
+            modifier = Modifier.testTag("focus_menu_companion").semantics {
+                role = Role.Checkbox
+                toggleableState = ToggleableState(companionOn)
+            },
+        )
         DropdownMenuItem(
             text = { Text(stringResource(Res.string.focus_menu_skip)) },
             onClick = { onDismiss(); onEvent(FocusEvent.Skip) },

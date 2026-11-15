@@ -46,6 +46,8 @@ import app.hopcrumb.core.designsystem.component.ScreenScaffold
 import app.hopcrumb.core.designsystem.component.SecondaryButton
 import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.resources.Res
+import app.hopcrumb.core.designsystem.resources.companion_finish
+import app.hopcrumb.core.designsystem.resources.companion_finish_short
 import app.hopcrumb.core.designsystem.resources.done_back_to_list
 import app.hopcrumb.core.designsystem.resources.done_check_cd
 import app.hopcrumb.core.designsystem.resources.done_facts_join
@@ -124,6 +126,18 @@ fun DoneMomentScreen(state: DoneMomentUiState, onEvent: (DoneMomentEvent) -> Uni
                 countUp = full && state.loaded,
                 modifier = Modifier.enterStagger(3),
             )
+            if (state.companion) {
+                Text(
+                    text = if (state.minutesTaken >= 1) {
+                        pluralStringResource(Res.plurals.companion_finish, state.minutesTaken, state.minutesTaken.toString())
+                    } else {
+                        stringResource(Res.string.companion_finish_short)
+                    },
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().enterStagger(3).testTag("done_companion_line"),
+                )
+            }
             state.guessMinutes?.let { guess ->
                 Text(
                     text = stringResource(Res.string.done_estimate_line, guess.toString()),

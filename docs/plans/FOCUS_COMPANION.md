@@ -40,6 +40,9 @@ accounts, no network, no analytics, calm copy, never red, no guilt. **No new per
 | C5 | Settings (S4, a "Companion" section): "Work with me" default (off), check-in interval (5/10/15/off, default 10), "Companion sounds" (off; only the check-in chime, no ambient yet). | Same screen as the other Focus settings. |
 | C6 | The panel never covers the step text or the timer: a 72 dp corner tile under the progress row on phones, beside the ring on wide windows. | Focus stays one step at a time. |
 | C7 | **Ambient sound ships only when licensed files exist.** The `AmbientSoundPlayer` port and both platform players are built and tested with a short test tone; the picker stays hidden until the owner supplies CC0 or commissioned loops with licences for the Licences screen. | v2 plan §4.2: no unlicensed loops; owner decision (b) is still open. |
+| C9 | The Focus "Work with me" toggle **is** the Settings default (one remembered value): switching it in Focus keeps it for next time and survives process death. | One switch, no hidden per-session state; people who turn it on usually want it again. |
+| C10 | "Finish together" lives where the user already lands: the Done moment shows "We did 25 minutes." (`done_companion_line`), and "End for now" turns T1's snackbar into "2 steps done. Good stopping point. I'll be here." (shown even with 0 steps). Focus never delays navigation to show a bubble. | Leaving Focus stays instant (AC-F6-10); the line still reaches the user. |
+| C11 | The check-in chime is `SoundPlayer.playCheckIn()` (the existing chime at half volume, through the same foreground / ringer / Do Not Disturb / silent-switch rules). The separate `AmbientSoundPlayer` port is built with the loops (step 5), not before. | Nothing ships that has no sound to play; the existing player already meets AC-V2-3-3. |
 | C8 | Sound focus rules: Android `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, paused on `ON_STOP` and when the ringer mode is not normal or DND is on; iOS `AVAudioSession` category `.ambient` (honours the silent switch), stopped on background. | AC-V2-3-3. |
 
 ## 4. Design
@@ -80,6 +83,6 @@ accounts, no network, no analytics, calm copy, never red, no guilt. **No new per
 |---|---|---|
 | 1 | Domain: settings, `CompanionSchedule`, `ToneRules`, with tests | 0.5 d |
 | 2 | UI: `CompanionUi`, panel, bubble, check-ins, break, start/finish lines, settings, with tests | 3 d |
-| 3 | Platform: `AmbientSoundPlayer` (Android, iOS), chime only | 1 d |
+| 3 | Platform: check-in chime through `SoundPlayer` (C11) | done in step 2 |
 | 4 | Device pass (Pixel 6a, iPhone 11), docs, test tags | 0.5 d |
-| 5 | Ambient loops + Licences entries (when the owner supplies them) | 0.5 d |
+| 5 | Ambient loops: `AmbientSoundPlayer` (Android `MediaPlayer` + audio focus, iOS `AVAudioPlayer` `.ambient`), picker, Licences entries (when the owner supplies the loops) | 1.5 d |

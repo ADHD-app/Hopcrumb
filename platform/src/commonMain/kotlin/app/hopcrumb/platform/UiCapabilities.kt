@@ -19,6 +19,9 @@ interface Haptics {
 interface SoundPlayer {
     fun playTimerEnd()
     fun playCelebration()
+
+    /** The focus companion's check-in chime ("Companion sounds", docs/plans/FOCUS_COMPANION.md C5): softer than the timer end. */
+    fun playCheckIn()
 }
 
 /** Keeps the screen on while Focus is visible (`Settings.keepScreenOnInFocus`). */

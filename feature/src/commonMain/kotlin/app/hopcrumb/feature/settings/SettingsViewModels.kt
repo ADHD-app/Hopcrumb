@@ -271,6 +271,9 @@ class SettingsAppearanceViewModel(
             useRealTimes = s.useRealTimes,
             timeCues = s.timeCues,
             timingReset = reset,
+            companionDefault = s.companionDefault,
+            checkInMinutes = s.checkInMinutes,
+            companionSounds = s.companionSounds,
             defaultDetail = s.defaultDetail,
             plusUnlocked = e.plus,
         )
@@ -291,6 +294,9 @@ class SettingsAppearanceViewModel(
                 resetTiming()
                 timingReset.value = true
             }
+            is SettingsAppearanceEvent.SetCompanionDefault -> update { it.copy(companionDefault = event.enabled) }
+            is SettingsAppearanceEvent.SetCheckInMinutes -> update { it.copy(checkInMinutes = event.minutes) }
+            is SettingsAppearanceEvent.SetCompanionSounds -> update { it.copy(companionSounds = event.enabled) }
             is SettingsAppearanceEvent.SetDefaultDetail -> update { it.copy(defaultDetail = event.level) }
             // Plus items open P1, which is not in this build.
             is SettingsAppearanceEvent.OpenLocked -> Unit

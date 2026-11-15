@@ -85,7 +85,10 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 ## F1 Focus, F2 I'm stuck (`feature/focus`)
 
 - `focus_screen`, `focus_back_button` (End for now), `focus_overflow_button`, menu items `focus_skip_button`,
-  `focus_menu_edit`, `focus_menu_all_steps`, `focus_menu_end`
+  `focus_menu_edit`, `focus_menu_all_steps`, `focus_menu_end`, `focus_menu_companion` (checkable "Work with me")
+- Focus companion: `focus_companion` (panel), `focus_companion_bird_<working|resting|napping>`,
+  `focus_companion_bubble`, `focus_companion_text`, `focus_companion_dismiss` (start line), `focus_companion_yes`,
+  `focus_companion_smaller`, `focus_companion_break` (check-in), `focus_companion_back` (Back to it, on the break)
 - `focus_task_title`, `focus_finish_time`, `focus_progress`, `focus_step_text`, `focus_timer` (tap = pause/resume; text alternative in
   its content description), `focus_overtime_text`, `focus_pause_button`, `focus_add_2_button`, `focus_add_5_button`,
   `focus_done_button`, `focus_stuck_button`, `focus_ack`
@@ -98,7 +101,7 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 ## C1 Done moment (`feature/done`)
 
 `done_screen`, `done_line`, `done_task_title`, `done_facts`, `done_estimate_line` (only when learned and clearly
-longer), `done_home_button` (Back to my list), `done_whats_next_button`
+longer), `done_companion_line` ("We did 25 minutes.", companion on), `done_home_button` (Back to my list), `done_whats_next_button`
 
 ## R1 Reminder sheet (`feature/reminder`)
 
@@ -131,7 +134,8 @@ longer), `done_home_button` (Back to my list), `done_whats_next_button`
 - S4: `settings_appearance_screen`, `settings_appearance_back_button`, `settings_theme_<system|light|dark>`,
   `settings_celebration_<full|subtle|off>`, `settings_timer_digits_switch`, `settings_auto_start_switch`,
   `settings_keep_screen_on_switch`, `settings_lockscreen_step_switch`, `settings_real_times_switch`,
-  `settings_time_cues_switch`, `settings_reset_timing_button`, `settings_detail_<fewer|regular|tinier>`,
+  `settings_time_cues_switch`, `settings_reset_timing_button`, `settings_companion_switch`,
+  `settings_checkin_<5|10|15|off>`, `settings_companion_sounds_switch`, `settings_detail_<fewer|regular|tinier>`,
   `settings_locked_<themes|timer_faces|celebrations>`
 - S5: `settings_data_screen`, `settings_data_back_button`, `settings_export_json_button` / `_status`,
   `settings_export_markdown_button` / `_status`, `settings_import_button`, `settings_import_status`, `settings_storage`, `settings_numbers`,

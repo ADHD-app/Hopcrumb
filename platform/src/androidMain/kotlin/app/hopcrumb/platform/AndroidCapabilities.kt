@@ -66,30 +66,36 @@ class AndroidSoundPlayer(context: Context, private val foreground: AppForeground
                     .build(),
             )
             .build()
-            .also { p -> p.setOnLoadCompleteListener { pool, id, status -> if (status == 0 && id in playWhenLoaded) play(pool, id) } }
+            .also { p ->
+                p.setOnLoadCompleteListener { pool, id, status ->
+                    val volume = playWhenLoaded[id]
+                    if (status == 0 && volume != null) play(pool, id, volume)
+                }
+            }
     }
     private val loaded = mutableMapOf<Int, Int>()
-    private val playWhenLoaded = mutableSetOf<Int>()
+    private val playWhenLoaded = mutableMapOf<Int, Float>()
 
     override fun playTimerEnd() = play(R.raw.hopcrumb_chime)
     override fun playCelebration() = play(R.raw.hopcrumb_celebration)
+    override fun playCheckIn() = play(R.raw.hopcrumb_chime, CHECK_IN_VOLUME)
 
     @Synchronized
-    private fun play(resId: Int) {
+    private fun play(resId: Int, volume: Float = VOLUME) {
         if (!foreground.isForeground.value || !soundAllowed()) return
         val soundId = loaded[resId]
         if (soundId != null) {
-            play(pool, soundId)
+            play(pool, soundId, volume)
         } else {
             val id = pool.load(context, resId, 1)
             loaded[resId] = id
-            playWhenLoaded += id
+            playWhenLoaded[id] = volume
         }
     }
 
-    private fun play(pool: SoundPool, soundId: Int) {
+    private fun play(pool: SoundPool, soundId: Int, volume: Float) {
         playWhenLoaded -= soundId
-        pool.play(soundId, VOLUME, VOLUME, 1, 0, 1f)
+        pool.play(soundId, volume, volume, 1, 0, 1f)
     }
 
     private fun soundAllowed(): Boolean {
@@ -100,6 +106,7 @@ class AndroidSoundPlayer(context: Context, private val foreground: AppForeground
 
     private companion object {
         const val VOLUME = 0.6f
+        const val CHECK_IN_VOLUME = 0.3f
     }
 }
 

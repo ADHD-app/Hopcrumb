@@ -33,6 +33,12 @@ internal object FocusSamples {
 
     val editing = running.copy(editingText = "Put all visible trash in the bag")
 
+    /** Focus companion: the start line, a check-in, and the break with the bird asleep. */
+    val companionStart = running.copy(companion = CompanionUi(CompanionBubble.Start(0)))
+    val companionCheckIn = running.copy(companion = CompanionUi(CompanionBubble.CheckIn(number = 1, line = 0)))
+    val companionBreak = running.copy(running = false, companion = CompanionUi(CompanionBubble.Break(245), CompanionMascot.NAPPING))
+    val companionQuiet = running.copy(companion = CompanionUi())
+
     val onlySkipped = running.copy(
         stepId = null,
         stepText = "",

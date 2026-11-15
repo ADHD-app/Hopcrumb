@@ -87,6 +87,12 @@ enum class TaskSnackbarKind {
     /** "{n} steps done. That counts." after Focus "End for now" (AC-F6-10); uses [TaskSnackbar.count]. */
     STEPS_DONE_COUNT,
 
+    /**
+     * The focus companion's goodbye after "End for now": "{n} steps done." (when n ≥ 1) and the end-for-now line at
+     * [TaskSnackbar.doneLineIndex] (docs/plans/FOCUS_COMPANION.md §1 item 4).
+     */
+    COMPANION_BYE,
+
     /** F7 snackbar variant after "Mark done" (AC-F7-6); uses [TaskSnackbar.doneLineIndex] and the title. */
     TASK_DONE,
 }

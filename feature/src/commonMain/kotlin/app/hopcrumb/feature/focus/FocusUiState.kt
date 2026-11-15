@@ -44,9 +44,43 @@ data class FocusUiState(
     val loading: Boolean = false,
     /** "Done around 4:35" for the whole task, live timer included (docs/plans/TIME_BLINDNESS.md §4.3). */
     val finish: FinishLine? = null,
+    /** The focus companion; null when "Work with me" is off (docs/plans/FOCUS_COMPANION.md §4.2). */
+    val companion: CompanionUi? = null,
 ) {
     val overtime: Boolean get() = remainingSeconds < 0
     val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()
+}
+
+/**
+ * The bird beside the step (docs/plans/FOCUS_COMPANION.md). One [bubble] at a time; a due check-in waits while the
+ * edit dialog, the stuck sheet or the Done acknowledgement is up (C2).
+ */
+@Immutable
+data class CompanionUi(
+    val bubble: CompanionBubble? = null,
+    val mascot: CompanionMascot = CompanionMascot.WORKING,
+)
+
+@Immutable
+sealed interface CompanionBubble {
+    /** One line when Focus starts or the companion is switched on; index into the start lines. */
+    data class Start(val line: Int) : CompanionBubble
+
+    /** Check-in [number] of the session (1-based), with Yes · Make it smaller · Break; [line] indexes the check-in lines. */
+    data class CheckIn(val number: Int, val line: Int) : CompanionBubble
+
+    /** The 5-minute break (C3): the step timer is paused and the bird naps. */
+    data class Break(val remainingSec: Int) : CompanionBubble
+}
+
+/** What the bird is doing: its own task while the timer runs, resting while paused, napping on a break. */
+enum class CompanionMascot { WORKING, RESTING, NAPPING }
+
+/** Line counts of the companion sets in `strings_companion.xml`; the screen maps an index to its resource. */
+object CompanionLines {
+    const val START = 4
+    const val CHECK_IN = 4
+    const val END_FOR_NOW = 3
 }
 
 @Immutable
@@ -109,6 +143,21 @@ sealed interface FocusEvent {
 
     data class PermissionAllow(val card: FocusPermissionCard) : FocusEvent
     data class PermissionDismiss(val card: FocusPermissionCard) : FocusEvent
+}
+
+/** Focus companion actions (docs/plans/FOCUS_COMPANION.md §4.2). */
+sealed interface CompanionEvent : FocusEvent {
+    /** Overflow → "Work with me": switches the remembered setting. */
+    data object Toggle : CompanionEvent
+    data object CheckInYes : CompanionEvent
+    data object CheckInSmaller : CompanionEvent
+    data object CheckInBreak : CompanionEvent
+
+    /** "Back to it" during the break, or the break ran out. */
+    data object EndBreak : CompanionEvent
+
+    /** Hides the start line. */
+    data object DismissBubble : CompanionEvent
 }
 
 /** Actions of the "I'm stuck" sheet; also [FocusEvent]s so the sheet shares the Focus handler. */

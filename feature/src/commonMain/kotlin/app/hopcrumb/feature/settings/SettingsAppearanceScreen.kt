@@ -1,6 +1,16 @@
 package app.hopcrumb.feature.settings
 
 import app.hopcrumb.core.designsystem.resources.settings_time_title
+import app.hopcrumb.core.designsystem.resources.settings_companion_title
+import app.hopcrumb.core.designsystem.resources.settings_companion_default
+import app.hopcrumb.core.designsystem.resources.settings_companion_default_sub
+import app.hopcrumb.core.designsystem.resources.settings_checkin_title
+import app.hopcrumb.core.designsystem.resources.settings_checkin_5
+import app.hopcrumb.core.designsystem.resources.settings_checkin_10
+import app.hopcrumb.core.designsystem.resources.settings_checkin_15
+import app.hopcrumb.core.designsystem.resources.settings_checkin_off
+import app.hopcrumb.core.designsystem.resources.settings_companion_sounds
+import app.hopcrumb.core.designsystem.resources.settings_companion_sounds_sub
 import app.hopcrumb.core.designsystem.resources.settings_real_times
 import app.hopcrumb.core.designsystem.resources.settings_real_times_sub
 import app.hopcrumb.core.designsystem.resources.settings_time_cues
@@ -201,8 +211,49 @@ fun SettingsAppearanceScreen(
                 )
             }
 
-            SectionHeader(stringResource(Res.string.settings_detail_title), modifier = Modifier.padding(top = Spacing.sm))
+            // Focus companion (docs/plans/FOCUS_COMPANION.md C5).
+            SectionHeader(stringResource(Res.string.settings_companion_title), modifier = Modifier.padding(top = Spacing.sm))
             SettingsCard(modifier = Modifier.enterStagger(4)) {
+                SwitchRow(
+                    title = stringResource(Res.string.settings_companion_default),
+                    subtitle = stringResource(Res.string.settings_companion_default_sub),
+                    checked = state.companionDefault,
+                    onCheckedChange = { onEvent(SettingsAppearanceEvent.SetCompanionDefault(it)) },
+                    modifier = Modifier.testTag("settings_companion_switch"),
+                )
+                CardDivider()
+                Text(
+                    stringResource(Res.string.settings_checkin_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md),
+                )
+                ChoiceGroup {
+                    listOf<Triple<Int, StringResource, String>>(
+                        Triple(5, Res.string.settings_checkin_5, "5"),
+                        Triple(10, Res.string.settings_checkin_10, "10"),
+                        Triple(15, Res.string.settings_checkin_15, "15"),
+                        Triple(0, Res.string.settings_checkin_off, "off"),
+                    ).forEach { (minutes, label, tag) ->
+                        ChoiceRow(
+                            label = stringResource(label),
+                            selected = state.checkInMinutes == minutes,
+                            onClick = { onEvent(SettingsAppearanceEvent.SetCheckInMinutes(minutes)) },
+                            modifier = Modifier.testTag("settings_checkin_$tag"),
+                        )
+                    }
+                }
+                CardDivider()
+                SwitchRow(
+                    title = stringResource(Res.string.settings_companion_sounds),
+                    subtitle = stringResource(Res.string.settings_companion_sounds_sub),
+                    checked = state.companionSounds,
+                    onCheckedChange = { onEvent(SettingsAppearanceEvent.SetCompanionSounds(it)) },
+                    modifier = Modifier.testTag("settings_companion_sounds_switch"),
+                )
+            }
+
+            SectionHeader(stringResource(Res.string.settings_detail_title), modifier = Modifier.padding(top = Spacing.sm))
+            SettingsCard(modifier = Modifier.enterStagger(5)) {
                 ChoiceGroup {
                     listOf<Triple<DetailLevel, StringResource, String>>(
                         Triple(DetailLevel.FEWER, Res.string.settings_detail_fewer, "fewer"),
@@ -222,7 +273,7 @@ fun SettingsAppearanceScreen(
             if (!state.plusUnlocked) {
                 SectionHeader(stringResource(Res.string.settings_plus_title), modifier = Modifier.padding(top = Spacing.sm))
                 val lockedCd = stringResource(Res.string.settings_locked_cd)
-                SettingsCard(modifier = Modifier.enterStagger(5)) {
+                SettingsCard(modifier = Modifier.enterStagger(6)) {
                     listOf<Triple<LockedAppearanceItem, StringResource, String>>(
                         Triple(LockedAppearanceItem.THEMES, Res.string.settings_locked_themes, "themes"),
                         Triple(LockedAppearanceItem.TIMER_FACES, Res.string.settings_locked_faces, "timer_faces"),

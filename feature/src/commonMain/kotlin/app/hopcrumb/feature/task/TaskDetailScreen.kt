@@ -94,6 +94,7 @@ import app.hopcrumb.core.domain.model.StepId
 import app.hopcrumb.core.domain.model.StepSource
 import app.hopcrumb.core.domain.model.StepStatus
 import app.hopcrumb.feature.done.doneSnackbarMessage
+import app.hopcrumb.feature.focus.companionByeMessage
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -991,6 +992,7 @@ private fun TaskSnackbarHost(state: TaskDetailUiState, onEvent: (TaskDetailEvent
             TaskSnackbarKind.STEPS_DONE_COUNT ->
                 pluralStringResource(Res.plurals.snackbar_steps_done_counts, sb.count, sb.count.toString())
             TaskSnackbarKind.TASK_DONE -> doneSnackbarMessage(state.title, sb.doneLineIndex)
+            TaskSnackbarKind.COMPANION_BYE -> companionByeMessage(sb.count, sb.doneLineIndex)
         }
     }
     val undoable = sb?.kind == TaskSnackbarKind.STEP_DELETED || sb?.kind == TaskSnackbarKind.STEPS_REPLACED ||

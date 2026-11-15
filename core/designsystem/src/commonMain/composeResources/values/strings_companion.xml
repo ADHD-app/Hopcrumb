@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Focus companion (docs/plans/FOCUS_COMPANION.md). Kind, never cheerleading, never clinical: every
+         companion_ line is checked against ToneRules by CompanionLinesTest. The bird does its own little task. -->
+    <string name="companion_toggle">Work with me</string>
+    <string name="companion_toggle_sub">The bird works beside you</string>
+
+    <string name="companion_start_1">I'll start mine too. Just this step, go.</string>
+    <string name="companion_start_2">Okay, I'm starting mine. One step each.</string>
+    <string name="companion_start_3">I've got my crumb. You've got your step.</string>
+    <string name="companion_start_4">Side by side. I'm right here.</string>
+
+    <string name="companion_checkin_1">Still with it? I'm on my second crumb.</string>
+    <string name="companion_checkin_2">How's it going? I'm still pecking away.</string>
+    <string name="companion_checkin_3">Still here with you. Still on this step?</string>
+    <string name="companion_checkin_4">Quick check: still with it?</string>
+    <string name="companion_yes">Yes</string>
+    <string name="companion_smaller">Make it smaller</string>
+    <string name="companion_break">Break</string>
+
+    <string name="companion_break_line">Break. I'm napping too. %1$s left.</string>
+    <string name="companion_back_to_it">Back to it</string>
+    <string name="companion_dismiss">Hide</string>
+
+    <string name="companion_end_1">Good stopping point. I'll be here.</string>
+    <string name="companion_end_2">Nice. I'll keep your spot.</string>
+    <string name="companion_end_3">Okay. I'll be right here when you're back.</string>
+    <plurals name="companion_steps_done">
+        <item quantity="one">%1$s step done.</item>
+        <item quantity="other">%1$s steps done.</item>
+    </plurals>
+
+    <plurals name="companion_finish">
+        <item quantity="one">We did %1$s minute.</item>
+        <item quantity="other">We did %1$s minutes.</item>
+    </plurals>
+    <string name="companion_finish_short">We did it.</string>
+
+    <!-- S4 "Companion" section (C5). -->
+    <string name="settings_companion_title">Companion</string>
+    <string name="settings_companion_default">Work with me</string>
+    <string name="settings_companion_default_sub">The bird works beside you in Focus. You can switch it in Focus too.</string>
+    <string name="settings_checkin_title">Check-ins</string>
+    <string name="settings_checkin_5">Every 5 minutes</string>
+    <string name="settings_checkin_10">Every 10 minutes</string>
+    <string name="settings_checkin_15">Every 15 minutes</string>
+    <string name="settings_checkin_off">Off</string>
+    <string name="settings_companion_sounds">Companion sounds</string>
+    <string name="settings_companion_sounds_sub">A soft chime with each check-in. Follows silent mode.</string>
+</resources>

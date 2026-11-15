@@ -133,6 +133,7 @@ private object NoHaptics : Haptics {
 private object NoSound : SoundPlayer {
     override fun playTimerEnd() = Unit
     override fun playCelebration() = Unit
+    override fun playCheckIn() = Unit
 }
 
 private object NoKeepScreenOn : KeepScreenOn {

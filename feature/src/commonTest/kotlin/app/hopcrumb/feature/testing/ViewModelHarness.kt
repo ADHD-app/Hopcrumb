@@ -53,6 +53,7 @@ class RecordingCapabilities :
     override fun tick() { calls += "haptic:tick" }
     override fun playTimerEnd() { calls += "sound:timerEnd" }
     override fun playCelebration() { calls += "sound:celebration" }
+    override fun playCheckIn() { calls += "sound:checkIn" }
     override fun set(enabled: Boolean) { keepScreenOn = enabled }
     override suspend fun export(sourcePath: String, suggestedName: String, mimeType: String): ExportOutcome {
         calls += "export:$suggestedName"

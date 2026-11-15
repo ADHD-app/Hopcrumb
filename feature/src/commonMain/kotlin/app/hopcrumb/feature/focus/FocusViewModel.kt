@@ -1,5 +1,6 @@
 package app.hopcrumb.feature.focus
 
+import app.hopcrumb.core.domain.logic.CompanionSchedule
 import app.hopcrumb.core.domain.logic.EstimateAdjuster
 import app.hopcrumb.core.domain.model.TimingFactors
 import app.hopcrumb.core.domain.usecase.ObserveTiming
@@ -42,6 +43,7 @@ import app.hopcrumb.core.domain.usecase.SkipCurrentStep
 import app.hopcrumb.core.domain.usecase.StartOrResumeFocus
 import app.hopcrumb.core.domain.usecase.TimerAdjustment
 import app.hopcrumb.feature.common.AppScope
+import app.hopcrumb.feature.common.LineRotation
 import app.hopcrumb.feature.common.UiMessage
 import app.hopcrumb.feature.common.UiMessageRelay
 import app.hopcrumb.feature.navigation.DoneMoment
@@ -142,6 +144,10 @@ class FocusViewModel(
     private var pendingAdvance: FocusAdvance? = null
     private var leaving = false
     private var surfaceStarted = false
+    private val startLines = LineRotation(CompanionLines.START)
+    private val checkInLines = LineRotation(CompanionLines.CHECK_IN)
+    private val endLines = LineRotation(CompanionLines.END_FOR_NOW)
+    private var chimedCheckIn = 0
 
     init {
         viewModelScope.launch {
@@ -151,7 +157,16 @@ class FocusViewModel(
                     // Finished from the lock screen while the app was away: the Done moment is deferred, never skipped.
                     if (tasks.getTask(taskId)?.status == TaskStatus.DONE) finishedElsewhere() else nav.send(NavAction.Back)
                 } else {
-                    local.update { it.copy(started = true) }
+                    val companion = settings.settings.first().companionDefault
+                    local.update {
+                        it.copy(
+                            started = true,
+                            checkInsSeen = checkInsSoFar(session),
+                            checkInLine = checkInLines.next(),
+                            startLine = if (companion) startLines.next() else null,
+                            startShownAt = clock.nowMs(),
+                        )
+                    }
                     offerPermissionCard()
                 }
             }
@@ -229,8 +244,34 @@ class FocusViewModel(
             } else {
                 localTime.finishLine(t, EstimateAdjuster.remainingMinutes(steps, f, current.id, snapshot.remainingSec))
             },
+            companion = if (s.companionDefault && current != null) companion(session, l, t, s, snapshot?.running == true) else null,
         )
     }
+
+    /**
+     * The bird's bubble and pose (docs/plans/FOCUS_COMPANION.md C1–C3). Check-ins come from focused time, so a paused
+     * timer never brings one closer; a due one waits while the user types, the stuck sheet is open or Done is playing.
+     */
+    private fun companion(session: FocusSession?, l: Local, t: Long, s: Settings, running: Boolean): CompanionUi {
+        val breakLeft = l.breakEndsAt?.let { ((it - t + 999) / 1000).toInt().coerceAtLeast(0) }
+        val due = session?.let { CompanionSchedule.dueCheckIn(CompanionSchedule.focusedSec(it, t), s.checkInMinutes, l.checkInsSeen) }
+        val blocked = l.editingText != null || l.stuck != null || l.acknowledging
+        val bubble = when {
+            breakLeft != null -> CompanionBubble.Break(breakLeft)
+            due != null && !blocked -> CompanionBubble.CheckIn(due, l.checkInLine)
+            l.startLine != null && t - l.startShownAt < START_LINE_MS -> CompanionBubble.Start(l.startLine)
+            else -> null
+        }
+        val mascot = when {
+            breakLeft != null -> CompanionMascot.NAPPING
+            running -> CompanionMascot.WORKING
+            else -> CompanionMascot.RESTING
+        }
+        return CompanionUi(bubble, mascot)
+    }
+
+    private fun checkInsSoFar(session: FocusSession): Int =
+        CompanionSchedule.checkInsDue(CompanionSchedule.focusedSec(session, clock.nowMs()), settingsState.value.checkInMinutes)
 
     // ── Lifecycle from the entry ──────────────────────────────────────────────────────────────────
 
@@ -260,6 +301,20 @@ class FocusViewModel(
         lastRemaining = remaining
         if (uiState.value.running && previous != null && previous >= 0 && remaining < 0) timerEnded()
         if (uiState.value.running && previous != null) timeCues(previous, remaining, uiState.value.totalSeconds)
+        companionTick()
+    }
+
+    /** The check-in chime ("Companion sounds") once per check-in, and the end of the break. */
+    private fun companionTick() {
+        val c = uiState.value.companion ?: return
+        when (val bubble = c.bubble) {
+            is CompanionBubble.CheckIn -> if (bubble.number > chimedCheckIn) {
+                chimedCheckIn = bubble.number
+                if (settingsState.value.companionSounds) caps.sound.playCheckIn()
+            }
+            is CompanionBubble.Break -> if (bubble.remainingSec <= 0 || uiState.value.running) endBreak()
+            else -> Unit
+        }
     }
 
     /**
@@ -359,6 +414,7 @@ class FocusViewModel(
                 val summary = useCases.completeTask(taskId) ?: return@op
                 finishTask(summary)
             }
+            is CompanionEvent -> onCompanion(event)
             is FocusEvent.PermissionAllow -> op { permissionAllow(event.card) }
             is FocusEvent.PermissionDismiss -> op { permissionDismiss(event.card) }
             StuckSheetEvent.TwoMinutesOnly -> {
@@ -368,6 +424,49 @@ class FocusViewModel(
             StuckSheetEvent.MakeSmaller -> makeSmaller()
             StuckSheetEvent.Dismiss -> local.update { it.copy(stuck = null) }
         }
+    }
+
+    private fun onCompanion(event: CompanionEvent) {
+        when (event) {
+            CompanionEvent.Toggle -> op {
+                val on = !settingsState.value.companionDefault
+                if (!on && local.value.breakEndsAt != null) endBreak()
+                settings.update { it.copy(companionDefault = on) }
+                val session = sessions.getActive(taskId)
+                local.update {
+                    it.copy(
+                        startLine = if (on) startLines.next() else null,
+                        startShownAt = clock.nowMs(),
+                        checkInsSeen = session?.let(::checkInsSoFar) ?: it.checkInsSeen,
+                    )
+                }
+            }
+            CompanionEvent.CheckInYes -> answerCheckIn()
+            CompanionEvent.CheckInSmaller -> {
+                answerCheckIn()
+                makeSmaller()
+            }
+            CompanionEvent.CheckInBreak -> {
+                answerCheckIn()
+                local.update { it.copy(breakEndsAt = clock.nowMs() + BREAK_MS) }
+                if (uiState.value.running) adjust(TimerAdjustment.Pause)
+            }
+            CompanionEvent.EndBreak -> endBreak()
+            CompanionEvent.DismissBubble -> local.update { it.copy(startLine = null) }
+        }
+    }
+
+    /** Marks every check-in due so far as seen; the next one falls on the next multiple of the interval. */
+    private fun answerCheckIn() {
+        val bubble = uiState.value.companion?.bubble as? CompanionBubble.CheckIn ?: return
+        local.update { it.copy(checkInsSeen = maxOf(it.checkInsSeen, bubble.number), checkInLine = checkInLines.next(), startLine = null) }
+    }
+
+    /** The break is over (ran out or "Back to it"): the step timer runs again unless the user already resumed it. */
+    private fun endBreak() {
+        if (local.value.breakEndsAt == null) return
+        local.update { it.copy(breakEndsAt = null) }
+        if (!uiState.value.running) adjust(TimerAdjustment.Resume)
     }
 
     private fun adjust(adjustment: TimerAdjustment) = op {
@@ -406,7 +505,7 @@ class FocusViewModel(
         leaving = true
         val result = useCases.pauseFocus(taskId)
         caps.timerSurface.clear()
-        if (result != null && result.stepsDoneInSession >= 1) relay.post(UiMessage.StepsDone(taskId, result.stepsDoneInSession))
+        postStepsDone(result?.stepsDoneInSession ?: 0)
         nav.send(NavAction.Back)
     }
 
@@ -495,8 +594,14 @@ class FocusViewModel(
         appScope.scope.launch {
             val result = useCases.pauseFocus(taskId)
             caps.timerSurface.clear()
-            if (result != null && result.stepsDoneInSession >= 1) relay.post(UiMessage.StepsDone(taskId, result.stepsDoneInSession))
+            postStepsDone(result?.stepsDoneInSession ?: 0)
         }
+    }
+
+    /** T1's snackbar after leaving Focus: the step count (AC-F6-10), and the bird's goodbye when it was working along. */
+    private fun postStepsDone(count: Int) {
+        val companion = settingsState.value.companionDefault
+        if (count >= 1 || companion) relay.post(UiMessage.StepsDone(taskId, count, if (companion) endLines.next() else null))
     }
 
     private data class Local(
@@ -507,6 +612,13 @@ class FocusViewModel(
         val cannedIndex: Int = 0,
         val twoMinuteStepId: app.hopcrumb.core.domain.model.StepId? = null,
         val permissionCard: FocusPermissionCard? = null,
+        /** Check-ins already shown and answered (or due before Focus opened, so none shows at once). */
+        val checkInsSeen: Int = 0,
+        val checkInLine: Int = 0,
+        val startLine: Int? = null,
+        val startShownAt: Long = 0,
+        /** Wall-clock end of the companion break (C3); null when no break runs. */
+        val breakEndsAt: Long? = null,
     )
 
     private companion object {
@@ -514,6 +626,8 @@ class FocusViewModel(
         const val HALFWAY_MIN_SEC = 6 * 60
         const val TWO_LEFT_MIN_SEC = 4 * 60
         const val TWO_LEFT_SEC = 2 * 60
+        const val START_LINE_MS = 8_000L
+        const val BREAK_MS = 5 * 60_000L
 
         /** AC-F6-9: a canned line after 3 s. */
         const val NUDGE_TIMEOUT_MS = 3_000L
