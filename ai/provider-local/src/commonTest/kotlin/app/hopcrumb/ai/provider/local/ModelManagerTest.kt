@@ -67,6 +67,7 @@ class ModelManagerTest {
         assertEquals(env.delivery.pathOf(P).toString(), env.manager.installedModelPath())
         assertEquals(P, env.manager.installedEntry())
         assertEquals(LocalModelStatus.INSTALLED, env.store.flow.value.localModel.status) // persisted
+        assertEquals(0L, env.manager.verifiedBytes.value) // reset once the check is over
     }
 
     @Test
@@ -213,6 +214,37 @@ class ModelManagerTest {
         Env(this, initial = model(LocalModelStatus.INSTALLED), localTierEnabled = false).let { env ->
             env.manager.reconcile()
             assertEquals(LocalModelStatus.NOT_ELIGIBLE, env.status)
+        }
+    }
+
+    @Test
+    fun aTransferLostWithTheProcessRestartsAtStart_butAUserPauseStaysPaused() = runTest {
+        fun model(status: LocalModelStatus) = LocalModel(status, P.id, P.version, P.sizeBytes, 3, P.sha256, null, null, null)
+
+        // Killed / rebooted / force-stopped mid-transfer → restarts by itself.
+        for (lost in listOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.VERIFYING)) {
+            Env(this, initial = model(lost)).let { env ->
+                assertTrue(env.manager.resumeInterrupted())
+                runCurrent()
+                assertEquals(LocalModelStatus.QUEUED, env.status)
+                assertEquals(1, env.delivery.fetches)
+                assertTrue(env.manager.resumeInterrupted()) // idempotent: reports, no second fetch
+                runCurrent()
+                assertEquals(1, env.delivery.fetches)
+            }
+        }
+        // Paused by the user → stays paused.
+        Env(this, initial = model(LocalModelStatus.PAUSED)).let { env ->
+            assertFalse(env.manager.resumeInterrupted())
+            assertEquals(LocalModelStatus.PAUSED, env.status)
+            assertEquals(0, env.delivery.fetches)
+        }
+        // Lost mid-transfer, then cancelled before the restart ran → nothing restarts.
+        Env(this, initial = model(LocalModelStatus.DOWNLOADING)).let { env ->
+            env.manager.reconcile()
+            env.manager.cancel()
+            assertFalse(env.manager.resumeInterrupted())
+            assertEquals(0, env.delivery.fetches)
         }
     }
 

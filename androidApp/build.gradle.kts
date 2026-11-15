@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.hopcrumb.android.app)
     alias(libs.plugins.kotlin.compose)
@@ -7,7 +9,34 @@ plugins {
 // and drops :ai:provider-mlkit (and ML Kit) from the APK.
 val includeNano = providers.gradleProperty("hopcrumb.includeNano").map(String::toBoolean).getOrElse(true)
 val localTierEnabled = providers.gradleProperty("hopcrumb.localTierEnabled").map(String::toBoolean).getOrElse(true)
-val modelDelivery = providers.gradleProperty("hopcrumb.modelDelivery").getOrElse("aipack")
+val modelDelivery = providers.gradleProperty("hopcrumb.modelDelivery").getOrElse("http")
+// Plan §6.8 channel B: folder URL of the model files (the owner's R2 bucket). Empty → no helper download in release.
+val modelBaseUrl = providers.gradleProperty("hopcrumb.modelBaseUrl").getOrElse("").trim()
+require(modelBaseUrl.isEmpty() || modelBaseUrl.startsWith("https://") || modelBaseUrl.startsWith("http://127.0.0.1")) {
+    "hopcrumb.modelBaseUrl must be https:// (http://127.0.0.1 only for the local test server)"
+}
+
+// Plan §13.4: the Play upload key. From the environment (CI secrets, keystore decoded from UPLOAD_KEYSTORE_B64 to a
+// file) or from the git-ignored keystore.properties at the repo root (scripts/make-upload-key.sh writes it). Without
+// one, release builds stay unsigned, as in CI today. Play App Signing holds the real app-signing key.
+val uploadKey: Map<String, String>? = run {
+    val file = rootProject.file("keystore.properties")
+    val props = Properties().apply { if (file.isFile) file.inputStream().use(::load) }
+    fun value(env: String, prop: String): String? = providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
+        ?: props.getProperty(prop)?.takeIf { it.isNotBlank() }
+    val keys: Map<String, String?> = mapOf(
+        "storeFile" to value("UPLOAD_KEYSTORE_PATH", "storeFile"),
+        "storePassword" to value("UPLOAD_KEYSTORE_PASSWORD", "storePassword"),
+        "keyAlias" to value("UPLOAD_KEY_ALIAS", "keyAlias"),
+        "keyPassword" to value("UPLOAD_KEY_PASSWORD", "keyPassword"),
+    )
+    when {
+        keys.values.all { v: String? -> v == null } -> null
+        keys.values.any { v: String? -> v == null } ->
+            error("Upload key half configured: missing ${keys.filterValues { v: String? -> v == null }.keys} (env or keystore.properties)")
+        else -> keys.mapValues { e -> e.value!! }
+    }
+}
 
 // Llamatik native libraries (whisper is DT_NEEDED by llama_jni, libomp by ggml-base: all-or-nothing per ABI).
 val llamatikLibs = listOf("libllama*.so", "libggml*.so", "libwhisper.so", "libomp.so")
@@ -19,10 +48,20 @@ android {
         buildConfigField("boolean", "INCLUDE_NANO", includeNano.toString())
         buildConfigField("boolean", "LOCAL_TIER_ENABLED", localTierEnabled.toString())
         buildConfigField("String", "MODEL_DELIVERY", "\"$modelDelivery\"")
+        buildConfigField("String", "MODEL_BASE_URL", "\"$modelBaseUrl\"")
+    }
+    uploadKey?.let { key ->
+        signingConfigs.create("upload") {
+            storeFile = rootProject.file(key.getValue("storeFile"))
+            storePassword = key.getValue("storePassword")
+            keyAlias = key.getValue("keyAlias")
+            keyPassword = key.getValue("keyPassword")
+        }
     }
     buildTypes {
         // Plan §0.5: debug builds install side by side as app.hopcrumb.debug.
         getByName("debug") { applicationIdSuffix = ".debug" }
+        getByName("release") { signingConfigs.findByName("upload")?.let { signingConfig = it } }
     }
     buildFeatures {
         compose = true

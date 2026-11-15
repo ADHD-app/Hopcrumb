@@ -78,6 +78,9 @@ sealed interface SettingsAiEvent {
     data object DownloadHelper : SettingsAiEvent
     data object PauseHelper : SettingsAiEvent
     data object ResumeHelper : SettingsAiEvent
+
+    /** Stops a queued, running or paused download. */
+    data object CancelHelper : SettingsAiEvent
     data object DeleteHelper : SettingsAiEvent
     data class SetWifiOnly(val wifiOnly: Boolean) : SettingsAiEvent
     data object ConfirmMobileDataDownload : SettingsAiEvent

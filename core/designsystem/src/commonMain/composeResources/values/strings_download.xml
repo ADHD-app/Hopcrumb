@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Helper download progress on Home, Settings → AI and steps, and O2 (F1, F10). Never say "LLM" or "model" here. -->
+<resources>
+    <string name="download_title_queued">Getting your helper ready…</string>
+    <string name="download_title_downloading">Downloading your helper</string>
+    <string name="download_title_paused">Download paused</string>
+    <string name="download_title_verifying">Checking the download…</string>
+    <string name="download_title_done">Your helper is ready</string>
+    <string name="download_title_failed">The download stopped</string>
+    <string name="download_body_queued">It starts in a moment. Keep using the app meanwhile.</string>
+    <string name="download_body_downloading">%1$s of %2$s MB. Keep using the app meanwhile.</string>
+    <string name="download_body_paused">%1$s of %2$s MB so far. Pick it up whenever you like.</string>
+    <string name="download_body_verifying">Almost there.</string>
+    <string name="download_body_done">Steps are now written on your phone, even offline.</string>
+    <string name="download_body_failed">Templates still work. Try again whenever you like.</string>
+    <string name="download_progress_cd">Helper download, %1$s percent</string>
+    <string name="download_open_settings">Open helper settings</string>
+    <string name="download_done_ok">Nice</string>
+    <string name="download_not_now">Not now</string>
+</resources>

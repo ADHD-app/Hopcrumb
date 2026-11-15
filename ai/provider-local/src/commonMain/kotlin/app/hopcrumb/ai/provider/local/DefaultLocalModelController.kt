@@ -12,12 +12,14 @@ import app.hopcrumb.ai.core.RawItem
 import app.hopcrumb.ai.core.StreamMode
 import app.hopcrumb.core.domain.model.AiFailure
 import app.hopcrumb.core.domain.model.DetailLevel
+import app.hopcrumb.core.domain.model.LocalModel
 import app.hopcrumb.core.domain.model.ModelFailure
 import app.hopcrumb.core.domain.port.DeviceInfo
 import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.core.domain.port.LocalModelOffer
 import app.hopcrumb.core.domain.port.NotEligibleReason
 import app.hopcrumb.core.domain.port.TryItResult
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.time.TimeSource
 
 /**
@@ -32,6 +34,8 @@ class DefaultLocalModelController(
     private val catalog: PromptCatalog = PromptCatalog(),
     private val timeSource: TimeSource = TimeSource.Monotonic,
 ) : LocalModelController {
+
+    override val state: StateFlow<LocalModel> get() = manager.state
 
     override fun offer(): LocalModelOffer {
         val eligibility = manager.eligibility()
@@ -52,6 +56,10 @@ class DefaultLocalModelController(
     override suspend fun pause() = manager.pause()
 
     override suspend fun resume() = manager.resume()
+
+    override suspend fun cancel() = manager.cancel()
+
+    override suspend fun resumeInterrupted(): Boolean = manager.resumeInterrupted()
 
     override suspend fun delete() {
         provider.release() // unload before the file goes away

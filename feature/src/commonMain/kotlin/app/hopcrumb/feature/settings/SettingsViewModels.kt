@@ -16,6 +16,8 @@ import app.hopcrumb.core.domain.model.AiPreference
 import app.hopcrumb.core.domain.model.LocalModelStatus
 import app.hopcrumb.core.domain.model.PlatformAiStatus
 import app.hopcrumb.core.domain.port.AiStatusRepository
+import app.hopcrumb.core.domain.port.ImportReader
+import app.hopcrumb.core.domain.port.ImportResult
 import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.core.domain.port.LocalModelOffer
 import app.hopcrumb.core.domain.port.NotEligibleReason
@@ -30,6 +32,7 @@ import app.hopcrumb.core.domain.usecase.ExportData
 import app.hopcrumb.core.domain.usecase.ExportFileFormat
 import app.hopcrumb.core.domain.usecase.PlanDailyCheckIn
 import app.hopcrumb.feature.common.AppContact
+import app.hopcrumb.feature.common.DownloadNotificationPrompt
 import app.hopcrumb.feature.common.SupportSheetController
 import app.hopcrumb.feature.navigation.About
 import app.hopcrumb.feature.navigation.Licences
@@ -44,6 +47,8 @@ import app.hopcrumb.platform.Clipboard
 import app.hopcrumb.platform.ExportOutcome
 import app.hopcrumb.platform.ExternalActions
 import app.hopcrumb.platform.FileExporter
+import app.hopcrumb.platform.FileImporter
+import app.hopcrumb.platform.ImportPick
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +58,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -88,13 +94,17 @@ class SettingsAiViewModel(
     private val aiStatus: AiStatusRepository,
     private val config: AppConfig,
     private val localModels: LocalModelController?,
-    private val externalActions: ExternalActions,
+    private val notificationPrompt: DownloadNotificationPrompt? = null,
 ) : ViewModel() {
     private val local = MutableStateFlow(Local())
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
 
-    val uiState: StateFlow<SettingsAiUiState> = combine(settings.settings, aiStatus.modelState, aiStatus.activeTier, local) { s, model, tier, l ->
+    // The live download state (every progress tick); aiStatus.modelState only changes when the tier re-resolves.
+    val uiState: StateFlow<SettingsAiUiState> = combine(
+        settings.settings, aiStatus.modelState, aiStatus.activeTier, local, localModels?.state ?: flowOf(null),
+    ) { s, resolved, tier, l, live ->
+        val model = if (live != null) resolved.copy(local = live) else resolved
         val helperEligible = config.localTierEnabled && localModels?.offer() is LocalModelOffer.Offer
         val helperInstalled = model.local.status == LocalModelStatus.INSTALLED
         val ineligible = when {
@@ -153,8 +163,11 @@ class SettingsAiViewModel(
             SettingsAiEvent.DownloadHelper, SettingsAiEvent.ConfirmMobileDataDownload -> viewModelScope.launch {
                 val offer = localModels?.offer() as? LocalModelOffer.Offer ?: return@launch
                 runCatching { localModels.download(offer.modelId, settings.settings.first().modelWifiOnly) }
+                // After the download has started, so the prompt never delays it (progress also shows in the shade).
+                notificationPrompt?.askOnce()
             }
             SettingsAiEvent.PauseHelper -> viewModelScope.launch { runCatching { localModels?.pause() } }
+            SettingsAiEvent.CancelHelper -> viewModelScope.launch { runCatching { localModels?.cancel() } }
             SettingsAiEvent.ResumeHelper -> viewModelScope.launch { runCatching { localModels?.resume() } }
             SettingsAiEvent.DeleteHelper -> viewModelScope.launch {
                 runCatching { localModels?.delete() }
@@ -162,9 +175,8 @@ class SettingsAiViewModel(
             }
             is SettingsAiEvent.SetWifiOnly -> viewModelScope.launch { settings.update { it.copy(modelWifiOnly = event.wifiOnly) } }
             SettingsAiEvent.DismissMobileDataDownload -> Unit
-            SettingsAiEvent.OpenHelperLicence -> {
-                (localModels?.offer() as? LocalModelOffer.Offer)?.let { externalActions.openUrl(it.licenceUrl) }
-            }
+            // In-app copy of the licence (AC-F10-11): works offline and opens no third-party site.
+            SettingsAiEvent.OpenHelperLicence -> nav.send(NavAction.Push(Licences))
             SettingsAiEvent.TryIt -> viewModelScope.launch {
                 val controller = localModels ?: return@launch
                 local.update { it.copy(tryIt = it.tryIt.copy(running = true)) }
@@ -286,6 +298,8 @@ class SettingsDataViewModel(
     private val fileExporter: FileExporter,
     private val clipboard: Clipboard,
     private val deleteAllData: DeleteAllData,
+    private val fileImporter: FileImporter,
+    private val importReader: ImportReader,
 ) : ViewModel() {
     private val local = MutableStateFlow(SettingsDataUiState())
     private val nav = NavEffects()
@@ -300,6 +314,7 @@ class SettingsDataViewModel(
             SettingsDataEvent.Back -> nav.send(NavAction.Back)
             SettingsDataEvent.ExportJson -> export(ExportFileFormat.JSON)
             SettingsDataEvent.ExportMarkdown -> export(ExportFileFormat.MARKDOWN)
+            SettingsDataEvent.Import -> import()
             SettingsDataEvent.CopySummary -> viewModelScope.launch {
                 val n = uiState.value.numbers ?: return@launch
                 clipboard.copy(summaryText(n))
@@ -340,6 +355,32 @@ class SettingsDataViewModel(
         }
     }
 
+    private fun import() {
+        if (local.value.import == ImportStatus.Importing) return
+        viewModelScope.launch {
+            local.update { it.copy(import = ImportStatus.Importing) }
+            val status = try {
+                when (val pick = fileImporter.pickText(MAX_IMPORT_BYTES)) {
+                    ImportPick.Cancelled -> ImportStatus.Idle
+                    ImportPick.TooLarge -> ImportStatus.TooLarge
+                    ImportPick.Failed -> ImportStatus.Problem
+                    is ImportPick.Picked -> when (val result = importReader.import(pick.text)) {
+                        ImportResult.NotAnExport -> ImportStatus.NotAnExport
+                        ImportResult.NewerVersion -> ImportStatus.NewerVersion
+                        is ImportResult.Imported ->
+                            if (result.nothingNew) ImportStatus.NothingNew
+                            else ImportStatus.Done(result.tasks, result.brainDumps, result.templates)
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                ImportStatus.Problem
+            }
+            local.update { it.copy(import = status) }
+        }
+    }
+
     private suspend fun summaryText(n: YourNumbers): String = runCatching {
         listOf(
             getString(Res.string.settings_numbers_title),
@@ -355,6 +396,9 @@ class SettingsDataViewModel(
         "Tasks: ${n.tasksCreated} / ${n.tasksCompleted} · Steps: ${n.stepsCompleted} · Focus: ${n.focusSessions}"
     }
 }
+
+/** An export of years of tasks is a few MB; anything far bigger is not one (and would not fit in memory well). */
+internal const val MAX_IMPORT_BYTES: Long = 20L * 1024 * 1024
 
 private fun app.hopcrumb.core.domain.model.LocalStats.toNumbers() = YourNumbers(
     tasksCreated = tasksCreated,
@@ -388,12 +432,23 @@ class AboutViewModel(
     }
 }
 
-/** Licences: library and model licence texts (plan §7.3). */
+/** Licences: library and model licence texts (plan §7.3). The model licence text is a bundled file (AC-F10-11). */
 class LicencesViewModel : ViewModel() {
     private val state = MutableStateFlow(LicencesUiState(entries = LicenceCatalog.entries))
     val uiState: StateFlow<LicencesUiState> = state.asStateFlow()
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
+
+    init {
+        viewModelScope.launch {
+            // A ~10 KB resource (readBytes suspends for the I/O). On failure the entry keeps its fallback with the URL.
+            val text = runCatching { LicenceCatalog.forDisplay(Res.readBytes(LicenceCatalog.LFM_TEXT_FILE).decodeToString()) }
+                .getOrNull()?.takeIf { it.isNotEmpty() } ?: return@launch
+            state.update { s ->
+                s.copy(entries = s.entries.map { if (it.id == LicenceCatalog.HELPER_MODEL_ID) it.copy(text = text) else it })
+            }
+        }
+    }
 
     fun onEvent(event: LicencesEvent) {
         when (event) {
@@ -405,20 +460,60 @@ class LicencesViewModel : ViewModel() {
     }
 }
 
-/** Open-source components in the app (licence texts are data, not UI copy). */
+/**
+ * Open-source components and the helper model (licence texts are data, not UI copy). MIT entries carry the full
+ * notice, as MIT requires. Keep in step with the dependencies: Llamatik bundles llama.cpp, ggml, whisper.cpp and
+ * LLVM's libomp in its native libraries.
+ */
 object LicenceCatalog {
+    const val HELPER_MODEL_ID = "helper-model"
+
+    /**
+     * Compose resource in :core:designsystem, verbatim from the model repos at the pinned commits (the 1.2B and 350M
+     * repos ship the same file). It is also the `LICENSE` uploaded beside the model files (scripts/fetch-models.sh).
+     */
+    const val LFM_TEXT_FILE = "files/licences/lfm-open-license-v1.0.txt"
+
     private const val APACHE_2 = "Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this " +
         "file except in compliance with the License. You may obtain a copy of the License at " +
         "https://www.apache.org/licenses/LICENSE-2.0. Unless required by applicable law or agreed to in writing, " +
         "software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS " +
         "OF ANY KIND, either express or implied."
 
+    private const val APACHE_2_LLVM = "$APACHE_2 With the LLVM Exceptions: " +
+        "https://llvm.org/LICENSE.txt"
+
+    private fun mit(copyright: String) = "MIT License\n\n$copyright\n\n" +
+        "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated " +
+        "documentation files (the \"Software\"), to deal in the Software without restriction, including without " +
+        "limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the " +
+        "Software, and to permit persons to whom the Software is furnished to do so, subject to the following " +
+        "conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or " +
+        "substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, " +
+        "EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR " +
+        "PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, " +
+        "DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN " +
+        "CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+
+    /** The file verbatim, minus its blank-line padding (it opens with "LICENSE TEXT" and four empty lines). */
+    fun forDisplay(raw: String): String = raw.replace("\r\n", "\n").trim().replace(Regex("\n{3,}"), "\n\n")
+
+    /** Shown until the bundled text has loaded (or if it cannot be read). */
+    private const val LFM_FALLBACK = "LFM Open License v1.0, Liquid AI, Inc. Full text: " +
+        "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/blob/8ed288026e23958ad9dfa92d53ed773a8eee7125/LICENSE"
+
     val entries: List<LicenceEntry> = listOf(
+        // First, so the helper card's licence link lands on it.
+        LicenceEntry(HELPER_MODEL_ID, "Helper model: LFM2.5 by Liquid AI", "LFM Open License v1.0", LFM_FALLBACK),
         LicenceEntry("kotlin", "Kotlin and kotlinx libraries", "Apache License 2.0", APACHE_2),
         LicenceEntry("compose", "Compose Multiplatform", "Apache License 2.0", APACHE_2),
         LicenceEntry("androidx", "AndroidX (Room, DataStore, Lifecycle, Navigation 3)", "Apache License 2.0", APACHE_2),
         LicenceEntry("koin", "Koin", "Apache License 2.0", APACHE_2),
         LicenceEntry("okio", "Okio", "Apache License 2.0", APACHE_2),
         LicenceEntry("kermit", "Kermit", "Apache License 2.0", APACHE_2),
+        LicenceEntry("ktor", "Ktor and OkHttp", "Apache License 2.0", APACHE_2),
+        LicenceEntry("llamatik", "Llamatik", "MIT License", mit("Copyright (c) 2025 Ferran Pons")),
+        LicenceEntry("llama-cpp", "llama.cpp, ggml and whisper.cpp", "MIT License", mit("Copyright (c) 2023-2026 The ggml authors")),
+        LicenceEntry("libomp", "LLVM OpenMP runtime (libomp)", "Apache License 2.0 with LLVM Exceptions", APACHE_2_LLVM),
     )
 }

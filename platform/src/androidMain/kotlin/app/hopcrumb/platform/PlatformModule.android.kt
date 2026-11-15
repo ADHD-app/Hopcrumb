@@ -4,12 +4,16 @@ import app.hopcrumb.core.domain.port.AppForegroundState
 import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.DeviceInfo
 import app.hopcrumb.core.domain.port.FocusTimerSurface
+import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.core.domain.port.LocalTimeCalculator
+import app.hopcrumb.core.domain.port.ModelDownloadSurface
 import app.hopcrumb.core.domain.port.NotificationScheduler
 import app.hopcrumb.platform.notifications.AlarmScheduler
 import app.hopcrumb.platform.notifications.AndroidFocusTimerSurface
+import app.hopcrumb.platform.notifications.AndroidModelDownloadSurface
 import app.hopcrumb.platform.notifications.AndroidNotificationScheduler
 import app.hopcrumb.platform.notifications.HopcrumbNotifier
+import app.hopcrumb.platform.notifications.ModelDownloadKeepAlive
 import app.hopcrumb.platform.notifications.NotificationLaunchHandler
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
@@ -32,6 +36,15 @@ actual val platformModule: Module = module {
         AndroidNotificationScheduler(androidContext(), get(), get(), get(), get(), get<PlatformScope>().scope)
     } bind NotificationScheduler::class
     single { AndroidFocusTimerSurface(androidContext(), get(), get(), get()) } bind FocusTimerSurface::class
+    single {
+        ModelDownloadKeepAlive(
+            androidContext(), get(),
+            controller = { getOrNull<LocalModelController>() },
+            scope = get<PlatformScope>().scope,
+            foreground = get<AppForegroundState>().isForeground,
+        )
+    }
+    single<ModelDownloadSurface> { AndroidModelDownloadSurface(get(), get()) }
     single { NotificationLaunchHandler(get(), get(), inject(), get()) }
 
     // UI capabilities.
@@ -40,6 +53,7 @@ actual val platformModule: Module = module {
     single<SoundPlayer> { AndroidSoundPlayer(androidContext(), get()) }
     single<KeepScreenOn> { AndroidKeepScreenOn(get()) }
     single<FileExporter> { AndroidFileExporter(androidContext(), get()) }
+    single<FileImporter> { AndroidFileImporter(androidContext(), get()) }
     single<ExternalActions> { AndroidExternalActions(androidContext(), get()) }
     single<PermissionRequester> { AndroidPermissionRequester(get(), get(), get()) }
     single<Clipboard> { AndroidClipboard(androidContext()) }

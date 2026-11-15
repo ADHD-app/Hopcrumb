@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import okio.Buffer
 import okio.FileSystem
 import okio.HashingSink
 import okio.Path.Companion.toPath
@@ -53,8 +54,23 @@ interface ModelManager : LocalModelSource {
     /** App start: file still there? state consistent? manifest version changed? Idempotent. */
     suspend fun reconcile()
 
+    /**
+     * Reconciles, then restarts a download that the process lost while it was queued, transferring or verifying
+     * (process death, reboot, force-stop); a download the user paused stays paused. Idempotent: later calls only
+     * report. Returns true when a download is queued, running or verifying afterwards.
+     */
+    suspend fun resumeInterrupted(): Boolean
+
     suspend fun recordTokensPerSecond(value: Float)
+
+    /**
+     * Bytes of the downloaded file checked so far while the state is VERIFYING; 0 otherwise. Not persisted. Lets the
+     * download surface keep moving during a long SHA-256 check (iOS ends a background task whose progress stalls).
+     */
+    val verifiedBytes: StateFlow<Long> get() = NO_VERIFY_PROGRESS
 }
+
+private val NO_VERIFY_PROGRESS: StateFlow<Long> = MutableStateFlow(0L).asStateFlow()
 
 /** Runs the one-off speed check after INSTALLED (implemented by [LocalLlmProvider]). */
 fun interface ModelSpeedProbe {
@@ -94,6 +110,9 @@ class DefaultModelManager(
     )
     override val state: StateFlow<LocalModel> = _state.asStateFlow()
 
+    private val _verifiedBytes = MutableStateFlow(0L)
+    override val verifiedBytes: StateFlow<Long> = _verifiedBytes.asStateFlow()
+
     private var job: Job? = null
     private var activeEntry: ModelManifestEntry? = null
     private var wifiOnly = true
@@ -101,6 +120,9 @@ class DefaultModelManager(
     /** The model that was INSTALLED when a new download started; restored on cancel, removed after the new one verifies. */
     private var previous: LocalModel? = null
     private var reconciled = false
+
+    /** Set by [reconcile] when the persisted state was a transfer that no longer runs; consumed by [resumeInterrupted]. */
+    private var interrupted = false
     private var lastPersisted: LocalModel? = null
 
     override fun eligibility(): LocalEligibility = LocalTierGate.eligibility(device, localTierEnabled)
@@ -131,16 +153,32 @@ class DefaultModelManager(
         if (_state.value.status !in setOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING)) return@withLock
         job?.cancel()
         job = null
+        interrupted = false
         runCatchingNonCancel { delivery.pause() }
         publish(_state.value.copy(status = LocalModelStatus.PAUSED))
     }
 
-    override suspend fun resume() = mutex.withLock {
+    override suspend fun resume() = mutex.withLock { resumeLocked() }
+
+    override suspend fun resumeInterrupted(): Boolean {
+        reconcile()
+        return mutex.withLock {
+            if (interrupted) {
+                interrupted = false
+                if (_state.value.status == LocalModelStatus.PAUSED) resumeLocked()
+            }
+            _state.value.status in ACTIVE
+        }
+    }
+
+    /** Must hold [mutex]. */
+    private suspend fun resumeLocked() {
         val s = _state.value
         val retryable = s.status == LocalModelStatus.PAUSED ||
             (s.status == LocalModelStatus.FAILED && s.failure == ModelFailure.NO_NETWORK)
-        if (!retryable) return@withLock
-        val entry = activeEntry ?: manifest.byId(s.modelId) ?: return@withLock publish(NOT_INSTALLED)
+        if (!retryable) return
+        val entry = activeEntry ?: manifest.byId(s.modelId) ?: return publish(NOT_INSTALLED)
+        interrupted = false
         activeEntry = entry
         runCatchingNonCancel { delivery.resume() }
         publish(s.copy(status = LocalModelStatus.QUEUED, failure = null))
@@ -197,9 +235,10 @@ class DefaultModelManager(
                     !fileMatches(entry) -> NOT_INSTALLED
                     else -> persisted
                 }
-                // No transfer survives process death: DOWNLOADING with no active transfer → PAUSED.
+                // No transfer survives process death: DOWNLOADING with no active transfer → PAUSED, marked as
+                // interrupted so resumeInterrupted() restarts it (the user did not pause it).
                 LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.VERIFYING ->
-                    if (entry == null) NOT_INSTALLED else persisted.copy(status = LocalModelStatus.PAUSED)
+                    if (entry == null) NOT_INSTALLED else persisted.copy(status = LocalModelStatus.PAUSED).also { interrupted = true }
                 LocalModelStatus.PAUSED, LocalModelStatus.FAILED -> if (entry == null) NOT_INSTALLED else persisted
                 LocalModelStatus.NOT_ELIGIBLE, LocalModelStatus.NOT_INSTALLED -> NOT_INSTALLED
             }
@@ -268,13 +307,32 @@ class DefaultModelManager(
     private suspend fun verify(path: String, entry: ModelManifestEntry): Boolean = withContext(io) {
         if (sizeOf(path) != entry.sizeBytes) return@withContext false
         val expected = entry.sha256?.lowercase() ?: return@withContext allowUnknownChecksum
-        sha256Hex(path) == expected
+        try {
+            sha256Hex(path) { _verifiedBytes.value = it } == expected
+        } finally {
+            _verifiedBytes.value = 0L
+        }
     }
 
-    /** Streams the file through Okio SHA-256 (plan §6.8). */
-    private fun sha256Hex(path: String): String? = runCatching {
+    /** Streams the file through Okio SHA-256 (plan §6.8), reporting the bytes hashed every [VERIFY_REPORT_STEP]. */
+    private fun sha256Hex(path: String, onProgress: (Long) -> Unit): String? = runCatching {
         val hashing = HashingSink.sha256(blackholeSink())
-        fileSystem.source(path.toPath()).buffer().use { src -> hashing.buffer().use { it.writeAll(src) } }
+        fileSystem.source(path.toPath()).buffer().use { src ->
+            val chunk = Buffer()
+            var hashed = 0L
+            var reported = 0L
+            while (true) {
+                val read = src.read(chunk, VERIFY_CHUNK)
+                if (read == -1L) break
+                hashing.write(chunk, read)
+                hashed += read
+                if (hashed - reported >= VERIFY_REPORT_STEP) {
+                    reported = hashed
+                    onProgress(hashed)
+                }
+            }
+            onProgress(hashed)
+        }
         hashing.hash.hex()
     }.getOrNull()
 
@@ -321,6 +379,8 @@ class DefaultModelManager(
     private companion object {
         val NOT_INSTALLED: LocalModel = DeviceState.DEFAULT_LOCAL_MODEL
         val ACTIVE = setOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.VERIFYING)
+        const val VERIFY_CHUNK = 1L shl 20
+        const val VERIFY_REPORT_STEP = 8L shl 20
     }
 }
 

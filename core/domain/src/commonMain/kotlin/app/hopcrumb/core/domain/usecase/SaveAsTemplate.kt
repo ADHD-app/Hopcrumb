@@ -55,11 +55,13 @@ class SaveAsTemplate(
         return SaveTemplateResult.Saved(template)
     }
 
-    private fun keywordsOf(name: String): List<String> =
-        name.lowercase().split(NON_LETTERS).filter { it.length >= 3 }.distinct()
-
     companion object {
         const val FREE_USER_TEMPLATES: Int = 3
+
+        /** The distinct lower-case words of 3+ letters of [name] (also used for imported templates). */
+        fun keywordsOf(name: String): List<String> =
+            name.lowercase().split(NON_LETTERS).filter { it.length >= 3 }.distinct()
+
         private val NON_LETTERS = Regex("[^a-z0-9]+")
     }
 }

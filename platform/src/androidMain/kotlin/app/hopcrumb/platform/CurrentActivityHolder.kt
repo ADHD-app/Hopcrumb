@@ -27,6 +27,7 @@ import java.lang.ref.WeakReference
 class CurrentActivityHolder(application: Application) : Application.ActivityLifecycleCallbacks {
     private var current: WeakReference<Activity>? = null
     private var createDocument: ActivityResultLauncher<CreateDocumentRequest>? = null
+    private var openDocument: ActivityResultLauncher<Array<String>>? = null
     private var requestPermission: ActivityResultLauncher<String>? = null
     private var pendingDocument: CompletableDeferred<Uri?>? = null
     private var pendingPermission: CompletableDeferred<Boolean>? = null
@@ -54,6 +55,9 @@ class CurrentActivityHolder(application: Application) : Application.ActivityLife
         createDocument = registry.register(KEY_CREATE_DOCUMENT, activity, CreateDocumentContract) { uri ->
             pendingDocument?.complete(uri)
         }
+        openDocument = registry.register(KEY_OPEN_DOCUMENT, activity, ActivityResultContracts.OpenDocument()) { uri ->
+            pendingDocument?.complete(uri)
+        }
         requestPermission = registry.register(KEY_PERMISSION, activity, ActivityResultContracts.RequestPermission()) { granted ->
             pendingPermission?.complete(granted)
         }
@@ -66,6 +70,22 @@ class CurrentActivityHolder(application: Application) : Application.ActivityLife
             val launcher = createDocument.takeIf { activity != null } ?: return@withContext false
             pendingDocument = deferred
             runCatching { launcher.launch(CreateDocumentRequest(suggestedName, mimeType)) }.isSuccess
+        }
+        if (!launched) return Result.failure(IllegalStateException("No activity"))
+        try {
+            Result.success(deferred.await())
+        } finally {
+            pendingDocument = null
+        }
+    }
+
+    /** Shows the system "open" picker for one document of [mimeTypes]. Shares the pending slot with [createDocument]. */
+    suspend fun openDocument(mimeTypes: Array<String>): Result<Uri?> = documentMutex.withLock {
+        val deferred = CompletableDeferred<Uri?>()
+        val launched = withContext(Dispatchers.Main.immediate) {
+            val launcher = openDocument.takeIf { activity != null } ?: return@withContext false
+            pendingDocument = deferred
+            runCatching { launcher.launch(mimeTypes) }.isSuccess
         }
         if (!launched) return Result.failure(IllegalStateException("No activity"))
         try {
@@ -125,6 +145,7 @@ class CurrentActivityHolder(application: Application) : Application.ActivityLife
 
     private companion object {
         const val KEY_CREATE_DOCUMENT = "hopcrumb.createDocument"
+        const val KEY_OPEN_DOCUMENT = "hopcrumb.openDocument"
         const val KEY_PERMISSION = "hopcrumb.requestPermission"
     }
 }

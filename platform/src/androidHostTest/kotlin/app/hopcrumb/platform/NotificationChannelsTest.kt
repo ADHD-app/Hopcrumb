@@ -43,6 +43,9 @@ class NotificationChannelsTest {
         assertTrue(finished.sound.toString(), finished.sound.toString().endsWith("/raw/hopcrumb_chime"))
 
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, manager.getNotificationChannel(HopcrumbChannels.NUDGES).importance)
-        assertEquals(NotificationManager.IMPORTANCE_LOW, manager.getNotificationChannel(HopcrumbChannels.DOWNLOADS).importance)
+        val downloads = manager.getNotificationChannel(HopcrumbChannels.DOWNLOADS)
+        assertEquals(NotificationManager.IMPORTANCE_LOW, downloads.importance)
+        assertNull(downloads.sound)
+        assertEquals(false, downloads.shouldVibrate())
     }
 }

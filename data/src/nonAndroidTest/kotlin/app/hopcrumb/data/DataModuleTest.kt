@@ -4,6 +4,8 @@ import app.hopcrumb.core.common.AppConfig
 import app.hopcrumb.core.common.AppDispatchers
 import app.hopcrumb.core.common.ModelDelivery
 import app.hopcrumb.core.domain.port.AppPaths
+import app.hopcrumb.core.domain.port.IdGenerator
+import app.hopcrumb.core.domain.port.ImportReader
 import app.hopcrumb.core.domain.port.BrainDumpRepository
 import app.hopcrumb.core.domain.port.Clock
 import app.hopcrumb.core.domain.port.DataEraser
@@ -41,6 +43,7 @@ class DataModuleTest {
             module {
                 single<AppPaths> { paths }
                 single<Clock> { FakeClock() }
+                single<IdGenerator> { IdGenerator { "id" } }
                 single { AppDispatchers(io = Dispatchers.Default, default = Dispatchers.Default, main = Dispatchers.Default) }
                 single { AppConfig(isDebug = true, versionName = "1.0.0", includeNano = false, localTierEnabled = false, modelDelivery = ModelDelivery.HTTP) }
             },
@@ -74,6 +77,7 @@ class DataModuleTest {
         assertTrue(k.get<TransactionRunner>() === k.get<RoomTransactionRunner>())
         assertEquals(42, k.get<TransactionRunner>().inTransaction { 42 })
         assertTrue(k.get<ExportWriter>() === k.get<DataExporter>())
+        k.get<ImportReader>()
         k.get<DataEraser>().deleteAll()
         assertTrue(k.get<TaskRepository>().observeTasks().first().isEmpty())
     }

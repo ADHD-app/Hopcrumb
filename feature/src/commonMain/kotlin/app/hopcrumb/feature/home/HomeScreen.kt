@@ -102,7 +102,7 @@ import org.jetbrains.compose.resources.stringResource
  * `home_resting_header`, `home_done_header`, `home_task_row_<i>`, `home_break_down_button_<i>`,
  * `home_bring_back_button_<i>`, `home_let_go_button_<i>`, `home_row_menu_<i>`, `home_row_done_<i>`,
  * `home_row_remind_<i>`, `home_row_let_go_<i>`, `home_dump_button`, `home_mic_button`, `home_snackbar`,
- * `home_snackbar_action`.
+ * `home_snackbar_action`, and the helper download card's `home_download_*` (see [HomeDownloadCard]).
  */
 @Composable
 fun HomeScreen(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modifier = Modifier) {
@@ -181,6 +181,10 @@ fun HomeScreen(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modif
 
 private fun LazyListScope.homeContent(state: HomeUiState, onEvent: (HomeEvent) -> Unit) {
     item(key = "hero") { HomeHero(doneToday = state.doneTodayCount) }
+    // Above the empty / loading / error states: right after onboarding there are no tasks yet, but a download runs.
+    state.helperDownload?.let { download ->
+        item(key = "helper_download") { HomeDownloadCard(download, onEvent, Modifier.animateItem()) }
+    }
     when {
         state.loadError -> {
             item(key = "error") { ReadError(onEvent) }

@@ -26,6 +26,7 @@ class IosMemoryPressure : MemoryPressureSource {
 
 internal actual fun platformLocalModule(): Module = module {
     single<MemoryPressureSource> { IosMemoryPressure() }
+    single<NetworkStatus> { IosNetworkStatus() }
 }
 
 /** llama.cpp's default (99 = all layers) uses Metal on a device; Llamatik forces CPU in the simulator itself. */

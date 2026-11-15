@@ -19,6 +19,8 @@ import app.hopcrumb.platform.Clipboard
 import app.hopcrumb.platform.ExportOutcome
 import app.hopcrumb.platform.ExternalActions
 import app.hopcrumb.platform.FileExporter
+import app.hopcrumb.platform.FileImporter
+import app.hopcrumb.platform.ImportPick
 import app.hopcrumb.platform.Haptics
 import app.hopcrumb.platform.KeepScreenOn
 import app.hopcrumb.platform.PermissionRequester
@@ -58,6 +60,7 @@ val noOpCapabilitiesModule: Module = module {
     single<SoundPlayer> { NoSound }
     single<KeepScreenOn> { NoKeepScreenOn }
     single<FileExporter> { NoFileExporter }
+    single<FileImporter> { NoFileImporter }
     single<ExternalActions> { NoExternalActions }
     single<PermissionRequester> { NoPermissionRequester }
     single<ReviewPrompter> { NoReviewPrompter }
@@ -134,6 +137,10 @@ private object NoSound : SoundPlayer {
 
 private object NoKeepScreenOn : KeepScreenOn {
     override fun set(enabled: Boolean) = Unit
+}
+
+private object NoFileImporter : FileImporter {
+    override suspend fun pickText(maxBytes: Long): ImportPick = ImportPick.Cancelled
 }
 
 private object NoFileExporter : FileExporter {

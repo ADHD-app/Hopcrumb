@@ -7,6 +7,7 @@ import app.hopcrumb.core.domain.port.BrainDumpRepository
 import app.hopcrumb.core.domain.port.DataEraser
 import app.hopcrumb.core.domain.port.ExportWriter
 import app.hopcrumb.core.domain.port.FocusSessionRepository
+import app.hopcrumb.core.domain.port.ImportReader
 import app.hopcrumb.core.domain.port.ReminderRepository
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.core.domain.port.StatsRepository
@@ -22,6 +23,7 @@ import app.hopcrumb.data.datastore.createPreferencesDataStore
 import app.hopcrumb.data.db.AppDatabase
 import app.hopcrumb.data.db.buildHopcrumb
 import app.hopcrumb.data.export.DataExporter
+import app.hopcrumb.data.export.DataImporter
 import app.hopcrumb.data.repository.MergedTemplateRepository
 import app.hopcrumb.data.repository.RoomBrainDumpRepository
 import app.hopcrumb.data.repository.RoomFocusSessionRepository
@@ -45,7 +47,7 @@ object DataQualifiers {
 
 /**
  * Koin bindings of :data; included by `commonModules()` in :shared.
- * Needs `AppPaths` and `Clock` (from :platform), `AppDispatchers` and `AppConfig` (from :shared) in the graph.
+ * Needs `AppPaths`, `Clock` and `IdGenerator` (from :platform), `AppDispatchers` and `AppConfig` (from :shared) in the graph.
  */
 val dataModule: Module = module {
     includes(dataPlatformModule)
@@ -103,6 +105,7 @@ val dataModule: Module = module {
             io = get<AppDispatchers>().io,
         )
     } bind ExportWriter::class
+    single<ImportReader> { DataImporter(db = get(), stats = get(), ids = get(), clock = get(), io = get<AppDispatchers>().io) }
 }
 
 /** Per-platform Room builder (Android needs a Context; iOS and JVM need only the path). */

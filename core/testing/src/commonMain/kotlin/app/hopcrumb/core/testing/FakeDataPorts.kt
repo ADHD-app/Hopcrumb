@@ -3,6 +3,8 @@ package app.hopcrumb.core.testing
 import app.hopcrumb.core.domain.model.DeviceState
 import app.hopcrumb.core.domain.port.DeviceStateRepository
 import app.hopcrumb.core.domain.port.ExportWriter
+import app.hopcrumb.core.domain.port.ImportReader
+import app.hopcrumb.core.domain.port.ImportResult
 import app.hopcrumb.core.domain.port.TransactionRunner
 import app.hopcrumb.core.domain.usecase.ExportSnapshot
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -65,6 +67,16 @@ class InMemoryDeviceStateRepository(initial: DeviceState = DeviceState()) : Devi
 }
 
 /** Records the snapshots it was given and returns a fake path per format. */
+/** Returns [result] for every import and records the texts it was given. */
+class FakeImportReader(var result: ImportResult = ImportResult.Imported(0, 0, 0)) : ImportReader {
+    val imported = mutableListOf<String>()
+
+    override suspend fun import(json: String): ImportResult {
+        imported += json
+        return result
+    }
+}
+
 class FakeExportWriter(private val dir: String = "/tmp/hopcrumb-test/cache/export") : ExportWriter {
     data class Written(val path: String, val snapshot: ExportSnapshot)
 

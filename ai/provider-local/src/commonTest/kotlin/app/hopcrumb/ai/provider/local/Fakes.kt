@@ -194,6 +194,7 @@ class FakeModelManager(
     override suspend fun installedModelPath(): String? = path
     override fun installedEntry(): ModelManifestEntry? = entry
     override suspend fun reconcile() = Unit
+    override suspend fun resumeInterrupted(): Boolean = false
     override suspend fun recordTokensPerSecond(value: Float) {
         tokensPerSecond = value
     }

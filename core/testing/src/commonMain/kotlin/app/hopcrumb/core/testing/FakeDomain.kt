@@ -59,6 +59,7 @@ class FakeDomain(
     val stats = InMemoryStatsRepository(db, tx)
     val deviceState = InMemoryDeviceStateRepository()
     val exportWriter = FakeExportWriter()
+    val importReader = FakeImportReader()
     val eraser = FakeDataEraser(db, deviceState)
     val scheduler = FakeNotificationScheduler()
     val timerSurface = FakeFocusTimerSurface()

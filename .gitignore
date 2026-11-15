@@ -22,6 +22,7 @@ captures/
 *.p12
 *.mobileprovision
 google-services.json
+keystore.properties
 
 # Model files (fetched by scripts/fetch-models.sh)
 *.gguf

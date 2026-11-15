@@ -79,8 +79,14 @@ fun SettingsDataScreen(state: SettingsDataUiState, onEvent: (SettingsDataEvent) 
                 )
             }
 
-            SectionHeader(stringResource(Res.string.settings_storage_title))
+            SectionHeader(stringResource(Res.string.settings_import_title))
             DataCard(Modifier.enterStagger(1)) {
+                Paragraph(stringResource(Res.string.settings_import_sub), muted = true)
+                ImportButton(state.import, onClick = { onEvent(SettingsDataEvent.Import) })
+            }
+
+            SectionHeader(stringResource(Res.string.settings_storage_title))
+            DataCard(Modifier.enterStagger(2)) {
                 Column(Modifier.testTag("settings_storage"), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                     Text(
                         state.tasksStorageBytes?.let { stringResource(Res.string.settings_storage_tasks, formatMb(it)) }
@@ -96,7 +102,7 @@ fun SettingsDataScreen(state: SettingsDataUiState, onEvent: (SettingsDataEvent) 
             }
 
             SectionHeader(stringResource(Res.string.settings_numbers_title))
-            DataCard(Modifier.enterStagger(2)) {
+            DataCard(Modifier.enterStagger(3)) {
                 Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                     Icon(
                         HopcrumbIcons.Shield,
@@ -150,7 +156,7 @@ fun SettingsDataScreen(state: SettingsDataUiState, onEvent: (SettingsDataEvent) 
             }
 
             SectionHeader(stringResource(Res.string.settings_delete_title))
-            DataCard(Modifier.enterStagger(3)) {
+            DataCard(Modifier.enterStagger(4)) {
                 Paragraph(stringResource(Res.string.settings_delete_sub), muted = true)
                 DestructiveButton(
                     text = stringResource(if (state.deleting) Res.string.settings_deleting else Res.string.settings_delete_all),
@@ -221,6 +227,40 @@ private fun ExportButton(label: String, status: ExportStatus, tag: String, onCli
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("${tag}_status"),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ImportButton(status: ImportStatus, onClick: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        SecondaryButton(
+            text = stringResource(Res.string.settings_import_button),
+            onClick = onClick,
+            enabled = status != ImportStatus.Importing,
+            icon = HopcrumbIcons.Upload,
+            modifier = Modifier.fillMaxWidth().testTag("settings_import_button"),
+        )
+        val line = when (status) {
+            ImportStatus.Idle -> null
+            ImportStatus.Importing -> stringResource(Res.string.settings_import_working)
+            is ImportStatus.Done -> stringResource(
+                Res.string.settings_import_done,
+                status.tasks.toString(), status.brainDumps.toString(), status.templates.toString(),
+            )
+            ImportStatus.NothingNew -> stringResource(Res.string.settings_import_nothing_new)
+            ImportStatus.NotAnExport -> stringResource(Res.string.settings_import_not_export)
+            ImportStatus.NewerVersion -> stringResource(Res.string.settings_import_newer)
+            ImportStatus.TooLarge -> stringResource(Res.string.settings_import_too_large)
+            ImportStatus.Problem -> stringResource(Res.string.settings_import_problem)
+        }
+        if (line != null) {
+            Text(
+                line,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("settings_import_status"),
             )
         }
     }

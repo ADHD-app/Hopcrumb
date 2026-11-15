@@ -21,6 +21,7 @@ class HopcrumbApplication : Application() {
             includeNano = BuildConfig.INCLUDE_NANO,
             localTierEnabled = BuildConfig.LOCAL_TIER_ENABLED,
             modelDelivery = ModelDelivery.fromGradleValue(BuildConfig.MODEL_DELIVERY),
+            modelBaseUrl = BuildConfig.MODEL_BASE_URL.ifBlank { null },
         )
         startKoin {
             androidContext(this@HopcrumbApplication)

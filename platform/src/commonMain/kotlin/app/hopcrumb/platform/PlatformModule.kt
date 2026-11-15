@@ -11,7 +11,7 @@ import org.koin.dsl.module
  *
  * Domain ports: Clock, IdGenerator, LocalTimeCalculator, AppPaths, DeviceInfo, AppForegroundState,
  * NotificationScheduler, FocusTimerSurface, PurchaseRepository. UI capabilities: Haptics, SoundPlayer, KeepScreenOn,
- * FileExporter, ExternalActions, PermissionRequester, ReviewPrompter, SpeechToText, Clipboard. Helpers:
+ * FileExporter, FileImporter, ExternalActions, PermissionRequester, ReviewPrompter, SpeechToText, Clipboard. Helpers:
  * [PendingNavigation] (notification taps → navigation), [ReminderEventHandler], [PlatformScope].
  */
 expect val platformModule: Module

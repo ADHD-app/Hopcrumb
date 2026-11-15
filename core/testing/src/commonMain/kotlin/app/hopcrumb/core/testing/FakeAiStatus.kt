@@ -45,28 +45,49 @@ class FakeLocalModelController(
     ),
     var tryItResult: TryItResult = TryItResult.Success("Open the laptop", firstStepMs = 900, totalMs = 4_000),
 ) : LocalModelController {
-    private val state = MutableStateFlow(DeviceState.DEFAULT_LOCAL_MODEL)
-    val model: StateFlow<LocalModel> = state
+    private val mutable = MutableStateFlow(DeviceState.DEFAULT_LOCAL_MODEL)
+    override val state: StateFlow<LocalModel> = mutable
+    val model: StateFlow<LocalModel> = mutable
 
     /** When set, [download] ends FAILED with this reason. */
     var failDownloadWith: ModelFailure? = null
+
+    /** When true, [download] stops at DOWNLOADING (0 bytes) so a test can drive progress with [setModel]. */
+    var holdDownload: Boolean = false
+
+    /** Pushes any state, e.g. a progress tick of a running download. */
+    fun setModel(model: LocalModel) { mutable.value = model }
 
     override fun offer(): LocalModelOffer = offer
 
     override suspend fun download(modelId: String, wifiOnly: Boolean) {
         val failure = failDownloadWith
-        state.value = if (failure != null) {
-            state.value.copy(status = LocalModelStatus.FAILED, modelId = modelId, failure = failure)
-        } else {
-            state.value.copy(status = LocalModelStatus.INSTALLED, modelId = modelId, failure = null)
+        val size = (offer as? LocalModelOffer.Offer)?.sizeBytes
+        mutable.value = when {
+            failure != null -> mutable.value.copy(status = LocalModelStatus.FAILED, modelId = modelId, failure = failure)
+            holdDownload -> mutable.value.copy(
+                status = LocalModelStatus.DOWNLOADING, modelId = modelId, sizeBytes = size, downloadedBytes = 0L, failure = null,
+            )
+            else -> mutable.value.copy(status = LocalModelStatus.INSTALLED, modelId = modelId, failure = null)
         }
     }
 
-    override suspend fun pause() { state.value = state.value.copy(status = LocalModelStatus.PAUSED) }
+    override suspend fun pause() { mutable.value = mutable.value.copy(status = LocalModelStatus.PAUSED) }
 
-    override suspend fun resume() { state.value = state.value.copy(status = LocalModelStatus.DOWNLOADING) }
+    override suspend fun resume() { mutable.value = mutable.value.copy(status = LocalModelStatus.DOWNLOADING) }
 
-    override suspend fun delete() { state.value = DeviceState.DEFAULT_LOCAL_MODEL }
+    override suspend fun cancel() { mutable.value = DeviceState.DEFAULT_LOCAL_MODEL }
+
+    /** Calls of [resumeInterrupted]; it reports whether a download is under way. */
+    var resumeInterruptedCalls: Int = 0
+        private set
+
+    override suspend fun resumeInterrupted(): Boolean {
+        resumeInterruptedCalls++
+        return mutable.value.status in setOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.VERIFYING)
+    }
+
+    override suspend fun delete() { mutable.value = DeviceState.DEFAULT_LOCAL_MODEL }
 
     override suspend fun tryIt(): TryItResult = tryItResult
 }

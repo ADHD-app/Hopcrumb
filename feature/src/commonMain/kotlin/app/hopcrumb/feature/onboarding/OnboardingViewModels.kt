@@ -8,6 +8,8 @@ import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.core.domain.port.LocalModelOffer
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.feature.common.AppScope
+import app.hopcrumb.feature.common.DownloadNotificationPrompt
+import app.hopcrumb.feature.common.toActiveDownloadUi
 import app.hopcrumb.feature.navigation.BrainDump
 import app.hopcrumb.feature.navigation.Home
 import app.hopcrumb.feature.navigation.HowItWorks
@@ -67,6 +69,7 @@ class HowItWorksViewModel(
     private val aiStatus: AiStatusRepository,
     private val localModels: LocalModelController?,
     private val appScope: AppScope,
+    private val notificationPrompt: DownloadNotificationPrompt? = null,
 ) : ViewModel() {
     private val state = MutableStateFlow(HowItWorksUiState(fromSettings = key.fromSettings))
     val uiState: StateFlow<HowItWorksUiState> = state.asStateFlow()
@@ -77,6 +80,11 @@ class HowItWorksViewModel(
         viewModelScope.launch {
             withTimeoutOrNull(DETECT_TIMEOUT_MS) { runCatching { aiStatus.refresh() } }
             state.update { it.copy(variant = detectVariant(), offer = helperOffer()) }
+        }
+        localModels?.let { controller ->
+            viewModelScope.launch {
+                controller.state.collect { model -> state.update { it.copy(download = model.toActiveDownloadUi()) } }
+            }
         }
     }
 
@@ -107,7 +115,11 @@ class HowItWorksViewModel(
                 val offer = localModels?.offer() as? LocalModelOffer.Offer
                 if (offer != null) {
                     val wifiOnly = state.value.offer?.wifiOnly ?: true
-                    appScope.scope.launch { runCatching { localModels.download(offer.modelId, wifiOnly) } }
+                    appScope.scope.launch {
+                        runCatching { localModels.download(offer.modelId, wifiOnly) }
+                        // Progress then shows on Home and in the notification shade (asked once, after it started).
+                        notificationPrompt?.askOnce()
+                    }
                 }
                 finish()
             }

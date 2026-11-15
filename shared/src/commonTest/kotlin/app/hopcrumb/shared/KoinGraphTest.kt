@@ -55,6 +55,8 @@ import app.hopcrumb.feature.task.TaskDetailViewModel
 import app.hopcrumb.platform.Clipboard
 import app.hopcrumb.platform.ExternalActions
 import app.hopcrumb.platform.FileExporter
+import app.hopcrumb.platform.FileImporter
+import app.hopcrumb.core.domain.port.ImportReader
 import app.hopcrumb.platform.Haptics
 import app.hopcrumb.platform.KeepScreenOn
 import app.hopcrumb.platform.PermissionRequester
@@ -104,6 +106,7 @@ class KoinGraphTest {
         single<TransactionRunner> { domain.tx }
         single<DeviceStateRepository> { domain.deviceState }
         single<ExportWriter> { domain.exportWriter }
+        single<ImportReader> { domain.importReader }
         single<DataEraser> { domain.eraser }
         single<StepWriter> { domain.stepWriter }
         single<SafetyCheck> { domain.safety }
@@ -126,7 +129,7 @@ class KoinGraphTest {
             koin.get<IdGenerator>(), koin.get<LocalTimeCalculator>(), koin.get<NotificationScheduler>(),
             koin.get<FocusTimerSurface>(), koin.get<DeviceInfo>(), koin.get<AppForegroundState>(),
             koin.get<PurchaseRepository>(), koin.get<Haptics>(), koin.get<SoundPlayer>(), koin.get<KeepScreenOn>(),
-            koin.get<FileExporter>(), koin.get<ExternalActions>(), koin.get<PermissionRequester>(),
+            koin.get<FileExporter>(), koin.get<FileImporter>(), koin.get<ImportReader>(), koin.get<ExternalActions>(), koin.get<PermissionRequester>(),
             koin.get<ReviewPrompter>(), koin.get<SpeechToText>(), koin.get<Clipboard>(),
         ).forEach { assertNotNull(it) }
     }

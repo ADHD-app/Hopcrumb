@@ -5,6 +5,7 @@ import app.hopcrumb.core.domain.ai.AiRequest
 import app.hopcrumb.core.domain.model.AiTier
 import app.hopcrumb.core.domain.model.EpochMs
 import app.hopcrumb.core.domain.model.Entitlement
+import app.hopcrumb.core.domain.model.LocalModel
 import app.hopcrumb.core.domain.model.ModelFailure
 import app.hopcrumb.core.domain.model.ModelState
 import app.hopcrumb.core.domain.model.Reminder
@@ -38,10 +39,22 @@ interface AiStatusRepository {
 
 /** [:ai:provider-local] */
 interface LocalModelController {
+    /** Live model state: every status change and every progress tick of a running download. */
+    val state: StateFlow<LocalModel>
+
     fun offer(): LocalModelOffer
     suspend fun download(modelId: String, wifiOnly: Boolean)
     suspend fun pause()
     suspend fun resume()
+
+    /** Stops a queued, running or paused download and forgets it (an older installed model stays). */
+    suspend fun cancel()
+
+    /**
+     * Restarts a download the app lost mid-transfer (process killed, phone restarted, app force-stopped); a download the
+     * user paused stays paused. Safe to call any number of times. True when a download is under way afterwards.
+     */
+    suspend fun resumeInterrupted(): Boolean
     suspend fun delete()
 
     /** AC-F10-8. */
@@ -59,6 +72,38 @@ sealed interface LocalModelOffer {
         val licenceUrl: String,
         val smallerOption: Offer?,
     ) : LocalModelOffer
+}
+
+/**
+ * What the system download surface shows for the helper download (Android: the ongoing notification on the Downloads
+ * channel). Derived from [LocalModel] transitions, so [Finished] appears only after a download seen in this process.
+ */
+sealed interface ModelDownloadNotice {
+    enum class Phase { QUEUED, DOWNLOADING, PAUSED, VERIFYING }
+
+    /** While [Phase.VERIFYING], [downloadedBytes] counts the bytes checked so far (the transfer itself is complete). */
+    data class Active(val phase: Phase, val downloadedBytes: Long, val totalBytes: Long) : ModelDownloadNotice {
+        /** 0–100, or null while the size is unknown or the phase has no measurable progress. */
+        val percent: Int? get() = if (totalBytes > 0 && phase != Phase.QUEUED && phase != Phase.VERIFYING) {
+            ((downloadedBytes * 100) / totalBytes).toInt().coerceIn(0, 100)
+        } else {
+            null
+        }
+    }
+
+    data object Finished : ModelDownloadNotice
+    data class Failed(val failure: ModelFailure?) : ModelDownloadNotice
+
+    /** Nothing to show (idle, installed at start, cancelled, deleted). */
+    data object Hidden : ModelDownloadNotice
+}
+
+/** [:platform] Android: posts the download notification. iOS: holds a continued processing task. Must be cheap and never throw. */
+fun interface ModelDownloadSurface {
+    fun render(notice: ModelDownloadNotice)
+
+    /** True when the progress shows as a notification, so starting a download asks for that permission (Android). */
+    val needsNotificationPermission: Boolean get() = true
 }
 
 enum class NotEligibleReason { NOT_ARM64, LOW_RAM, LOW_RAM_DEVICE, NOT_ENOUGH_SPACE, DISABLED_BY_GUARD, TIER_NOT_BUILT }

@@ -7,6 +7,7 @@ import androidx.compose.runtime.Immutable
 data class SettingsDataUiState(
     val exportJson: ExportStatus = ExportStatus.IDLE,
     val exportMarkdown: ExportStatus = ExportStatus.IDLE,
+    val import: ImportStatus = ImportStatus.Idle,
     /** Bytes used by tasks (the database); null while measuring. */
     val tasksStorageBytes: Long? = null,
     /** Bytes used by the downloaded helper; null when not on this phone. */
@@ -20,6 +21,19 @@ data class SettingsDataUiState(
 )
 
 enum class ExportStatus { IDLE, EXPORTING, DONE, PROBLEM }
+
+/** "Import from a file" (restores a JSON export; adds only). */
+@Immutable
+sealed interface ImportStatus {
+    data object Idle : ImportStatus
+    data object Importing : ImportStatus
+    data class Done(val tasks: Int, val brainDumps: Int, val templates: Int) : ImportStatus
+    data object NothingNew : ImportStatus
+    data object NotAnExport : ImportStatus
+    data object NewerVersion : ImportStatus
+    data object TooLarge : ImportStatus
+    data object Problem : ImportStatus
+}
 
 /** "Delete all my data" needs two confirmations (AC-F11-5; the only confirmation dialog in the app). */
 enum class DeleteAllStep { NONE, CONFIRM_FIRST, CONFIRM_SECOND }
@@ -42,6 +56,9 @@ sealed interface SettingsDataEvent {
     /** Opens the system file picker (no storage permission). */
     data object ExportJson : SettingsDataEvent
     data object ExportMarkdown : SettingsDataEvent
+
+    /** Opens the system file picker to read a JSON export back in (no storage permission). */
+    data object Import : SettingsDataEvent
 
     /** The ViewModel builds the plain-text summary and puts it on the clipboard only. */
     data object CopySummary : SettingsDataEvent

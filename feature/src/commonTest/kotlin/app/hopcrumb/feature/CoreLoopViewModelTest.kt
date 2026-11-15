@@ -20,7 +20,10 @@ import app.hopcrumb.feature.navigation.TaskDetail
 import app.hopcrumb.feature.navigation.Welcome
 import app.hopcrumb.feature.onboarding.WelcomeEvent
 import app.hopcrumb.feature.review.ReviewEvent
+import app.hopcrumb.feature.settings.ImportStatus
 import app.hopcrumb.feature.settings.SettingsDataEvent
+import app.hopcrumb.platform.ImportPick
+import app.hopcrumb.core.domain.port.ImportResult
 import app.hopcrumb.feature.task.TaskDetailEvent
 import app.hopcrumb.feature.task.TaskDetailMode
 import app.hopcrumb.feature.testing.ViewModelHarness
@@ -267,6 +270,38 @@ class CoreLoopViewModelTest {
         val app = h.app()
         advanceUntilIdle()
         assertEquals(Welcome, app.startKey.value, "onboarding gate starts at O1 again")
+    }
+
+    @Test
+    fun importReadsThePickedFileAndReportsTheOutcome() = loopTest { h ->
+        val data = h.settingsData()
+        h.caps.nextPick = ImportPick.Picked("{\"schemaVersion\": 1}")
+        h.domain.importReader.result = ImportResult.Imported(tasks = 2, brainDumps = 1, templates = 0)
+        data.onEvent(SettingsDataEvent.Import)
+        advanceUntilIdle()
+        assertEquals(ImportStatus.Done(2, 1, 0), data.uiState.value.import)
+        assertEquals(listOf("{\"schemaVersion\": 1}"), h.domain.importReader.imported)
+
+        h.domain.importReader.result = ImportResult.Imported(0, 0, 0)
+        data.onEvent(SettingsDataEvent.Import)
+        advanceUntilIdle()
+        assertEquals(ImportStatus.NothingNew, data.uiState.value.import)
+
+        h.domain.importReader.result = ImportResult.NewerVersion
+        data.onEvent(SettingsDataEvent.Import)
+        advanceUntilIdle()
+        assertEquals(ImportStatus.NewerVersion, data.uiState.value.import)
+
+        h.caps.nextPick = ImportPick.TooLarge
+        data.onEvent(SettingsDataEvent.Import)
+        advanceUntilIdle()
+        assertEquals(ImportStatus.TooLarge, data.uiState.value.import)
+
+        h.caps.nextPick = ImportPick.Cancelled
+        data.onEvent(SettingsDataEvent.Import)
+        advanceUntilIdle()
+        assertEquals(ImportStatus.Idle, data.uiState.value.import)
+        assertEquals(3, h.domain.importReader.imported.size, "nothing is imported when no file was read")
     }
 
     @Test

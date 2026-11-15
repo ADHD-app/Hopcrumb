@@ -3,8 +3,13 @@ package app.hopcrumb.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.hopcrumb.core.domain.model.CelebrationLevel
+import app.hopcrumb.core.domain.model.LocalModelStatus
+import app.hopcrumb.core.domain.model.PlatformAiStatus
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.model.TaskStatus
+import app.hopcrumb.core.domain.port.AiStatusRepository
+import app.hopcrumb.core.domain.port.LocalModelController
+import app.hopcrumb.core.domain.port.LocalModelOffer
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.core.domain.port.StatsRepository
 import app.hopcrumb.core.domain.usecase.BringBackTask
@@ -15,12 +20,16 @@ import app.hopcrumb.core.domain.usecase.ObserveHome
 import app.hopcrumb.core.domain.usecase.PlanDailyCheckIn
 import app.hopcrumb.core.domain.usecase.ReopenTask
 import app.hopcrumb.feature.common.DoneLineRotation
+import app.hopcrumb.feature.common.HelperDownloadPhase
+import app.hopcrumb.feature.common.HelperDownloadUi
 import app.hopcrumb.feature.common.UiMessage
 import app.hopcrumb.feature.common.UiMessageRelay
 import app.hopcrumb.feature.navigation.BrainDump
 import app.hopcrumb.feature.navigation.Focus
 import app.hopcrumb.feature.navigation.NavAction
 import app.hopcrumb.feature.navigation.NavEffects
+import app.hopcrumb.feature.common.toActiveDownloadUi
+import app.hopcrumb.feature.navigation.SettingsAi
 import app.hopcrumb.feature.navigation.SettingsData
 import app.hopcrumb.feature.navigation.SettingsHome
 import app.hopcrumb.feature.navigation.TaskDetail
@@ -33,6 +42,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -55,6 +66,9 @@ class HomeViewModel(
     private val relay: UiMessageRelay,
     private val doneLines: DoneLineRotation,
     private val haptics: Haptics,
+    private val aiStatus: AiStatusRepository? = null,
+    /** Null when the LOCAL tier is not in this build: no download card then. */
+    private val localModels: LocalModelController? = null,
 ) : ViewModel() {
     private val state = MutableStateFlow(HomeUiState())
     val uiState: StateFlow<HomeUiState> = state.asStateFlow()
@@ -70,8 +84,13 @@ class HomeViewModel(
     private var observeJob: Job? = null
     private var nextSnackbarId = 0L
 
+    /** The last download status seen; a DONE / FAILED card shows only right after a transfer seen here. */
+    private var lastDownloadStatus: LocalModelStatus? = null
+    private var downloadOutcomeDismissed = false
+
     init {
         observe()
+        observeHelperDownload()
         viewModelScope.launch {
             combine(settings.settings, stats.observe()) { s, st ->
                 st.tasksCompleted >= 1 && !s.dailyCheckInOfferShown && !s.dailyCheckInEnabled
@@ -147,10 +166,59 @@ class HomeViewModel(
             }
             // Plus (P1) is not in this build (plan Day-1 scope).
             HomeEvent.OpenPlus, HomeEvent.DismissPlusCard -> state.update { it.copy(card = null) }
+            HomeEvent.OpenHelperSettings -> nav.send(NavAction.Push(SettingsAi))
+            HomeEvent.PauseHelperDownload, HomeEvent.ResumeHelperDownload, HomeEvent.RetryHelperDownload,
+            HomeEvent.DismissHelperDownload -> onHelperDownloadEvent(event)
             is HomeEvent.SnackbarUndo -> undo(event.snackbarId)
             is HomeEvent.SnackbarDismissed -> state.update {
                 if (it.snackbar?.id == event.snackbarId) it.copy(snackbar = null) else it
             }
+        }
+    }
+
+    /**
+     * The download card follows the live model state. Shown only where built-in AI is not available (the helper is
+     * the on-device option there); a phone that has built-in AI never sees it.
+     */
+    private fun observeHelperDownload() {
+        val controller = localModels ?: return
+        val platform = aiStatus?.modelState?.map { it.platform }?.distinctUntilChanged()
+        viewModelScope.launch {
+            val source = if (platform == null) controller.state.map { it to PlatformAiStatus.UNSUPPORTED } else combine(controller.state, platform) { m, p -> m to p }
+            source.collect { (model, platformStatus) ->
+                val previous = lastDownloadStatus
+                lastDownloadStatus = model.status
+                val wasTransferring = previous in TRANSFER_STATES
+                if (model.status in TRANSFER_STATES) downloadOutcomeDismissed = false
+                val ui: HelperDownloadUi? = when {
+                    platformStatus == PlatformAiStatus.AVAILABLE -> null
+                    else -> model.toActiveDownloadUi() ?: when (model.status) {
+                        LocalModelStatus.INSTALLED -> HelperDownloadUi(HelperDownloadPhase.DONE, model.sizeBytes ?: 0L, model.sizeBytes ?: 0L)
+                            .takeIf { (wasTransferring || state.value.helperDownload?.phase == HelperDownloadPhase.DONE) && !downloadOutcomeDismissed }
+                        LocalModelStatus.FAILED -> HelperDownloadUi(HelperDownloadPhase.FAILED, model.downloadedBytes, model.sizeBytes ?: 0L, model.failure)
+                            .takeIf { (wasTransferring || state.value.helperDownload?.phase == HelperDownloadPhase.FAILED) && !downloadOutcomeDismissed }
+                        else -> null
+                    }
+                }
+                state.update { it.copy(helperDownload = ui) }
+            }
+        }
+    }
+
+    private fun onHelperDownloadEvent(event: HomeEvent) {
+        val controller = localModels ?: return
+        when (event) {
+            HomeEvent.PauseHelperDownload -> viewModelScope.launch { runCatching { controller.pause() } }
+            HomeEvent.ResumeHelperDownload -> viewModelScope.launch { runCatching { controller.resume() } }
+            HomeEvent.RetryHelperDownload -> viewModelScope.launch {
+                val offer = controller.offer() as? LocalModelOffer.Offer ?: return@launch
+                runCatching { controller.download(offer.modelId, settings.settings.first().modelWifiOnly) }
+            }
+            HomeEvent.DismissHelperDownload -> {
+                downloadOutcomeDismissed = true
+                state.update { it.copy(helperDownload = it.helperDownload?.takeIf { d -> d.inProgress }) }
+            }
+            else -> Unit
         }
     }
 
@@ -185,6 +253,10 @@ class HomeViewModel(
     private companion object {
         /** AC-F8 states: the loading indicator only after 300 ms. */
         const val LOADING_DELAY_MS = 300L
+
+        val TRANSFER_STATES = setOf(
+            LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.PAUSED, LocalModelStatus.VERIFYING,
+        )
     }
 }
 

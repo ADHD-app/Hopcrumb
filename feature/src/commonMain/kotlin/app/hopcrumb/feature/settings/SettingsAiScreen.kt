@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -39,6 +38,9 @@ import app.hopcrumb.core.domain.model.AiTier
 import app.hopcrumb.core.domain.model.LocalModelStatus
 import app.hopcrumb.core.domain.model.ModelFailure
 import app.hopcrumb.core.domain.model.PlatformAiStatus
+import app.hopcrumb.feature.common.HelperDownloadPhase
+import app.hopcrumb.feature.common.HelperDownloadProgress
+import app.hopcrumb.feature.common.HelperDownloadUi
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -238,14 +240,19 @@ private fun HelperCardContent(card: HelperCard, onEvent: (SettingsAiEvent) -> Un
                 ModelFailure.UNKNOWN, null -> stringResource(Res.string.settings_ai_helper_stopped)
             }
         }
-        Paragraph(
-            statusText,
-            modifier = pad.semantics { liveRegion = LiveRegionMode.Polite }.testTag("settings_ai_helper_status"),
-        )
-        if (card.status == LocalModelStatus.DOWNLOADING || card.status == LocalModelStatus.PAUSED) {
-            LinearProgressIndicator(
-                progress = { percent / 100f },
-                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+        val download = card.toActiveDownloadUi()
+        if (download != null) {
+            // Running or paused: the brand bar with a rolling percent, same as the Home card.
+            HelperDownloadProgress(
+                ui = download,
+                tagPrefix = "settings_ai_helper",
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.lg, vertical = Spacing.sm)
+                    .testTag("settings_ai_helper_status"),
+            )
+        } else {
+            Paragraph(
+                statusText,
+                modifier = pad.semantics { liveRegion = LiveRegionMode.Polite }.testTag("settings_ai_helper_status"),
             )
         }
         if (card.crashGuardOff) Paragraph(stringResource(Res.string.settings_ai_crash_guard), modifier = pad, muted = true)
@@ -279,6 +286,13 @@ private fun HelperCardContent(card: HelperCard, onEvent: (SettingsAiEvent) -> Un
                     modifier = Modifier.testTag("settings_ai_delete_button"),
                 )
                 LocalModelStatus.NOT_ELIGIBLE, LocalModelStatus.VERIFYING -> Unit
+            }
+            if (card.status in setOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.PAUSED)) {
+                TertiaryButton(
+                    text = stringResource(Res.string.action_cancel),
+                    onClick = { onEvent(SettingsAiEvent.CancelHelper) },
+                    modifier = Modifier.testTag("settings_ai_cancel_button"),
+                )
             }
         }
         if (card.status != LocalModelStatus.NOT_ELIGIBLE) {
@@ -329,4 +343,16 @@ private fun TryItContent(state: TryItState, onEvent: (SettingsAiEvent) -> Unit) 
             }
         }
     }
+}
+
+/** The progress block's model for a running or paused helper download; null in every other state. */
+private fun HelperCard.toActiveDownloadUi(): HelperDownloadUi? {
+    val phase = when (status) {
+        LocalModelStatus.QUEUED -> HelperDownloadPhase.QUEUED
+        LocalModelStatus.DOWNLOADING -> HelperDownloadPhase.DOWNLOADING
+        LocalModelStatus.PAUSED -> HelperDownloadPhase.PAUSED
+        LocalModelStatus.VERIFYING -> HelperDownloadPhase.VERIFYING
+        else -> return null
+    }
+    return HelperDownloadUi(phase = phase, downloadedBytes = downloadedBytes, totalBytes = sizeBytes ?: 0L)
 }

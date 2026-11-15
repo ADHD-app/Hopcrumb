@@ -1,6 +1,8 @@
 package app.hopcrumb.feature.home
 
 import app.hopcrumb.core.domain.model.TaskId
+import app.hopcrumb.feature.common.HelperDownloadPhase
+import app.hopcrumb.feature.common.HelperDownloadUi
 
 internal object HomeSamples {
     private val room = HomeTaskItem(TaskId("t1"), "Clean my room", stepsDone = 2, stepsTotal = 7, minutesLeft = 22, hasReminder = true)
@@ -32,4 +34,8 @@ internal object HomeSamples {
     val withDoneSnackbar = populated.copy(
         snackbar = HomeSnackbar.TaskDone(id = 2, taskId = TaskId("t7"), taskTitle = "Dishes", lineIndex = 0),
     )
+    val downloading = empty.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.DOWNLOADING, 312_000_000L, 740_000_000L))
+    val downloadPaused = populated.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.PAUSED, 312_000_000L, 740_000_000L))
+    val downloadDone = populated.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.DONE, 740_000_000L, 740_000_000L))
+    val downloadFailed = populated.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.FAILED, 100_000_000L, 740_000_000L))
 }

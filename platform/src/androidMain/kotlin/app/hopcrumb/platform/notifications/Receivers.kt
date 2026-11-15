@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import app.hopcrumb.core.common.Log
 import app.hopcrumb.core.domain.port.AppForegroundState
+import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.platform.PlatformScope
 import app.hopcrumb.platform.ReminderEventHandler
 import kotlinx.coroutines.CancellationException
@@ -87,6 +88,32 @@ class NotificationActionReceiver : BroadcastReceiver(), KoinComponent {
             }
             NotificationIntents.ACTION_DISMISSED -> handler.onDismissed(id)
         }
+    }
+}
+
+/** Not exported. Pause / Resume / Cancel on the helper download notification. */
+class ModelDownloadActionReceiver : BroadcastReceiver(), KoinComponent {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action !in DOWNLOAD_ACTIONS) return
+        runAsync(this) { handle(intent) }
+    }
+
+    suspend fun handle(intent: Intent) {
+        // Null when the LOCAL tier is not in this build; then no download notification exists either.
+        val controller = getKoin().getOrNull<LocalModelController>() ?: return get<HopcrumbNotifier>().cancelModelDownload()
+        when (intent.action) {
+            NotificationIntents.ACTION_DOWNLOAD_PAUSE -> controller.pause()
+            NotificationIntents.ACTION_DOWNLOAD_RESUME -> controller.resume()
+            NotificationIntents.ACTION_DOWNLOAD_CANCEL -> controller.cancel()
+        }
+    }
+
+    private companion object {
+        val DOWNLOAD_ACTIONS = setOf(
+            NotificationIntents.ACTION_DOWNLOAD_PAUSE,
+            NotificationIntents.ACTION_DOWNLOAD_RESUME,
+            NotificationIntents.ACTION_DOWNLOAD_CANCEL,
+        )
     }
 }
 

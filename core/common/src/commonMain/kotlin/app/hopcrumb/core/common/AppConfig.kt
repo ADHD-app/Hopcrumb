@@ -10,6 +10,11 @@ data class AppConfig(
     val includeNano: Boolean,
     val localTierEnabled: Boolean,
     val modelDelivery: ModelDelivery,
+    /**
+     * Folder URL serving the model files at `<url>/<fileName>` for [ModelDelivery.HTTP] (plan §6.8, the owner's bucket).
+     * Null or blank: no HTTP channel; a release build then offers no helper download.
+     */
+    val modelBaseUrl: String? = null,
 )
 
 /** How the LOCAL model reaches the device (D-10). */
@@ -20,7 +25,7 @@ enum class ModelDelivery {
     /** Resumable SHA-256-verified HTTP download from R2 (hopcrumb.modelDelivery=http). */
     HTTP,
 
-    /** Apple-hosted Background Assets (iOS). */
+    /** Apple-hosted Background Assets (iOS). Not built yet (S5b needs a paid Apple account). */
     APPLE_ASSET_PACK,
     ;
 

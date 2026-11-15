@@ -55,9 +55,12 @@ object HopcrumbChannels {
                         .build(),
                 )
                 .build(),
+            // Low and silent: progress updates never buzz or peek; the finished line sits quietly in the shade.
             NotificationChannelCompat.Builder(DOWNLOADS, NotificationManagerCompat.IMPORTANCE_LOW)
                 .setName(res.getString(R.string.hc_channel_downloads))
                 .setDescription(res.getString(R.string.hc_channel_downloads_desc))
+                .setSound(null, null)
+                .setVibrationEnabled(false)
                 .setShowBadge(false)
                 .build(),
         )

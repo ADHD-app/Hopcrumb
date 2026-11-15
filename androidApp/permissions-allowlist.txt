@@ -6,11 +6,14 @@
 # :platform notifications and timer (plan §8.1, §8.2, §8.7, §8.9 allow-list; 2026-11-13): POST_NOTIFICATIONS,
 # SCHEDULE_EXACT_ALARM (never USE_EXACT_ALARM), RECEIVE_BOOT_COMPLETED, POST_PROMOTED_NOTIFICATIONS (Live Update on
 # Android 16+), VIBRATE. Declared in androidApp/src/main/AndroidManifest.xml.
+# RUN_USER_INITIATED_JOBS (2026-11-14): the helper download's user-initiated data transfer job keeps the process alive
+# on Android 14+ (ModelDownloadKeepAlive). A normal permission; not a foreground service, so D-23 still holds.
 android.permission.ACCESS_NETWORK_STATE
 android.permission.INTERNET
 android.permission.POST_NOTIFICATIONS
 android.permission.POST_PROMOTED_NOTIFICATIONS
 android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.RUN_USER_INITIATED_JOBS
 android.permission.SCHEDULE_EXACT_ALARM
 android.permission.VIBRATE
 app.hopcrumb.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

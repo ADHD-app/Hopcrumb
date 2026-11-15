@@ -49,6 +49,7 @@ class AndroidMemoryPressure(context: Context) : MemoryPressureSource {
 
 internal actual fun platformLocalModule(): Module = module {
     single<MemoryPressureSource> { getOrNull<Context>()?.let { AndroidMemoryPressure(it) } ?: NoMemoryPressure }
+    single<NetworkStatus> { getOrNull<Context>()?.let { AndroidNetworkStatus(it) } ?: AssumeUnmeteredNetwork }
 }
 
 internal actual val defaultGpuLayers: Int = 0

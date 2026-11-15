@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.testing
 
 import app.hopcrumb.core.testing.FakeAiStatusRepository
+import app.hopcrumb.core.testing.FakeLocalModelController
 import app.hopcrumb.core.testing.FakeDomain
 import app.hopcrumb.feature.braindump.BrainDumpViewModel
 import app.hopcrumb.feature.common.AppScope
@@ -27,6 +28,8 @@ import app.hopcrumb.platform.Clipboard
 import app.hopcrumb.platform.ExportOutcome
 import app.hopcrumb.platform.ExternalActions
 import app.hopcrumb.platform.FileExporter
+import app.hopcrumb.platform.FileImporter
+import app.hopcrumb.platform.ImportPick
 import app.hopcrumb.platform.Haptics
 import app.hopcrumb.platform.KeepScreenOn
 import app.hopcrumb.platform.PermissionRequester
@@ -37,11 +40,13 @@ import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 /** Records UI capability calls. */
-class RecordingCapabilities : Haptics, SoundPlayer, KeepScreenOn, FileExporter, ExternalActions, PermissionRequester, Clipboard {
+class RecordingCapabilities :
+    Haptics, SoundPlayer, KeepScreenOn, FileExporter, FileImporter, ExternalActions, PermissionRequester, Clipboard {
     val calls = mutableListOf<String>()
     var keepScreenOn = false
         private set
     var grantNotifications = true
+    var nextPick: ImportPick = ImportPick.Cancelled
 
     override fun stepDone() { calls += "haptic:stepDone" }
     override fun taskDone() { calls += "haptic:taskDone" }
@@ -52,6 +57,10 @@ class RecordingCapabilities : Haptics, SoundPlayer, KeepScreenOn, FileExporter, 
     override suspend fun export(sourcePath: String, suggestedName: String, mimeType: String): ExportOutcome {
         calls += "export:$suggestedName"
         return ExportOutcome.SAVED
+    }
+    override suspend fun pickText(maxBytes: Long): ImportPick {
+        calls += "pick:$maxBytes"
+        return nextPick
     }
     override fun dial(number: String) = true.also { calls += "dial:$number" }
     override fun sms(number: String) = true.also { calls += "sms:$number" }
@@ -74,6 +83,7 @@ class ViewModelHarness(
     val domain: FakeDomain = FakeDomain(),
 ) {
     val aiStatus = FakeAiStatusRepository()
+    val localModels = FakeLocalModelController()
     val caps = RecordingCapabilities()
     val relay = UiMessageRelay()
     val support = SupportSheetController()
@@ -90,7 +100,7 @@ class ViewModelHarness(
     fun home() = with(domain) {
         HomeViewModel(
             observeHome, completeTask, reopenTask, letGoTask, bringBackTask, planDailyCheckIn, settings, stats, relay,
-            doneLines, caps,
+            doneLines, caps, aiStatus = aiStatus, localModels = localModels,
         )
     }.let { it.recording(it.navigation) }
 
@@ -131,6 +141,6 @@ class ViewModelHarness(
     }.let { it.recording(it.navigation) }
 
     fun settingsData() = with(domain) {
-        SettingsDataViewModel(stats, exportData, caps, caps, deleteAllData)
+        SettingsDataViewModel(stats, exportData, caps, caps, deleteAllData, caps, importReader)
     }.let { it.recording(it.navigation) }
 }

@@ -78,6 +78,8 @@ import app.hopcrumb.core.designsystem.theme.Spacing
 import app.hopcrumb.core.designsystem.theme.motionSpec
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import app.hopcrumb.feature.common.HelperDownloadProgress
+import app.hopcrumb.feature.common.HelperDownloadUi
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -137,7 +139,7 @@ fun HowItWorksScreen(state: HowItWorksUiState, onEvent: (HowItWorksEvent) -> Uni
             VariantCard(state)
             val offer = state.offer
             if (state.variant == HowItWorksVariant.LOCAL_ELIGIBLE && offer != null && state.notice == null) {
-                OfferCard(offer, onEvent, Modifier.enterStagger(0))
+                OfferCard(offer, state.download, onEvent, Modifier.enterStagger(0))
             }
             when (val notice = state.notice) {
                 HowItWorksNotice.NoNetwork -> NoticeCard(
@@ -364,8 +366,22 @@ private fun VariantCard(state: HowItWorksUiState) {
 
 /** The helper download offer (AC-F1-5), as a card. */
 @Composable
-private fun OfferCard(offer: HelperOffer, onEvent: (HowItWorksEvent) -> Unit, modifier: Modifier = Modifier) {
+private fun OfferCard(
+    offer: HelperOffer,
+    download: HelperDownloadUi?,
+    onEvent: (HowItWorksEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     OnboardingCard(modifier.testTag("how_it_works_offer")) {
+        if (download != null) {
+            // Reopened from Settings while the helper downloads: show where it is instead of the offer.
+            HelperDownloadProgress(
+                ui = download,
+                tagPrefix = "how_it_works",
+                modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
+            )
+            return@OnboardingCard
+        }
         Column(Modifier.padding(vertical = Spacing.md), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             Paragraph(
                 stringResource(Res.string.onboarding_offer_size, offer.sizeMb.toString()),
@@ -408,7 +424,7 @@ private fun HowItWorksButtons(state: HowItWorksUiState, onEvent: (HowItWorksEven
             modifier = Modifier.testTag("how_it_works_continue_button"),
         )
     }
-    if (state.notice != null) {
+    if (state.notice != null || state.download != null) {
         continueButton()
         return
     }

@@ -18,7 +18,7 @@ private struct BridgeRequest: Decodable {
 /// `prewarm(promptPrefix:)`, `streamResponse(to:generating:options:)` → snapshots with `rawContent.jsonString`,
 /// `GenerationOptions(temperature:maximumResponseTokens:)`, `LanguageModelSession.GenerationError` cases.
 ///
-/// Foreground only; never `PrivateCloudComputeLanguageModel`. Swift 5 language mode (the Kotlin listener is not Sendable).
+/// Foreground only; never the Private Cloud Compute model (scripts/check-privacy.sh fails on its type name). Swift 5 language mode (the Kotlin listener is not Sendable).
 final class FoundationModelsBridge: NSObject, NativeLlmBridge {
 
     private let lock = NSLock()

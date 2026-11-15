@@ -33,6 +33,22 @@ interface FileExporter {
 
 enum class ExportOutcome { SAVED, CANCELLED, FAILED }
 
+/**
+ * Lets the user pick one file and returns its text (Android: Storage Access Framework open-document; iOS: document
+ * picker). No storage permission. Used by "Import from an export" in Your data.
+ */
+interface FileImporter {
+    /** [maxBytes] guards memory: a bigger file returns [ImportPick.TooLarge] without being read whole. */
+    suspend fun pickText(maxBytes: Long): ImportPick
+}
+
+sealed interface ImportPick {
+    data class Picked(val text: String) : ImportPick
+    data object Cancelled : ImportPick
+    data object TooLarge : ImportPick
+    data object Failed : ImportPick
+}
+
 /** Leaves the app for the system: dialler, SMS, e-mail, browser, settings pages. Each returns false when nothing can handle it. */
 interface ExternalActions {
     fun dial(number: String): Boolean

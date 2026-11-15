@@ -10,6 +10,9 @@
     <!-- Live Update promotion of the ongoing timer on Android 16+ (plan §8.2 step 3). -->
     <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Helper download keeps going after the user leaves the app (Android 14+ user-initiated data transfer job).
+         Not a foreground service (D-23): a normal permission, no Play declaration. -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
 
     <application
         android:name=".HopcrumbApplication"
@@ -42,6 +45,17 @@
         <receiver
             android:name="app.hopcrumb.platform.notifications.NotificationActionReceiver"
             android:exported="false" />
+
+        <!-- Helper download notification actions: Pause, Resume, Cancel. -->
+        <receiver
+            android:name="app.hopcrumb.platform.notifications.ModelDownloadActionReceiver"
+            android:exported="false" />
+
+        <!-- Holds the process while the helper downloads (ModelDownloadKeepAlive); bound only by the system. -->
+        <service
+            android:name="app.hopcrumb.platform.notifications.ModelDownloadJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Re-registers reminders and the timer end alarm. Not exported: these broadcasts are sent by the system,
              which is not subject to android:exported. -->

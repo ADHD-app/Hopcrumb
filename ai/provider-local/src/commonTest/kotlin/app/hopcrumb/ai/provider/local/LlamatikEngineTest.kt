@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.concurrent.Volatile
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -143,7 +144,10 @@ class LlamatikEngineTest {
         e.load("/m/a.gguf", config)
         val out = e.generate(request()).toList()
         assertEquals(listOf("{\"steps\":[", "]}"), out)
-        assertEquals("{\"type\":\"object\"}", api.lastSchema)
+        // Llamatik 2.2.2/2.3.0 abort the process on the grammar path (double llama_sampler_accept, LlamatikEngine):
+        // a JSON-schema request must go through the unconstrained stream until a fixed release passes a device run.
+        assertNull(api.lastSchema)
+        assertTrue("stream" in api.calls && "json" !in api.calls)
         // GGUF template used, leading BOS text stripped (llama.cpp adds BOS itself)
         assertEquals(
             "<|im_start|>system\nsys<|im_end|>\n<|im_start|>user\nex<|im_end|>\n<|im_start|>user\ndo it<|im_end|>\n<|im_start|>assistant\n",

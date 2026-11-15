@@ -182,7 +182,15 @@ class LlamatikEngine(
                     }
                     runNative {
                         when (val c = request.constraint) {
-                            is OutputConstraint.JsonSchema -> api.generateJsonStream(prompt, c.schema, stream)
+                            // Deliberately unconstrained. Llamatik 2.2.2 and 2.3.0 call llama_sampler_accept()
+                            // after llama_sampler_sample(), which already accepted the token, so the JSON grammar
+                            // sees every token twice and llama.cpp throws on the first `{"`. A C++ throw cannot
+                            // cross JNI, so generateJsonStream aborts the whole process (seen on a Pixel 6a,
+                            // 2026-11-14). The schema still lives in the prompt; StepParser, the validator and
+                            // the template fallback catch bad output. Go back to generateJsonStream(prompt,
+                            // c.schema, stream) only after a Llamatik release drops the second accept and
+                            // passes a device run.
+                            is OutputConstraint.JsonSchema -> api.generateStream(prompt, stream)
                             OutputConstraint.None -> api.generateStream(prompt, stream)
                             is OutputConstraint.Grammar ->
                                 throw EngineException(ModelFailure.UNKNOWN, "Llamatik 2.2.2 has no raw GBNF API")

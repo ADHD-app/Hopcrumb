@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.onboarding
 
 import androidx.compose.runtime.Immutable
+import app.hopcrumb.feature.common.HelperDownloadUi
 
 /** O1 Welcome (F1). Nothing to set up; no permission requested (AC-F1-1). */
 @Immutable
@@ -74,6 +75,8 @@ data class HowItWorksUiState(
     val notice: HowItWorksNotice? = null,
     /** Opened from Settings → "How it works": Back instead of Skip; the flow does not end on D1. */
     val fromSettings: Boolean = false,
+    /** A helper download already running or paused: its progress replaces the offer and the two buttons. */
+    val download: HelperDownloadUi? = null,
 )
 
 sealed interface HowItWorksEvent {

@@ -306,3 +306,87 @@ session. `rateLimited` → BUSY_OR_QUOTA with `isQuota = true` (60-minute pause)
 
 Not verifiable in the simulator: actual availability (`deviceNotEligible` there), snapshot cadence, latency, and the
 guided-JSON shape. I1/I2 devices with Apple Intelligence on are needed.
+
+### Permission added: `RUN_USER_INITIATED_JOBS` (2026-11-14)
+
+The helper download keeps running after the user leaves the app on Android 14+: while it is queued, transferring or
+verifying, `ModelDownloadKeepAlive` (`:platform`) holds a **user-initiated data transfer job** (`setUserInitiated`)
+whose notification is the download notification. The job does no work; it keeps the process at foreground priority so
+the in-process transfer (`ModelManager`) is not killed. It is **not a foreground service** (D-23 holds: no Play
+foreground-service declaration or video); the permission is a normal one. Released on pause, finish, failure and
+cancel; Task Manager → Stop pauses the download. Below Android 14 nothing changes (a download stopped by process death
+pauses and offers Resume at the next start). The future HTTP channel (plan §6.8 B) can run its transfer inside the same
+job instead of a plain WorkManager worker, which would also lift the 10-minute worker limit.
+
+### S1 · Device finding: Llamatik's JSON-schema path aborts the process (2026-11-14)
+
+Real `LFM2.5-1.2B-Instruct-Q4_K_M.gguf` on the Pixel 6a (Android 17): loading, warm-up and the speed probe work (ARMv8.2
+CPU backend, 4 threads, n_ctx 2048), but the first `generateJsonStream` call kills the app with SIGABRT:
+`std::runtime_error: Unexpected empty grammar stack after accepting piece: {"` in `llama_grammar_accept_token`, called
+from `llama_generate_json_schema_stream`. Cause, read in Llamatik's `llama_embed.cpp` at **v2.2.2 and v2.3.0
+(identical)**: every generation loop calls `llama_sampler_sample()` (which already accepts the token into the chain,
+grammar included) and then `llama_sampler_accept()` again, so the grammar consumes each token twice. A C++ throw cannot
+cross JNI, so Kotlin never sees an exception. The plain `generateStream` has the same double accept but no grammar
+(only a doubled repetition penalty), which is why warm-up and the probe survive.
+
+Decision (owner, 2026-11-15): `LlamatikEngine` sends `OutputConstraint.JsonSchema` requests through the unconstrained
+`generateStream`; the schema stays in the prompt and `IncrementalJsonParser` + `ReplyValidator` + the template fallback
+handle bad output. `LlamatikEngineTest` pins this. With it, "Try it" and a real breakdown work on the Pixel 6a (first
+step ≈ 9 s, five steps ≈ 10 s for an uncached task). Go back to the grammar path only after a Llamatik release drops the
+second accept and passes a device run; the lean-JNI contingency (§6.6.4) stays the fallback if the eval shows too many
+invalid replies. The fix upstream is one line (drop the extra `llama_sampler_accept`); filing it is the owner's call.
+
+### S5 (partial) · HTTP model delivery, channels B and D (2026-11-15)
+
+The owner wants the helper download in store builds but has no Play Console or paid Apple account yet, so AI packs (S5)
+and Background Assets (S5b) cannot be verified. Built instead (works on both stores, needs only a bucket):
+
+- `HttpModelDelivery` (`:ai:provider-local`, common code; Ktor OkHttp on Android, Darwin on iOS): `<file>.part` +
+  `Range` / `If-Range` resume, atomic move, then the usual size + SHA-256 check in `ModelManager`. Wi-Fi only waits on
+  metered networks (`NetworkStatus`: Android `NET_CAPABILITY_NOT_METERED`, iOS `NWPathMonitor` expensive/constrained)
+  and stops a transfer that moves to one. Generic user agent, `Accept-Encoding: identity`, no cookies or parameters.
+  Retries 4× with back-off; 2 minutes offline → `FAILED(NO_NETWORK)` (Retry). 16 unit tests (MockEngine).
+- `DeliveryChoice`: `hopcrumb.modelDelivery=http` (now the default) + `hopcrumb.modelBaseUrl` (Android BuildConfig) /
+  the iOS build setting `HOPCRUMB_MODEL_BASE_URL` (→ Info.plist `HopcrumbModelBaseURL`). No URL: debug side-loads as before; **release turns LOCAL off**, so no screen
+  offers a download that cannot work. The Gradle build only accepts `https://` (or `http://127.0.0.1` for tests).
+- Debug builds allow cleartext to `127.0.0.1` only (`androidApp/src/debug/res/xml/network_security_config.xml`).
+- `scripts/fetch-models.sh` (pinned HF commit → `build/models/v1/`, size + SHA-256 checked) and `scripts/serve-models.py`
+  (local stand-in for R2 with Range / If-Range / ETag, `--rate`, `--drop-after`). Owner steps: `docs/MODEL_HOSTING.md`.
+- iOS (channel D): `IosBackgroundModelDelivery`, a **background `URLSession`** (`<bundle id>.helper-download`), so
+  `nsurlsessiond` keeps transferring while the app is suspended or terminated. The finished file is moved into place in
+  the delegate; pause cancels with resume data (`<file>.resume`); a fetch first adopts this file's running task; stale
+  resume data falls back to a fresh download once. `AppDelegate` (`iOSApp.swift`) forwards
+  `handleEventsForBackgroundURLSession` to `BackgroundDownloadEvents` (`:core:common`). The URL comes from the build
+  setting `HOPCRUMB_MODEL_BASE_URL` → Info.plist `HopcrumbModelBaseURL`. The `BGContinuedProcessingTask` banner
+  (`IosModelDownloadSurface`) still shows progress; Wi-Fi only maps to `allowsCellular/Expensive/ConstrainedNetworkAccess`.
+- **iPhone 11 device run (2026-11-15, iOS 26, debug, free team).** Test-only URL: Hugging Face's pinned file for the
+  350M model, passed to `xcodebuild` and not committed (the app never contacts Hugging Face otherwise, D-22): real
+  HTTPS with a redirect to the CDN. Download from Settings → 229,312,224 bytes, verified, "Ready"; "Try it" answered in
+  8 s with the 350M model (Llamatik works on iOS through the same unconstrained path). Pause → `.resume` saved, Resume
+  → continued and finished, resume file removed. **Killed the app (SIGKILL) at 0 MB → the system finished the
+  download with the app not running, relaunched it in the background about a minute later, the delegate moved the file
+  into place, and opening the app showed "Your helper is ready".** UI driven with agent-device over USB (it cannot
+  drive a phone connected only over Wi-Fi).
+- **Pixel 6a device run (2026-11-15, debug build, `serve-models.py --rate 8 --drop-after 150` over `adb reverse`):**
+  Settings → Delete helper → Download fetched the real 730,895,168-byte LFM2.5 1.2B file at ≈ 3 MB/s (wireless adb).
+  Dropped connection at 150 MB → `206` retry 4 s later; Pause → part file stopped growing, Resume → `206`; force-stop at
+  244 MB → reopening resumed on its own with `206` and the Home card showed "271 of 731 MB"; the rest finished with the
+  app in the background. On-device SHA-256 `b1b3de11…b4f5` matched, `.part`/`.etag` were gone, the transfer job was
+  released, Home showed "Your helper is ready", and "Try it" answered in 8 s.
+- **Pixel 6a release-build run (2026-11-15, R8, signed with a throwaway upload key, test-only URL = Hugging Face's
+  pinned 1.2B folder, passed with `-Phopcrumb.modelBaseUrl` and not committed):** Settings offered the download
+  (URL set → LOCAL eligible). Download over HTTPS (redirect to the CDN) ran at ≈ 12 MB/s, verified, "The helper is
+  ready." notification; "Try it" answered in 9 s ("Gather all trash bags from the kitchen floor"), no native crash.
+  Delete → Download → force-stop at 33 MB → relaunch resumed at once (130 → 336 MB in 18 s) and finished verified.
+  So R8 keeps Ktor/OkHttp, the keep-alive job and Llamatik's JNI working. "Helper licence" opens the in-app Licences
+  screen with the bundled LFM text. The release APK passes `check-16kb.sh` (20 .so files) and `check-privacy.sh`
+  (10 permissions; the `FoundationModelsBridge.swift` comment no longer names the PCC type). The release app was
+  uninstalled afterwards.
+
+## Release signing (plan §13.4)
+
+`androidApp/build.gradle.kts` signs release builds with the Play upload key when one is configured: environment
+variables `UPLOAD_KEYSTORE_PATH`, `UPLOAD_KEYSTORE_PASSWORD`, `UPLOAD_KEY_ALIAS`, `UPLOAD_KEY_PASSWORD` (CI), or the
+git-ignored `keystore.properties` at the repo root that `scripts/make-upload-key.sh` writes (owner, once). With neither,
+release stays unsigned, as CI builds it today; a half-filled set fails the build. Checked: signed APK (`apksigner`
+v2) and AAB (`jarsigner`) with a throwaway key; `signingReport` shows `Config: none` without one.

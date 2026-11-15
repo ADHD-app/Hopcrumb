@@ -4,6 +4,7 @@ import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.port.LocalModelController
 import app.hopcrumb.feature.braindump.BrainDumpViewModel
 import app.hopcrumb.feature.common.AppScope
+import app.hopcrumb.feature.common.DownloadNotificationPrompt
 import app.hopcrumb.feature.common.DoneLineRotation
 import app.hopcrumb.feature.common.SupportSheetController
 import app.hopcrumb.feature.common.UiMessageRelay
@@ -45,6 +46,7 @@ val featureModule: Module = module {
     single { AppScope() }
     singleOf(::UiMessageRelay)
     single { DoneLineRotation() }
+    factory { DownloadNotificationPrompt(get(), get(), get(), getOrNull()) }
     singleOf(::SupportSheetController)
     factoryOf(::TaskDetailUseCases)
     factoryOf(::FocusUseCases)
@@ -53,10 +55,15 @@ val featureModule: Module = module {
     // Root and onboarding
     viewModelOf(::AppViewModel)
     viewModelOf(::WelcomeViewModel)
-    viewModel { p -> HowItWorksViewModel(p.get(), get(), get(), getOrNull<LocalModelController>(), get()) }
+    viewModel { p -> HowItWorksViewModel(p.get(), get(), get(), getOrNull<LocalModelController>(), get(), get()) }
 
     // Core loop
-    viewModelOf(::HomeViewModel)
+    viewModel {
+        HomeViewModel(
+            get(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get(),
+            aiStatus = get(), localModels = getOrNull<LocalModelController>(),
+        )
+    }
     viewModelOf(::BrainDumpViewModel)
     viewModel { p -> ReviewViewModel(p.get(), get(), get(), get(), get(), get()) }
     viewModel { p ->

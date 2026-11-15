@@ -4,12 +4,15 @@ import app.hopcrumb.ai.core.AiProvider
 import app.hopcrumb.ai.core.LocalModelSource
 import app.hopcrumb.core.common.AppConfig
 import app.hopcrumb.core.common.AppDispatchers
+import app.hopcrumb.core.common.ModelDelivery as DeliveryChannel
+import app.hopcrumb.core.domain.port.AiStatusRepository
 import app.hopcrumb.core.domain.port.AppForegroundState
 import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.Clock
 import app.hopcrumb.core.domain.port.DeviceInfo
 import app.hopcrumb.core.domain.port.DeviceStateRepository
 import app.hopcrumb.core.domain.port.LocalModelController
+import app.hopcrumb.core.domain.port.ModelDownloadSurface
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -42,8 +45,11 @@ internal object UnknownDeviceInfo : DeviceInfo {
  * - [LocalLlmProvider] as [AiProvider] (collected by `aiCoreModule` with `getAll<AiProvider>()`),
  * - [DefaultModelManager] as [ModelManager] and `:ai:core` [LocalModelSource],
  * - [DefaultLocalModelController] as the domain [LocalModelController],
- * - [LlamatikEngine] as [LocalLlmEngine], [DebugModelDelivery] as [ModelDelivery] (the only channel today; AI pack /
- *   HTTP / Background Assets delivery land in Phase 6/12), [MemoryPressureSource] per platform.
+ * - [ModelDownloadObserver], created at start: drives the [ModelDownloadSurface] (Android download notification) and
+ *   re-resolves the tier when a download finishes,
+ * - [LlamatikEngine] as [LocalLlmEngine], [MemoryPressureSource] and [NetworkStatus] per platform,
+ * - the [ModelDelivery] picked by [DeliveryChoice]: [HttpModelDelivery] when a download URL is configured, else the
+ *   debug side-load ([DebugModelDelivery]); a release build with no channel turns LOCAL off (no download offer).
  *
  * Needs: `AiGuardStore`, `PromptCatalog` (`:ai:core`), [AppPaths] and [Clock] (`:platform`). Uses when bound:
  * [DeviceInfo] (else LOCAL is not eligible), [AppForegroundState], [DeviceStateRepository] (persisted model state),
@@ -55,8 +61,19 @@ val localProviderModule: Module = module {
     single { ModelManifest.CURRENT }
     single { LocalAiScope((getOrNull<AppDispatchers>() ?: AppDispatchers()).default) }
     single<LocalLlmEngine> { LlamatikEngine((getOrNull<AppDispatchers>() ?: AppDispatchers()).io.limitedParallelism(1)) }
+    single { DeliveryChoice.from(getOrNull<AppConfig>(), get<ModelManifest>()) }
     single<ModelDelivery> {
-        DebugModelDelivery(searchDirs = listOf(get<AppPaths>().modelsDir.toPath()), fileSystem = FileSystem.SYSTEM)
+        val modelsDir = get<AppPaths>().modelsDir.toPath()
+        when (get<DeliveryChoice>()) {
+            DeliveryChoice.HTTP -> platformHttpDelivery(
+                urlFor = { entry -> HttpModelDelivery.urlFor(entry, getOrNull<AppConfig>()?.modelBaseUrl) },
+                dir = modelsDir,
+                network = getOrNull<NetworkStatus>() ?: AssumeUnmeteredNetwork,
+                io = (getOrNull<AppDispatchers>() ?: AppDispatchers()).io,
+            )
+            DeliveryChoice.SIDE_LOAD, DeliveryChoice.NONE ->
+                DebugModelDelivery(searchDirs = listOf(modelsDir), fileSystem = FileSystem.SYSTEM)
+        }
     }
 
     single {
@@ -66,7 +83,7 @@ val localProviderModule: Module = module {
             delivery = get(),
             fileSystem = FileSystem.SYSTEM,
             device = getOrNull<DeviceInfo>() ?: UnknownDeviceInfo,
-            localTierEnabled = getOrNull<AppConfig>()?.localTierEnabled ?: true,
+            localTierEnabled = (getOrNull<AppConfig>()?.localTierEnabled ?: true) && get<DeliveryChoice>() != DeliveryChoice.NONE,
             scope = get<LocalAiScope>().scope,
             io = (getOrNull<AppDispatchers>() ?: AppDispatchers()).io,
             clock = clock::nowMs,
@@ -96,5 +113,37 @@ val localProviderModule: Module = module {
             device = getOrNull<DeviceInfo>() ?: UnknownDeviceInfo,
             catalog = get(),
         )
+    }
+
+    single(createdAtStart = true) {
+        ModelDownloadObserver(
+            manager = get(),
+            surface = getOrNull<ModelDownloadSurface>(),
+            aiStatus = { getOrNull<AiStatusRepository>() },
+            scope = get<LocalAiScope>().scope,
+        ).also { it.start() }
+    }
+}
+
+/**
+ * Which [ModelDelivery] the build uses (plan §6.8). AI packs (S5) and Apple-hosted Background Assets (S5b) are not built
+ * yet: they need a Play Console / paid Apple account. Until then:
+ * - [HTTP]: `modelDelivery = HTTP` and a URL for the primary model (`AppConfig.modelBaseUrl` or a manifest `Http` source),
+ * - [SIDE_LOAD]: a debug build without a URL (adb push, docs/spikes/RESULTS.md S1),
+ * - [NONE]: a release build without a usable channel; LOCAL reports NOT_ELIGIBLE, so no screen offers the download.
+ */
+enum class DeliveryChoice {
+    HTTP, SIDE_LOAD, NONE;
+
+    companion object {
+        fun from(config: AppConfig?, manifest: ModelManifest): DeliveryChoice {
+            val http = config?.modelDelivery == DeliveryChannel.HTTP &&
+                HttpModelDelivery.urlFor(manifest.primary, config.modelBaseUrl) != null
+            return when {
+                http -> HTTP
+                config == null || config.isDebug -> SIDE_LOAD
+                else -> NONE
+            }
+        }
     }
 }

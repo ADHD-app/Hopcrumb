@@ -11,6 +11,11 @@ import platform.AVFAudio.AVAudioSessionCategoryAmbient
 import platform.AVFAudio.setActive
 import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
+import platform.Foundation.NSNumber
+import platform.Foundation.NSString
+import platform.Foundation.NSUTF8StringEncoding
+import platform.Foundation.stringWithContentsOfFile
 import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSThread
 import platform.Foundation.NSURL
@@ -29,6 +34,8 @@ import platform.UIKit.UISelectionFeedbackGenerator
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
+import platform.UniformTypeIdentifiers.UTTypeJSON
+import platform.UniformTypeIdentifiers.UTTypePlainText
 import platform.darwin.NSObject
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -140,6 +147,58 @@ class IosFileExporter : FileExporter {
             done(ExportOutcome.SAVED)
 
         override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) = done(ExportOutcome.CANCELLED)
+    }
+}
+
+/**
+ * `UIDocumentPickerViewController` opening one JSON or plain-text file as a copy (no security-scoped access to keep).
+ * The size is checked before the file is read.
+ */
+@OptIn(ExperimentalForeignApi::class)
+class IosFileImporter : FileImporter {
+    private var activeDelegate: NSObject? = null
+
+    override suspend fun pickText(maxBytes: Long): ImportPick {
+        val url = withContext(Dispatchers.Main) {
+            suspendCancellableCoroutine<Result<NSURL?>> { cont ->
+                val presenter = topViewController()
+                if (presenter == null) {
+                    cont.resume(Result.failure(IllegalStateException("No view controller")))
+                    return@suspendCancellableCoroutine
+                }
+                val picker = UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeJSON, UTTypePlainText), asCopy = true)
+                picker.allowsMultipleSelection = false
+                val delegate = OpenDelegate { picked ->
+                    activeDelegate = null
+                    if (cont.isActive) cont.resume(Result.success(picked))
+                }
+                activeDelegate = delegate // the picker holds its delegate weakly
+                picker.delegate = delegate
+                cont.invokeOnCancellation { onMain { picker.dismissViewControllerAnimated(true, null) } }
+                presenter.presentViewController(picker, animated = true, completion = null)
+            }
+        }.getOrElse { return ImportPick.Failed } ?: return ImportPick.Cancelled
+        val path = url.path ?: return ImportPick.Failed
+        return try {
+            withContext(Dispatchers.Default) {
+                val files = NSFileManager.defaultManager
+                val size = (files.attributesOfItemAtPath(path, error = null)?.get(NSFileSize) as? NSNumber)?.longLongValue
+                    ?: return@withContext ImportPick.Failed
+                if (size > maxBytes) return@withContext ImportPick.TooLarge
+                val text = NSString.stringWithContentsOfFile(path, encoding = NSUTF8StringEncoding, error = null)
+                    ?: return@withContext ImportPick.Failed
+                ImportPick.Picked(text)
+            }
+        } finally {
+            NSFileManager.defaultManager.removeItemAtPath(path, error = null) // the picker's copy in our tmp/Inbox
+        }
+    }
+
+    private class OpenDelegate(private val done: (NSURL?) -> Unit) : NSObject(), UIDocumentPickerDelegateProtocol {
+        override fun documentPicker(controller: UIDocumentPickerViewController, didPickDocumentsAtURLs: List<*>) =
+            done(didPickDocumentsAtURLs.firstOrNull() as? NSURL)
+
+        override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) = done(null)
     }
 }
 

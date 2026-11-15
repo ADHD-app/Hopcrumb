@@ -18,4 +18,13 @@ internal object IosStrings {
     val timerEndBody get() = s("notif_timer_end_body", "Keep going or wrap up. Either works.")
     val actionStart get() = s("notif_action_start", "Start")
     val actionLater get() = s("notif_action_later", "Later")
+
+    // Helper download progress, shown by the system while the continued processing task runs (Android: hc_notif_download_*).
+    val downloadQueued get() = s("notif_download_queued", "Getting ready to download the helper…")
+    val downloadQueuedBody get() = s("notif_download_queued_body", "It starts in a moment.")
+    val downloadDownloading get() = s("notif_download_downloading", "Downloading the helper")
+    val downloadVerifying get() = s("notif_download_verifying", "Checking the helper…")
+    val downloadVerifyingBody get() = s("notif_download_verifying_body", "Almost there.")
+    fun downloadProgress(doneMb: String, totalMb: String) =
+        s("notif_download_progress", "%1\$@ of %2\$@ MB").replace("%1\$@", doneMb).replace("%2\$@", totalMb)
 }

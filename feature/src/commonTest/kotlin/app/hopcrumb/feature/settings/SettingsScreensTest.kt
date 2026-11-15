@@ -2,6 +2,11 @@
 
 package app.hopcrumb.feature.settings
 
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -129,6 +134,7 @@ class SettingsScreensTest : UiTest() {
         onNodeWithTag("settings_data_screen").assertIsDisplayed()
         onNodeWithTag("settings_export_json_button").performScrollTo().performClick()
         onNodeWithTag("settings_export_markdown_button").performScrollTo().performClick()
+        onNodeWithTag("settings_import_button").performScrollTo().performClick()
         onNodeWithTag("settings_storage").performScrollTo().assertIsDisplayed()
         onNodeWithTag("settings_numbers").performScrollTo().assertIsDisplayed()
         onNodeWithTag("settings_copy_summary_button").performScrollTo().performClick()
@@ -138,11 +144,28 @@ class SettingsScreensTest : UiTest() {
             listOf<SettingsDataEvent>(
                 SettingsDataEvent.ExportJson,
                 SettingsDataEvent.ExportMarkdown,
+                SettingsDataEvent.Import,
                 SettingsDataEvent.CopySummary,
                 SettingsDataEvent.DeleteAll,
             ),
             events.events,
         )
+    }
+
+    @Test
+    fun data_importShowsWhatWasAdded_andDisablesTheButtonWhileReading() = uiTest {
+        var state by mutableStateOf(SettingsSamples.data.copy(import = ImportStatus.Importing))
+        setThemedContent { SettingsDataScreen(state, EventRecorder()) }
+        onNodeWithTag("settings_import_button").performScrollTo().assertIsNotEnabled()
+        onNodeWithTag("settings_import_status").assertTextEquals("Reading your file…")
+
+        state = state.copy(import = ImportStatus.Done(tasks = 12, brainDumps = 3, templates = 1))
+        onNodeWithTag("settings_import_button").assertIsEnabled()
+        onNodeWithTag("settings_import_status").assertTextEquals("Imported. New tasks: 12 · Brain dumps: 3 · Templates: 1")
+
+        state = state.copy(import = ImportStatus.NotAnExport)
+        onNodeWithTag("settings_import_status")
+            .assertTextEquals("That isn't a Hopcrumb JSON export. Pick the .json file from “Export everything”.")
     }
 
     @Test

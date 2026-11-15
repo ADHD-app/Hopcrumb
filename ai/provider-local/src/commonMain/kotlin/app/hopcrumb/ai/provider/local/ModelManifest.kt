@@ -79,8 +79,11 @@ class ModelManifest(val entries: List<ModelManifestEntry>, private val primaryId
         private val LFM_LICENSE_PRIMARY = ModelLicense(
             name = "LFM Open License v1.0",
             url = "https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct-GGUF/blob/8ed288026e23958ad9dfa92d53ed773a8eee7125/LICENSE",
-            bundledTextAsset = null, // TODO(Phase 6): ship the licence text (AC-F10-11) and set the asset path
-            attribution = null, // TODO(Phase 6): check the licence for a required attribution line
+            // Compose resource in :core:designsystem, shown in About → Licences (LicenceCatalog.LFM_TEXT_FILE). Both repos
+            // ship the same text; scripts/fetch-models.sh checks it and puts it beside the files for the bucket.
+            bundledTextAsset = "files/licences/lfm-open-license-v1.0.txt",
+            // §4(d): no NOTICE file in either repo (checked 2026-11-15), so no attribution line beyond the licence copy.
+            attribution = null,
         )
         private val LFM_LICENSE_SMALL = LFM_LICENSE_PRIMARY.copy(
             url = "https://huggingface.co/LiquidAI/LFM2.5-350M-GGUF/blob/657e078c94084481950a2d555a941481f715536b/LICENSE",

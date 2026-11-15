@@ -2,6 +2,7 @@ package app.hopcrumb.feature.home
 
 import androidx.compose.runtime.Immutable
 import app.hopcrumb.core.domain.model.TaskId
+import app.hopcrumb.feature.common.HelperDownloadUi
 
 /** Section a task row is in (AC-F8-1). Within a section: most recently touched first (AC-F8-6), sorted by the VM. */
 enum class HomeSection { READY, TO_BREAK_DOWN, RESTING, DONE }
@@ -75,6 +76,11 @@ data class HomeUiState(
     val micAvailable: Boolean = false,
     val card: HomeCard? = null,
     val snackbar: HomeSnackbar? = null,
+    /**
+     * The helper download card, on phones without built-in AI only: progress while it runs or is paused, then "ready"
+     * or "stopped" after a download seen in this session, until dismissed.
+     */
+    val helperDownload: HelperDownloadUi? = null,
 ) {
     private val hasOpenTasks: Boolean get() = now != null || ready.isNotEmpty() || toBreakDown.isNotEmpty() || resting.isNotEmpty()
 
@@ -137,6 +143,13 @@ sealed interface HomeEvent {
     /** Plus card: [See what's in it] (opens P1) / dismiss. */
     data object OpenPlus : HomeEvent
     data object DismissPlusCard : HomeEvent
+
+    /** Helper download card: tap → Settings → AI and steps; Pause / Resume / Try again; Nice / Not now. */
+    data object OpenHelperSettings : HomeEvent
+    data object PauseHelperDownload : HomeEvent
+    data object ResumeHelperDownload : HomeEvent
+    data object RetryHelperDownload : HomeEvent
+    data object DismissHelperDownload : HomeEvent
 
     /** Snackbar Undo. */
     data class SnackbarUndo(val snackbarId: Long) : HomeEvent

@@ -9,7 +9,11 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.IconCompat
+import app.hopcrumb.core.domain.model.ModelFailure
 import app.hopcrumb.core.domain.port.FocusSurfaceState
+import app.hopcrumb.core.domain.port.ModelDownloadNotice
+import app.hopcrumb.core.domain.port.ModelDownloadNotice.Phase
 import app.hopcrumb.platform.LaunchTarget
 import app.hopcrumb.platform.R
 import app.hopcrumb.platform.ReminderContent
@@ -114,8 +118,112 @@ class HopcrumbNotifier(context: Context) {
         manager.cancel(NotificationIntents.TAG_FOCUS, NotificationIntents.ID_TIMER_FINISHED)
     }
 
+    /**
+     * The helper download on the Downloads channel (low, silent): an ongoing progress notification with Pause / Cancel
+     * while it runs, Resume / Cancel while paused, then a tap-to-dismiss "ready" or "stopped" line. On Android 16+ the
+     * bar is a [NotificationCompat.ProgressStyle] in brand Coral with the Hopcrumb bird riding its head; older
+     * versions get the classic progress bar. Returns null for [ModelDownloadNotice.Hidden].
+     */
+    fun buildModelDownload(notice: ModelDownloadNotice): Notification? {
+        val builder = NotificationCompat.Builder(context, HopcrumbChannels.DOWNLOADS)
+            .setSmallIcon(R.drawable.hc_ic_notification)
+            .setColor(BRAND_CORAL)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(false)
+            .setLocalOnly(true)
+        NotificationIntents.openAppAsIs(context)?.let(builder::setContentIntent)
+        when (notice) {
+            is ModelDownloadNotice.Active -> {
+                val percent = notice.percent
+                val indeterminate = percent == null
+                builder.setCategory(NotificationCompat.CATEGORY_PROGRESS)
+                    .setOngoing(notice.phase != Phase.PAUSED)
+                    .setContentTitle(
+                        context.getString(
+                            when (notice.phase) {
+                                Phase.QUEUED -> R.string.hc_notif_download_queued
+                                Phase.DOWNLOADING -> R.string.hc_notif_download_downloading
+                                Phase.PAUSED -> R.string.hc_notif_download_paused
+                                Phase.VERIFYING -> R.string.hc_notif_download_verifying
+                            },
+                        ),
+                    )
+                    .setProgress(PROGRESS_MAX, percent ?: 0, indeterminate)
+                    .setStyle(
+                        NotificationCompat.ProgressStyle()
+                            .setStyledByProgress(false)
+                            .setProgressSegments(listOf(NotificationCompat.ProgressStyle.Segment(PROGRESS_MAX).setColor(BRAND_CORAL)))
+                            .setProgressTrackerIcon(IconCompat.createWithResource(context, R.drawable.hc_ic_notification))
+                            .setProgress(percent ?: 0)
+                            .setProgressIndeterminate(indeterminate),
+                    )
+                when (notice.phase) {
+                    Phase.DOWNLOADING -> builder
+                        .setContentText(context.getString(R.string.hc_notif_download_progress, mb(notice.downloadedBytes), mb(notice.totalBytes)))
+                        .setSubText(percent?.let { "$it%" })
+                    Phase.PAUSED -> builder.setContentText(context.getString(R.string.hc_notif_download_paused_body, percent ?: 0))
+                    Phase.VERIFYING -> builder.setContentText(context.getString(R.string.hc_notif_download_verifying_body))
+                    Phase.QUEUED -> Unit
+                }
+                when (notice.phase) {
+                    Phase.QUEUED, Phase.DOWNLOADING -> builder.addAction(
+                        0, context.getString(R.string.hc_notif_action_pause),
+                        NotificationIntents.downloadAction(context, NotificationIntents.ACTION_DOWNLOAD_PAUSE),
+                    )
+                    Phase.PAUSED -> builder.addAction(
+                        0, context.getString(R.string.hc_notif_action_resume),
+                        NotificationIntents.downloadAction(context, NotificationIntents.ACTION_DOWNLOAD_RESUME),
+                    )
+                    Phase.VERIFYING -> Unit
+                }
+                if (notice.phase != Phase.VERIFYING) {
+                    builder.addAction(
+                        0, context.getString(R.string.hc_notif_action_cancel),
+                        NotificationIntents.downloadAction(context, NotificationIntents.ACTION_DOWNLOAD_CANCEL),
+                    )
+                }
+            }
+            ModelDownloadNotice.Finished -> builder.setCategory(NotificationCompat.CATEGORY_STATUS)
+                .setContentTitle(context.getString(R.string.hc_notif_download_title))
+                .setContentText(context.getString(R.string.hc_notif_download_body))
+                .setAutoCancel(true)
+            is ModelDownloadNotice.Failed -> builder.setCategory(NotificationCompat.CATEGORY_ERROR)
+                .setContentTitle(context.getString(R.string.hc_notif_download_failed_title))
+                .setContentText(
+                    context.getString(
+                        when (notice.failure) {
+                            ModelFailure.NO_NETWORK -> R.string.hc_notif_download_failed_no_network
+                            ModelFailure.NO_SPACE -> R.string.hc_notif_download_failed_no_space
+                            else -> R.string.hc_notif_download_failed_body
+                        },
+                    ),
+                )
+                .setAutoCancel(true)
+            ModelDownloadNotice.Hidden -> return null
+        }
+        return builder.build()
+    }
+
+    fun postModelDownload(notice: ModelDownloadNotice) = postModelDownload(buildModelDownload(notice))
+
+    /** Posts [notification] as the download notification, or cancels it when null. */
+    fun postModelDownload(notification: Notification?) {
+        if (notification == null) {
+            cancelModelDownload()
+        } else {
+            post(null, NotificationIntents.ID_MODEL_DOWNLOAD, notification)
+        }
+    }
+
+    fun cancelModelDownload() {
+        manager.cancel(NotificationIntents.ID_MODEL_DOWNLOAD)
+    }
+
+    private fun mb(bytes: Long): String = ((bytes + 500_000L) / 1_000_000L).toString()
+
     @SuppressLint("MissingPermission") // canPost() checks POST_NOTIFICATIONS on API 33+.
-    private fun post(tag: String, id: Int, notification: Notification) {
+    private fun post(tag: String?, id: Int, notification: Notification) {
         if (!canPost()) return
         HopcrumbChannels.ensure(context)
         try {
@@ -125,3 +233,8 @@ class HopcrumbNotifier(context: Context) {
         }
     }
 }
+
+private const val PROGRESS_MAX = 100
+
+/** Brand Coral (`HopcrumbPalette.Coral`), the accent of the notification and its progress bar. */
+private const val BRAND_CORAL = 0xFFFF7A50.toInt()

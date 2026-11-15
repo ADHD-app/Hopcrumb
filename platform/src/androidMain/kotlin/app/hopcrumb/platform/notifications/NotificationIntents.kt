@@ -17,6 +17,9 @@ object NotificationIntents {
     const val ACTION_TIMER_END = "app.hopcrumb.platform.action.TIMER_END"
     const val ACTION_LATER = "app.hopcrumb.platform.action.LATER"
     const val ACTION_DISMISSED = "app.hopcrumb.platform.action.DISMISSED"
+    const val ACTION_DOWNLOAD_PAUSE = "app.hopcrumb.platform.action.DOWNLOAD_PAUSE"
+    const val ACTION_DOWNLOAD_RESUME = "app.hopcrumb.platform.action.DOWNLOAD_RESUME"
+    const val ACTION_DOWNLOAD_CANCEL = "app.hopcrumb.platform.action.DOWNLOAD_CANCEL"
 
     /** Action of the activity Intent built by [openApp]; `MainActivity` hands it to `NotificationLaunchHandler`. */
     const val ACTION_OPEN = "app.hopcrumb.action.OPEN_FROM_NOTIFICATION"
@@ -37,6 +40,11 @@ object NotificationIntents {
     const val TAG_FOCUS = "hopcrumb.focus"
     const val ID_FOCUS_ONGOING = 1
     const val ID_TIMER_FINISHED = 2
+    /**
+     * The helper download notification has no tag: it doubles as the user-initiated job's notification, and
+     * `JobService.setNotification` addresses notifications by id only.
+     */
+    const val ID_MODEL_DOWNLOAD = 4101
 
     private const val SCHEME = "hopcrumb"
     private const val FLAGS = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -106,6 +114,22 @@ object NotificationIntents {
             paused = false,
             remainingSec = 0,
         )
+    }
+
+    /** Pause / Resume / Cancel on the helper download notification; the data URI keeps the three apart. */
+    fun downloadAction(context: Context, action: String): PendingIntent = PendingIntent.getBroadcast(
+        context, 0,
+        Intent(context, ModelDownloadActionReceiver::class.java)
+            .setAction(action)
+            .setData(Uri.Builder().scheme(SCHEME).authority("download").appendPath(action.substringAfterLast('.')).build()),
+        FLAGS,
+    )
+
+    /** Brings the app to the front where it was (the download card on Home and Settings shows the same progress). */
+    fun openAppAsIs(context: Context): PendingIntent? {
+        val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return null
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return PendingIntent.getActivity(context, 0, launch, FLAGS)
     }
 
     /** Activity Intent that opens the app at [target]; [reminderId] marks the reminder ACTED on arrival. */

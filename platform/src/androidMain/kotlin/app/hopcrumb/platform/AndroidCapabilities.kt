@@ -130,6 +130,43 @@ class AndroidFileExporter(context: Context, private val holder: CurrentActivityH
     }
 }
 
+/**
+ * Storage Access Framework open-document: no storage permission, read access to the one picked file only. JSON files
+ * often arrive as text/plain or application/octet-stream (Drive, some file managers), so those are offered too; the
+ * importer checks the content.
+ */
+class AndroidFileImporter(context: Context, private val holder: CurrentActivityHolder) : FileImporter {
+    private val context = context.applicationContext
+
+    override suspend fun pickText(maxBytes: Long): ImportPick {
+        val uri = holder.openDocument(arrayOf("application/json", "text/*", "application/octet-stream"))
+            .getOrElse { return ImportPick.Failed } ?: return ImportPick.Cancelled
+        return try {
+            withContext(Dispatchers.IO) {
+                val input = context.contentResolver.openInputStream(uri) ?: return@withContext ImportPick.Failed
+                val bytes = input.use { stream ->
+                    val buffer = java.io.ByteArrayOutputStream()
+                    val chunk = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val n = stream.read(chunk)
+                        if (n < 0) break
+                        total += n
+                        if (total > maxBytes) return@withContext ImportPick.TooLarge
+                        buffer.write(chunk, 0, n)
+                    }
+                    buffer.toByteArray()
+                }
+                ImportPick.Picked(bytes.decodeToString())
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            ImportPick.Failed
+        }
+    }
+}
+
 /** Intents in try/catch; no `<queries>` and no `CALL_PHONE` needed (plan §8.9). */
 class AndroidExternalActions(context: Context, private val holder: CurrentActivityHolder) : ExternalActions {
     private val context = context.applicationContext

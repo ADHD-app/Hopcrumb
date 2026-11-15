@@ -1,8 +1,22 @@
 import SwiftUI
 import Shared
 
+/// Plan §6.8 channel D: iOS relaunches the app in the background when the helper download's background URLSession has
+/// news (finished, failed). The completion handler goes to Kotlin, which calls it once the session delivered its events.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        handleEventsForBackgroundURLSession identifier: String,
+        completionHandler: @escaping () -> Void
+    ) {
+        IosEntryKt.handleBackgroundDownloadEvents(identifier: identifier, completion: completionHandler)
+    }
+}
+
 @main
 struct iOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+
     init() {
         #if DEBUG
         let isDebug = true

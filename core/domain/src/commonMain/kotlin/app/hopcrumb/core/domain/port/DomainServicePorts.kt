@@ -30,6 +30,30 @@ interface ExportWriter {
     suspend fun writeMarkdown(snapshot: ExportSnapshot): String
 }
 
+/**
+ * [:data DataImporter] Reads a JSON export (plan §5.5) back in. Import only adds: a brain dump or task whose id is
+ * already on this phone is skipped, and a user template is skipped when one with the same name exists, so importing
+ * the same file twice changes nothing. Nothing on the phone is replaced or deleted. Every older `schemaVersion` is
+ * accepted (plan §5.4); a newer one is refused. Focus history and reminders are not in the export, so they are not
+ * restored.
+ */
+interface ImportReader {
+    suspend fun import(json: String): ImportResult
+}
+
+sealed interface ImportResult {
+    /** Counts of records added; all zero when everything in the file was already here. */
+    data class Imported(val tasks: Int, val brainDumps: Int, val templates: Int) : ImportResult {
+        val nothingNew: Boolean get() = tasks == 0 && brainDumps == 0 && templates == 0
+    }
+
+    /** Not JSON, or JSON that is not a Hopcrumb export. */
+    data object NotAnExport : ImportResult
+
+    /** Written by a newer version of the app (its `schemaVersion` is higher than this build knows). */
+    data object NewerVersion : ImportResult
+}
+
 /** [:platform] New random ids (UUID strings) for every entity. */
 fun interface IdGenerator {
     fun newId(): String
