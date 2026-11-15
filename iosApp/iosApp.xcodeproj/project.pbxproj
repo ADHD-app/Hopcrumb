@@ -10,6 +10,7 @@
 		0854FCA95B8859D701CCD0C4 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */; };
 		09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */; };
 		22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F543015C899423D4B01CEB2E /* Assets.xcassets */; };
+		301FD454FE884B95FA0B0B40 /* CaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84CC9BBC30A642C267BD389 /* CaptureIntents.swift */; };
 		307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 668CECA83ACC03A83C85A623 /* iOSApp.swift */; };
 		45FC0992C7C4C29966551A77 /* FocusLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */; };
 		560734B4787E8F9898FDDAD0 /* hopcrumb_chime.caf in Resources */ = {isa = PBXBuildFile; fileRef = 10F08E65799FB8B361488184 /* hopcrumb_chime.caf */; };
@@ -23,8 +24,11 @@
 		93252BA3A35D5D8622F6D183 /* HopcrumbWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A39B002128B660A3283CDC36 /* LiveActivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A23C18019DC63DC8C7845C /* LiveActivityBridge.swift */; };
 		C5E62F953E6C8F81D7FE6F7E /* HopcrumbWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572665871A26784D91085AEA /* HopcrumbWidgetsBundle.swift */; };
+		CD020E6280DFD594915B014F /* CaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84CC9BBC30A642C267BD389 /* CaptureIntents.swift */; };
 		D6785C21FFC34673B107CB40 /* FoundationModelsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C0EE166C6117A7B532DE48 /* FoundationModelsBridge.swift */; };
 		DAA0587CEBA590368CEFDE26 /* FocusActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62CF7D88515A8C109C3BB6DF /* FocusActionIntent.swift */; };
+		EA017429B671333273C57D17 /* HopcrumbShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91501FD4B3AF0C8496DC35D5 /* HopcrumbShortcuts.swift */; };
+		F2940C4634D9734D63CE32DC /* BrainDumpControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3AE2BE6CABD11E2C24D911D0 /* BrainDumpControl.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -56,6 +60,7 @@
 		16151F960945DE6CAF7EBD7B /* CancelHandle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancelHandle.swift; sourceTree = "<group>"; };
 		2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
 		35A23C18019DC63DC8C7845C /* LiveActivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityBridge.swift; sourceTree = "<group>"; };
+		3AE2BE6CABD11E2C24D911D0 /* BrainDumpControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrainDumpControl.swift; sourceTree = "<group>"; };
 		42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */ = {isa = PBXFileReference; path = hopcrumb_celebration.caf; sourceTree = "<group>"; };
 		436CCE8CAB0D640C1E5763B7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		463B389BA2837A2566E1270A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -65,20 +70,23 @@
 		62CF7D88515A8C109C3BB6DF /* FocusActionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActionIntent.swift; sourceTree = "<group>"; };
 		668CECA83ACC03A83C85A623 /* iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iOSApp.swift; sourceTree = "<group>"; };
 		86038AE1032E284E79B32AD6 /* iosApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		91501FD4B3AF0C8496DC35D5 /* HopcrumbShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HopcrumbShortcuts.swift; sourceTree = "<group>"; };
 		9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLiveActivity.swift; sourceTree = "<group>"; };
 		A6C0EE166C6117A7B532DE48 /* FoundationModelsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsBridge.swift; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C84CC9BBC30A642C267BD389 /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HopcrumbWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		"TEMP_FE52F137-BE6C-4BFC-996A-94EA28B9CBC2" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		"TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
 		0B7C85DD6116C78023ECB08D /* SharedSwift */ = {
 			isa = PBXGroup;
 			children = (
+				C84CC9BBC30A642C267BD389 /* CaptureIntents.swift */,
 				62CF7D88515A8C109C3BB6DF /* FocusActionIntent.swift */,
 				2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */,
 			);
@@ -94,6 +102,7 @@
 				668CECA83ACC03A83C85A623 /* iOSApp.swift */,
 				C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */,
 				6CD58274C5946141E77CD871 /* Bridges */,
+				B5C953335DECD4972069C43B /* Capture */,
 				0B7C85DD6116C78023ECB08D /* SharedSwift */,
 				8AC3FADF480787D36FB0A878 /* Sounds */,
 			);
@@ -139,10 +148,19 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		B5C953335DECD4972069C43B /* Capture */ = {
+			isa = PBXGroup;
+			children = (
+				91501FD4B3AF0C8496DC35D5 /* HopcrumbShortcuts.swift */,
+			);
+			path = Capture;
+			sourceTree = "<group>";
+		};
 		C2A3D2874C55E6260EB4EB17 /* HopcrumbWidgets */ = {
 			isa = PBXGroup;
 			children = (
 				463B389BA2837A2566E1270A /* Assets.xcassets */,
+				3AE2BE6CABD11E2C24D911D0 /* BrainDumpControl.swift */,
 				9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */,
 				572665871A26784D91085AEA /* HopcrumbWidgetsBundle.swift */,
 				436CCE8CAB0D640C1E5763B7 /* Info.plist */,
@@ -150,10 +168,10 @@
 			path = HopcrumbWidgets;
 			sourceTree = "<group>";
 		};
-		"TEMP_181A5F11-FD27-4BD7-AF24-9E7ED31004AF" /* iosApp */ = {
+		"TEMP_285E3D29-F90A-447D-9555-6F58184D202D" /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_FE52F137-BE6C-4BFC-996A-94EA28B9CBC2" /* Config.xcconfig */,
+				"TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -289,10 +307,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				88711AC506826D5EFE16E02B /* CancelHandle.swift in Sources */,
+				CD020E6280DFD594915B014F /* CaptureIntents.swift in Sources */,
 				56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */,
 				8AEDB59E73E973161EC041C0 /* FocusActionIntent.swift in Sources */,
 				0854FCA95B8859D701CCD0C4 /* FocusActivityAttributes.swift in Sources */,
 				D6785C21FFC34673B107CB40 /* FoundationModelsBridge.swift in Sources */,
+				EA017429B671333273C57D17 /* HopcrumbShortcuts.swift in Sources */,
 				A39B002128B660A3283CDC36 /* LiveActivityBridge.swift in Sources */,
 				60942B5FFAD7079676D4EA31 /* StepSchemas.swift in Sources */,
 				307C2654CD5972A25FB7FD87 /* iOSApp.swift in Sources */,
@@ -303,6 +323,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F2940C4634D9734D63CE32DC /* BrainDumpControl.swift in Sources */,
+				301FD454FE884B95FA0B0B40 /* CaptureIntents.swift in Sources */,
 				DAA0587CEBA590368CEFDE26 /* FocusActionIntent.swift in Sources */,
 				87D58308B94BA7412453E0F5 /* FocusActivityAttributes.swift in Sources */,
 				45FC0992C7C4C29966551A77 /* FocusLiveActivity.swift in Sources */,
@@ -345,7 +367,7 @@
 		};
 		11814011E7D6EC822BFBC66D /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_FE52F137-BE6C-4BFC-996A-94EA28B9CBC2" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -402,7 +424,7 @@
 		};
 		6C824A6EB4BAD43AE2A4BB29 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_FE52F137-BE6C-4BFC-996A-94EA28B9CBC2" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

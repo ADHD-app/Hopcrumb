@@ -9,6 +9,9 @@ import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.usecase.FocusRemoteAction
 import app.hopcrumb.core.domain.usecase.FocusRemoteControl
 import app.hopcrumb.platform.PlatformScope
+import app.hopcrumb.platform.LaunchTarget
+import app.hopcrumb.platform.PendingNavigation
+import app.hopcrumb.core.domain.usecase.AddToDumpDraft
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.koin.mp.KoinPlatformTools
@@ -66,6 +69,27 @@ fun handleFocusAction(taskId: String, stepId: String, action: String, completion
             throw e
         } catch (e: Exception) {
             Log.tag("FocusAction").w(e) { "lock-screen action failed" }
+        } finally {
+            completion()
+        }
+    }
+}
+
+/**
+ * Siri, Spotlight, the Control Center control or a Shortcut (`CaptureIntents.swift`, docs/plans/WIDGETS.md W4–W5):
+ * [text], when given, joins the end of the brain-dump draft; then Brain dump opens with the keyboard up. Nothing is
+ * processed (AC-V2-4-3). [completion] runs once the navigation is posted.
+ */
+fun openBrainDump(text: String?, completion: () -> Unit) {
+    val koin = KoinPlatformTools.defaultContext().getOrNull() ?: return completion()
+    koin.get<PlatformScope>().scope.launch {
+        try {
+            if (!text.isNullOrBlank()) koin.get<AddToDumpDraft>()(text)
+            koin.get<PendingNavigation>().post(LaunchTarget.BrainDump)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.tag("Capture").w(e) { "open brain dump failed" }
         } finally {
             completion()
         }

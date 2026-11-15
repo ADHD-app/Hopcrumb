@@ -36,6 +36,12 @@ struct iOSApp: App {
                 IosEntryKt.handleFocusAction(taskId: taskId, stepId: stepId, action: action) { continuation.resume() }
             }
         }
+        // Siri, Spotlight, the Control and Shortcuts open Brain dump here (CaptureIntents.swift).
+        OpenBrainDumpIntent.handler = { text in
+            await withCheckedContinuation { continuation in
+                IosEntryKt.openBrainDump(text: text) { continuation.resume() }
+            }
+        }
     }
 
     var body: some Scene {

@@ -9,6 +9,8 @@ data class SettingsHomeUiState(
     /** Shown in plain words under "AI and steps". */
     val activeTier: AiTier = AiTier.NONE,
     val plusUnlocked: Boolean = false,
+    /** Android 13+: "Brain dump tile" offers the Quick Settings tile (docs/plans/WIDGETS.md W4). */
+    val canOfferCaptureTile: Boolean = false,
 )
 
 sealed interface SettingsHomeEvent {
@@ -24,4 +26,7 @@ sealed interface SettingsHomeEvent {
     /** Reopens O1 → O2 (AC-F1-9). */
     data object OpenHowItWorks : SettingsHomeEvent
     data object OpenAbout : SettingsHomeEvent
+
+    /** Shows the system "Add tile?" prompt. */
+    data object OfferCaptureTile : SettingsHomeEvent
 }

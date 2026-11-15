@@ -17,6 +17,9 @@ import app.hopcrumb.core.domain.usecase.DeleteStep
 import app.hopcrumb.core.domain.usecase.EditStep
 import app.hopcrumb.core.domain.usecase.ExportData
 import app.hopcrumb.core.domain.usecase.FocusRemoteControl
+import app.hopcrumb.core.domain.usecase.AddToDumpDraft
+import app.hopcrumb.core.domain.usecase.ObserveNextStep
+import app.hopcrumb.core.domain.usecase.WidgetDone
 import app.hopcrumb.core.domain.usecase.GetStuckNudge
 import app.hopcrumb.core.domain.usecase.HandleReminderEvent
 import app.hopcrumb.core.domain.usecase.LetGoTask
@@ -115,4 +118,8 @@ val useCaseModule: Module = module {
     factoryOf(::MatchTemplate)
     factoryOf(::ObserveTiming)
     factoryOf(::ResetTiming)
+    factoryOf(::ObserveNextStep)
+    // One instance: its lock makes a double tap on a widget complete one step (AC-V2-4-2).
+    singleOf(::WidgetDone)
+    factoryOf(::AddToDumpDraft)
 }

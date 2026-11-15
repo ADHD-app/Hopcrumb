@@ -8,4 +8,12 @@
     <color name="hc_coral">#FF7A50</color>
     <color name="hc_window_background">@color/hc_cream</color>
     <color name="hc_splash_background">@color/hc_cream</color>
+    <!-- Widgets (docs/plans/WIDGETS.md). -->
+    <color name="hc_widget_surface">#FFF6EC</color>
+    <color name="hc_widget_on_surface">#17324A</color>
+    <color name="hc_widget_muted">#4A5E70</color>
+    <color name="hc_widget_primary">#FF7A50</color>
+    <color name="hc_widget_on_primary">#17324A</color>
+    <color name="hc_widget_secondary">#FFF0C7</color>
+    <color name="hc_widget_border">#E9D7C4</color>
 </resources>

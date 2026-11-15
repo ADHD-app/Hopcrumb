@@ -62,6 +62,12 @@ interface ExternalActions {
     fun openExactAlarmSettings(): Boolean
     fun openBatterySettings(): Boolean
     fun openAppStoreListing(): Boolean
+
+    /** The system can offer to add the Brain dump Quick Settings tile (Android 13+; docs/plans/WIDGETS.md W4). */
+    val canOfferCaptureTile: Boolean get() = false
+
+    /** Shows the system "Add tile?" prompt. False when not supported. */
+    fun offerCaptureTile(): Boolean = false
 }
 
 /** Runtime permission prompts that need an Activity / UIApplication. */

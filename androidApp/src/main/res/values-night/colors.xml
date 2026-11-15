@@ -2,4 +2,11 @@
 <resources>
     <color name="hc_window_background">@color/hc_night</color>
     <color name="hc_splash_background">@color/hc_ink_deep</color>
+    <color name="hc_widget_surface">#162D40</color>
+    <color name="hc_widget_on_surface">#C9D5DF</color>
+    <color name="hc_widget_muted">#9FB0BF</color>
+    <color name="hc_widget_primary">#FF8A63</color>
+    <color name="hc_widget_on_primary">#0E1F2E</color>
+    <color name="hc_widget_secondary">#213E56</color>
+    <color name="hc_widget_border">#284862</color>
 </resources>

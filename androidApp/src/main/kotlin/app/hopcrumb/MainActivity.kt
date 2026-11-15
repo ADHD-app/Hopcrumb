@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.testTagsAsResourceId
 import app.hopcrumb.platform.CurrentActivityHolder
 import app.hopcrumb.platform.notifications.NotificationLaunchHandler
 import app.hopcrumb.shared.App
+import app.hopcrumb.widget.ShareIntake
 import org.koin.android.ext.android.inject
 
 /**
@@ -22,22 +23,27 @@ import org.koin.android.ext.android.inject
 class MainActivity : ComponentActivity() {
     private val activityHolder: CurrentActivityHolder by inject()
     private val notificationLaunch: NotificationLaunchHandler by inject()
+    private val share: ShareIntake by inject()
 
     @OptIn(ExperimentalComposeUiApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         activityHolder.attach(this)
-        if (savedInstanceState == null) notificationLaunch.handle(intent)
+        if (savedInstanceState == null) route(intent)
         setContent {
             // Test tags become resource ids so UI Automator / e2e tools can find them.
             App(modifier = Modifier.semantics { testTagsAsResourceId = true })
         }
     }
 
+    private fun route(intent: Intent?) {
+        if (!share.handle(intent)) notificationLaunch.handle(intent)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        notificationLaunch.handle(intent)
+        route(intent)
     }
 }

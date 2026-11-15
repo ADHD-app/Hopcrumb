@@ -148,3 +148,9 @@ longer), `done_companion_line` ("We did 25 minutes.", companion on), `done_home_
 ## Debug
 
 Eval runner (debug builds only, still a placeholder): `eval_screen`, `eval_title`, `eval_back_button`.
+
+## Widgets and quick capture (docs/plans/WIDGETS.md)
+
+- S1: `settings_row_capture_tile` (Android 13+ only).
+- Android widget views (RemoteViews ids, not test tags): `widget_root`, `widget_title`, `widget_progress`,
+  `widget_step`, `widget_upcoming`, `widget_start`, `widget_done`.

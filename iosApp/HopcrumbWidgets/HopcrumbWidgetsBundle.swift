@@ -5,5 +5,6 @@ import WidgetKit
 struct HopcrumbWidgetsBundle: WidgetBundle {
     var body: some Widget {
         FocusLiveActivity()
+        BrainDumpControl()
     }
 }

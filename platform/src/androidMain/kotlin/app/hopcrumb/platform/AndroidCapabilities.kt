@@ -175,8 +175,27 @@ class AndroidFileImporter(context: Context, private val holder: CurrentActivityH
 }
 
 /** Intents in try/catch; no `<queries>` and no `CALL_PHONE` needed (plan §8.9). */
+/** The Quick Settings tile class in `androidApp` (docs/plans/WIDGETS.md W4). */
+internal const val CAPTURE_TILE_CLASS = "app.hopcrumb.widget.DumpTileService"
+
 class AndroidExternalActions(context: Context, private val holder: CurrentActivityHolder) : ExternalActions {
     private val context = context.applicationContext
+
+    override val canOfferCaptureTile: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+    /** `StatusBarManager.requestAddTileService` for the tile in `androidApp` (named, so this module needs no reference). */
+    override fun offerCaptureTile(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        val statusBar = context.getSystemService(android.app.StatusBarManager::class.java) ?: return false
+        return runCatching {
+            statusBar.requestAddTileService(
+                android.content.ComponentName(context.packageName, CAPTURE_TILE_CLASS),
+                context.getString(R.string.hc_capture_tile_label),
+                android.graphics.drawable.Icon.createWithResource(context, R.drawable.hc_ic_capture_tile),
+                context.mainExecutor,
+            ) { }
+        }.isSuccess
+    }
 
     override fun dial(number: String) = start(Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", number, null)))
 

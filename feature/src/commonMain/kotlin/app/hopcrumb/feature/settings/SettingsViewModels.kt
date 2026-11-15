@@ -67,9 +67,13 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 
 /** S1 Settings. */
-class SettingsHomeViewModel(aiStatus: AiStatusRepository, purchases: PurchaseRepository) : ViewModel() {
+class SettingsHomeViewModel(
+    aiStatus: AiStatusRepository,
+    purchases: PurchaseRepository,
+    private val externalActions: ExternalActions,
+) : ViewModel() {
     val uiState: StateFlow<SettingsHomeUiState> = combine(aiStatus.activeTier, purchases.entitlement) { tier, e ->
-        SettingsHomeUiState(activeTier = tier, plusUnlocked = e.plus)
+        SettingsHomeUiState(activeTier = tier, plusUnlocked = e.plus, canOfferCaptureTile = externalActions.canOfferCaptureTile)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, SettingsHomeUiState())
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
@@ -85,6 +89,7 @@ class SettingsHomeViewModel(aiStatus: AiStatusRepository, purchases: PurchaseRep
             SettingsHomeEvent.OpenPlus -> Unit
             SettingsHomeEvent.OpenHowItWorks -> nav.send(NavAction.Push(Welcome))
             SettingsHomeEvent.OpenAbout -> nav.send(NavAction.Push(About))
+            SettingsHomeEvent.OfferCaptureTile -> externalActions.offerCaptureTile()
         }
     }
 }

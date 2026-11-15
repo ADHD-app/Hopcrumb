@@ -104,4 +104,7 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.koin.android)
     implementation(libs.koin.core)
+    // Home-screen widgets (docs/plans/WIDGETS.md W8): RemoteViews read the domain through Koin. Not Glance, which brings
+    // WorkManager and with it FOREGROUND_SERVICE and WAKE_LOCK (D-23, AC-V2-4-4).
+    implementation(projects.core.domain)
 }

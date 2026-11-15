@@ -43,4 +43,17 @@
     <string name="hc_focus_task_and_finish">%1$s · Done around %2$s</string>
     <string name="hc_focus_action_done">Done</string>
     <string name="hc_focus_action_plus5">+5 min</string>
+    <!-- Widgets and quick capture (docs/plans/WIDGETS.md). -->
+    <string name="hc_capture_tile_label">Brain dump</string>
+    <string name="hc_share_label">Add to brain dump</string>
+    <string name="hc_widget_next_name">Next step</string>
+    <string name="hc_widget_next_desc">Your next tiny step, with Start and Done.</string>
+    <string name="hc_widget_dump_name">Brain dump</string>
+    <string name="hc_widget_dump_desc">One tap to dump what\'s in your head.</string>
+    <string name="hc_widget_start">Start</string>
+    <string name="hc_widget_done">Done</string>
+    <string name="hc_widget_progress">Step %1$d of %2$d</string>
+    <string name="hc_widget_empty">All clear. Tap to dump what\'s in your head.</string>
+    <string name="hc_widget_next_up">Then</string>
+    <string name="hc_widget_dump">Dump</string>
 </resources>

@@ -17,6 +17,8 @@ import app.hopcrumb.core.designsystem.component.ScreenScaffold
 import app.hopcrumb.core.designsystem.component.SectionHeader
 import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.resources.Res
+import app.hopcrumb.core.designsystem.resources.settings_row_capture_tile
+import app.hopcrumb.core.designsystem.resources.settings_row_capture_tile_sub
 import app.hopcrumb.core.designsystem.resources.screen_settings
 import app.hopcrumb.core.designsystem.resources.settings_group_app
 import app.hopcrumb.core.designsystem.resources.settings_group_more
@@ -76,6 +78,18 @@ fun SettingsHomeScreen(state: SettingsHomeUiState, onEvent: (SettingsHomeEvent) 
                     onClick = { onEvent(SettingsHomeEvent.OpenNotifications) },
                     modifier = Modifier.testTag("settings_row_notifications"),
                 )
+                if (state.canOfferCaptureTile) {
+                    CardDivider(startIndent = RowTextIndent)
+                    NavigationRow(
+                        title = stringResource(Res.string.settings_row_capture_tile),
+                        subtitle = stringResource(Res.string.settings_row_capture_tile_sub),
+                        icon = HopcrumbIcons.Edit,
+                        iconContainer = SettingsTints.butter,
+                        onClick = { onEvent(SettingsHomeEvent.OfferCaptureTile) },
+                        showChevron = false,
+                        modifier = Modifier.testTag("settings_row_capture_tile"),
+                    )
+                }
                 CardDivider(startIndent = RowTextIndent)
                 NavigationRow(
                     title = stringResource(Res.string.settings_row_appearance),

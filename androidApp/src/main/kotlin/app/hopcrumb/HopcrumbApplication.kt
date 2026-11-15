@@ -8,6 +8,7 @@ import app.hopcrumb.di.platformAiModule
 import app.hopcrumb.platform.CurrentActivityHolder
 import app.hopcrumb.platform.notifications.HopcrumbChannels
 import app.hopcrumb.shared.di.commonModules
+import app.hopcrumb.widget.WidgetRefresher
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.context.startKoin
@@ -31,5 +32,7 @@ class HopcrumbApplication : Application() {
         HopcrumbChannels.ensure(this)
         // Registers its ActivityLifecycleCallbacks now, before the first Activity is created.
         get<CurrentActivityHolder>()
+        // Placed widgets follow every change to the next step (docs/plans/WIDGETS.md W3).
+        get<WidgetRefresher>().start()
     }
 }

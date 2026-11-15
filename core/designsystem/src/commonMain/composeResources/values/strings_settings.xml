@@ -6,6 +6,8 @@
     <string name="settings_row_notifications">Notifications</string>
     <string name="settings_row_notifications_sub">Check-in, quiet hours, sounds</string>
     <string name="settings_row_appearance">Appearance and focus</string>
+    <string name="settings_row_capture_tile">Brain dump tile</string>
+    <string name="settings_row_capture_tile_sub">Add a Quick Settings button: one tap to capture.</string>
     <string name="settings_row_appearance_sub">Theme, celebration, timer</string>
     <string name="settings_row_data">Your data</string>
     <string name="settings_row_data_sub">Export, import, storage, delete</string>
