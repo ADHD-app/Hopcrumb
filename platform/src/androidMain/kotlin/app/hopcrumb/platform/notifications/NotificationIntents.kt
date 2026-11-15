@@ -20,6 +20,11 @@ object NotificationIntents {
     const val ACTION_DOWNLOAD_PAUSE = "app.hopcrumb.platform.action.DOWNLOAD_PAUSE"
     const val ACTION_DOWNLOAD_RESUME = "app.hopcrumb.platform.action.DOWNLOAD_RESUME"
     const val ACTION_DOWNLOAD_CANCEL = "app.hopcrumb.platform.action.DOWNLOAD_CANCEL"
+    const val ACTION_FOCUS_DONE = "app.hopcrumb.platform.action.FOCUS_DONE"
+    const val ACTION_FOCUS_PLUS_FIVE = "app.hopcrumb.platform.action.FOCUS_PLUS_FIVE"
+    const val ACTION_FOCUS_PAUSE = "app.hopcrumb.platform.action.FOCUS_PAUSE"
+    const val ACTION_FOCUS_RESUME = "app.hopcrumb.platform.action.FOCUS_RESUME"
+    const val ACTION_FOCUS_DISMISSED = "app.hopcrumb.platform.action.FOCUS_DISMISSED"
 
     /** Action of the activity Intent built by [openApp]; `MainActivity` hands it to `NotificationLaunchHandler`. */
     const val ACTION_OPEN = "app.hopcrumb.action.OPEN_FROM_NOTIFICATION"
@@ -34,6 +39,8 @@ object NotificationIntents {
     internal const val EXTRA_STEP_INDEX = "app.hopcrumb.extra.STEP_INDEX"
     internal const val EXTRA_STEP_COUNT = "app.hopcrumb.extra.STEP_COUNT"
     internal const val EXTRA_END_AT = "app.hopcrumb.extra.END_AT"
+    internal const val EXTRA_STEP_ID = "app.hopcrumb.extra.STEP_ID"
+    internal const val EXTRA_SESSION_ID = "app.hopcrumb.extra.SESSION_ID"
 
     /** Notification tags; ids are the reminder id's hash, or the fixed focus ids below. */
     const val TAG_REMINDER = "hopcrumb.reminder"
@@ -122,6 +129,22 @@ object NotificationIntents {
         Intent(context, ModelDownloadActionReceiver::class.java)
             .setAction(action)
             .setData(Uri.Builder().scheme(SCHEME).authority("download").appendPath(action.substringAfterLast('.')).build()),
+        FLAGS,
+    )
+
+    /**
+     * A lock-screen button on the Focus timer (Done, +5 min, Pause, Resume) or its delete intent. The tap carries the
+     * step it was drawn for, so [FocusActionReceiver] ignores it once the session has moved on. One request code per
+     * action keeps the PendingIntents distinct.
+     */
+    fun focusAction(context: Context, action: String, state: FocusSurfaceState): PendingIntent = PendingIntent.getBroadcast(
+        context, action.hashCode(),
+        Intent(context, FocusActionReceiver::class.java)
+            .setAction(action)
+            .setData(Uri.Builder().scheme(SCHEME).authority("focus").appendPath(action.substringAfterLast('.')).build())
+            .putExtra(EXTRA_TASK_ID, state.taskId)
+            .putExtra(EXTRA_STEP_ID, state.stepId)
+            .putExtra(EXTRA_SESSION_ID, state.sessionId),
         FLAGS,
     )
 

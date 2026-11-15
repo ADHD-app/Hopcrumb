@@ -72,13 +72,70 @@ class HopcrumbNotifier(context: Context) {
     fun buildFocusOngoing(state: FocusSurfaceState, nowMs: Long): Notification {
         val endAt = state.endAtMs
         val running = !state.paused && endAt != null
+        val overtime = running && endAt!! <= nowMs
+        val title = if (state.showStepText) state.stepText.ifBlank { state.taskTitle } else context.getString(R.string.hc_focus_generic_title)
+        val text = when {
+            !running -> if (state.showStepText) {
+                context.getString(R.string.hc_notif_focus_paused, state.taskTitle)
+            } else {
+                context.getString(R.string.hc_focus_paused_generic)
+            }
+            overtime -> context.getString(R.string.hc_focus_overtime)
+            state.showStepText -> state.taskTitle
+            else -> null
+        }
+        val builder = focusBase(state, endAt, running, overtime)
+            .setContentTitle(title)
+            .setContentText(text)
+            // Setting on: the system's "hide sensitive content" still swaps in the generic public version. Setting
+            // off: the notification itself carries no step or task text, so it may show as is.
+            .setVisibility(if (state.showStepText) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC)
+            .setPublicVersion(
+                focusBase(state, endAt, running, overtime)
+                    .setContentTitle(context.getString(R.string.hc_focus_generic_title))
+                    .build(),
+            )
+            .setDeleteIntent(NotificationIntents.focusAction(context, NotificationIntents.ACTION_FOCUS_DISMISSED, state))
+        if (state.stepCount > 0) {
+            builder.setProgress(state.stepCount, state.stepsDone, false)
+                .setStyle(
+                    NotificationCompat.ProgressStyle()
+                        .setStyledByProgress(false)
+                        .setProgressSegments(
+                            List(state.stepCount) { i ->
+                                NotificationCompat.ProgressStyle.Segment(1).setColor(if (i < state.stepsDone) BRAND_CORAL else BRAND_PEACH)
+                            },
+                        )
+                        .setProgressTrackerIcon(IconCompat.createWithResource(context, R.drawable.hc_ic_notification))
+                        .setProgress(state.stepsDone),
+                )
+        }
+        // At most three actions (plan §4.1): running Done · +5 min · Pause; paused Resume · Done; overtime Done · +5 min.
+        fun action(label: Int, action: String) =
+            builder.addAction(0, context.getString(label), NotificationIntents.focusAction(context, action, state))
+        when {
+            !running -> {
+                action(R.string.hc_notif_action_resume, NotificationIntents.ACTION_FOCUS_RESUME)
+                action(R.string.hc_focus_action_done, NotificationIntents.ACTION_FOCUS_DONE)
+            }
+            overtime -> {
+                action(R.string.hc_focus_action_done, NotificationIntents.ACTION_FOCUS_DONE)
+                action(R.string.hc_focus_action_plus5, NotificationIntents.ACTION_FOCUS_PLUS_FIVE)
+            }
+            else -> {
+                action(R.string.hc_focus_action_done, NotificationIntents.ACTION_FOCUS_DONE)
+                action(R.string.hc_focus_action_plus5, NotificationIntents.ACTION_FOCUS_PLUS_FIVE)
+                action(R.string.hc_notif_action_pause, NotificationIntents.ACTION_FOCUS_PAUSE)
+            }
+        }
+        return builder.build()
+    }
+
+    /** What both the full and the public (lock-screen) versions share: channel, clock, step count and the tap target. */
+    private fun focusBase(state: FocusSurfaceState, endAt: Long?, running: Boolean, overtime: Boolean): NotificationCompat.Builder {
         val builder = NotificationCompat.Builder(context, HopcrumbChannels.FOCUS_TIMER)
             .setSmallIcon(R.drawable.hc_ic_notification)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
-            .setContentTitle(state.stepText.ifBlank { state.taskTitle })
-            .setContentText(
-                if (running) state.taskTitle else context.getString(R.string.hc_notif_focus_paused, state.taskTitle),
-            )
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)
@@ -87,12 +144,13 @@ class HopcrumbNotifier(context: Context) {
             builder.setSubText(context.getString(R.string.hc_notif_focus_step, state.stepIndex + 1, state.stepCount))
         }
         if (running) {
-            builder.setWhen(endAt).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(endAt > nowMs)
+            // Counts down to the end; after it, the same clock counts up (AC-F6-6), in the same colours.
+            builder.setWhen(endAt!!).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(!overtime)
         } else {
             builder.setShowWhen(false)
         }
         if (manager.canPostPromotedNotifications()) builder.setRequestPromotedOngoing(true)
-        return builder.build()
+        return builder
     }
 
     fun postFocusOngoing(state: FocusSurfaceState, nowMs: Long) {
@@ -238,3 +296,6 @@ private const val PROGRESS_MAX = 100
 
 /** Brand Coral (`HopcrumbPalette.Coral`), the accent of the notification and its progress bar. */
 private const val BRAND_CORAL = 0xFFFF7A50.toInt()
+
+/** Brand Peach: the Focus step track's steps still to do. */
+private const val BRAND_PEACH = 0xFFFFB08A.toInt()

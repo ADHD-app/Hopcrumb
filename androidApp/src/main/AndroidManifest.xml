@@ -46,6 +46,11 @@
             android:name="app.hopcrumb.platform.notifications.NotificationActionReceiver"
             android:exported="false" />
 
+        <!-- Focus timer lock-screen actions: Done, +5 min, Pause, Resume, and its delete intent. -->
+        <receiver
+            android:name="app.hopcrumb.platform.notifications.FocusActionReceiver"
+            android:exported="false" />
+
         <!-- Helper download notification actions: Pause, Resume, Cancel. -->
         <receiver
             android:name="app.hopcrumb.platform.notifications.ModelDownloadActionReceiver"
