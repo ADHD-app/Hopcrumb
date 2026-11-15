@@ -14,7 +14,15 @@ import app.hopcrumb.platform.R
  */
 object HopcrumbChannels {
     const val NUDGES = "nudges"
-    const val FOCUS_TIMER = "focus_timer"
+    /**
+     * Default importance, still without sound or vibration: a low-importance (silent) channel is filtered off the lock
+     * screen by Pixel's default "hide silent notifications", which would hide the Live Update exactly where it is
+     * meant to show (docs/plans/FOCUS_LOCK_SCREEN.md §9, Pixel 6a 2026-11-15). Replaces [LEGACY_FOCUS_TIMER].
+     */
+    const val FOCUS_TIMER = "focus_live"
+
+    /** The v1.0 low-importance focus channel; deleted at start (a channel's importance cannot be raised in place). */
+    const val LEGACY_FOCUS_TIMER = "focus_timer"
     const val TIMER_FINISHED = "timer_finished"
     const val DOWNLOADS = "downloads"
 
@@ -35,8 +43,8 @@ object HopcrumbChannels {
                 .setName(res.getString(R.string.hc_channel_nudges))
                 .setDescription(res.getString(R.string.hc_channel_nudges_desc))
                 .build(),
-            // Low and silent, never IMPORTANCE_MIN (Live Updates forbid it).
-            NotificationChannelCompat.Builder(FOCUS_TIMER, NotificationManagerCompat.IMPORTANCE_LOW)
+            // Default importance but silent (no sound, no vibration, never heads-up); never IMPORTANCE_MIN (Live Updates forbid it).
+            NotificationChannelCompat.Builder(FOCUS_TIMER, NotificationManagerCompat.IMPORTANCE_DEFAULT)
                 .setName(res.getString(R.string.hc_channel_focus_timer))
                 .setDescription(res.getString(R.string.hc_channel_focus_timer_desc))
                 .setSound(null, null)
@@ -65,5 +73,6 @@ object HopcrumbChannels {
                 .build(),
         )
         manager.createNotificationChannelsCompat(channels)
+        manager.deleteNotificationChannel(LEGACY_FOCUS_TIMER)
     }
 }

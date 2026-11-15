@@ -23,18 +23,19 @@ class NotificationChannelsTest {
         HopcrumbChannels.ensure(context)
         HopcrumbChannels.ensure(context) // idempotent
         val channels = manager.notificationChannels.associateBy { it.id }
-        assertEquals(setOf("nudges", "focus_timer", "timer_finished", "downloads"), channels.keys)
+        assertEquals(setOf("nudges", "focus_live", "timer_finished", "downloads"), channels.keys)
         assertEquals("Nudges", channels.getValue("nudges").name)
-        assertEquals("Focus timer", channels.getValue("focus_timer").name)
+        assertEquals("Focus timer", channels.getValue("focus_live").name)
         assertEquals("Timer finished", channels.getValue("timer_finished").name)
         assertEquals("Downloads", channels.getValue("downloads").name)
     }
 
     @Test
-    fun focusTimerIsLowAndSilentAndTimerFinishedChimes() {
+    fun focusTimerIsDefaultButSilent_soTheLockScreenShowsIt_andTimerFinishedChimes() {
         HopcrumbChannels.ensure(context)
         val focus = manager.getNotificationChannel(HopcrumbChannels.FOCUS_TIMER)
-        assertEquals(NotificationManager.IMPORTANCE_LOW, focus.importance) // never MIN (Live Updates)
+        // Default (not low): Pixel hides "silent" channels on the lock screen. Never MIN (Live Updates).
+        assertEquals(NotificationManager.IMPORTANCE_DEFAULT, focus.importance)
         assertNull(focus.sound)
         assertEquals(false, focus.shouldVibrate())
 
@@ -47,5 +48,12 @@ class NotificationChannelsTest {
         assertEquals(NotificationManager.IMPORTANCE_LOW, downloads.importance)
         assertNull(downloads.sound)
         assertEquals(false, downloads.shouldVibrate())
+    }
+
+    @Test
+    fun theOldLowFocusChannelIsRemoved() {
+        manager.createNotificationChannel(android.app.NotificationChannel("focus_timer", "Focus timer", NotificationManager.IMPORTANCE_LOW))
+        HopcrumbChannels.ensure(context)
+        assertNull(manager.getNotificationChannel(HopcrumbChannels.LEGACY_FOCUS_TIMER))
     }
 }

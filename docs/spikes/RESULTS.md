@@ -403,3 +403,22 @@ v2) and AAB (`jarsigner`) with a throwaway key; `signingReport` shows `Config: n
 - Owner checked the lock screen: the card shows the bird, the step text, the task title and the moving timer.
 - Side fix: `BGTaskSchedulerPermittedIdentifiers` and `HopcrumbModelBaseURL` were only in `Info.plist`, so the next
   `xcodegen generate` would have dropped them; both now live in `project.yml` (with `NSSupportsLiveActivities`).
+
+## Focus timer on the lock screen, Pixel 6a pass (docs/plans/FOCUS_LOCK_SCREEN.md §9), 2026-11-15
+
+Debug build on the Pixel 6a (Android 17), task "call the dentist" (5 steps, 2-minute estimates).
+
+| Check | Result |
+|---|---|
+| Background with Focus running | `PROMOTED_ONGOING`, `ProgressStyle` with 5 segments and the bird tracker, "Step 1 of 5", countdown, actions Done · +5 min · Pause, public version "Focus timer" with no text |
+| **+5 min** from the shade | Applied (the step had just passed zero, so it restarted at 5:00 from now, as `FocusTimerEngine.addMinutes` defines for overtime) |
+| **Pause** | "Paused · call the dentist", clock hidden, actions Resume · Done, end alarm cancelled |
+| **Resume**, then **Done** | Alarm back; Done advanced to "Step 2 of 5" with a fresh countdown and the track at 1 |
+| Lock screen | **First run: not shown.** The `focus_timer` channel was IMPORTANCE_LOW, and the Pixel's default "hide silent notifications" filters it off the lock screen even when promoted. **Fix:** new channel `focus_live` at IMPORTANCE_DEFAULT, still without sound or vibration (posts stay `setSilent`), the old channel deleted at start. Second run: the lock screen shows "Focus timer · Step 2 of 5 · 01:41"; this phone hides sensitive content on the lock screen, so the generic public version shows (no step text), as intended |
+| Time runs out in the background | The notification counts up with "Time's up. No rush." and Done · +5 min. Exact alarms are not granted to the debug app on this phone, so the "Time's up" chime waits for the 10-minute window (existing v1 rule) |
+| Setting "Show the step on the lock screen" off | The notification itself is only "Focus timer" (no step or task text), `VISIBILITY_PUBLIC` |
+| **Done** on the last step from the shade | Steps 3, 4, 5, then the notification is gone; opening the app shows the Done moment |
+| Status-bar chip | Not verified: `screencap` on this phone does not include the status bar. Check by eye at the next device pass |
+| Dismissing the Live Update | Not tested on the device (covered by `FocusTimerSurfaceTest`) |
+
+The setting was turned back on afterwards. No global setting was changed.
