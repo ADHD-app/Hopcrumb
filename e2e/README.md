@@ -126,6 +126,13 @@ A failure prints the failing line, the expected and observed values and a trace 
 (`.e2e/results/<test>/trace.md`) with every step and the screen at failure, one node per line with its test id.
 `.e2e/` is output and is git-ignored.
 
+### The lock-screen test (Android only)
+
+`tests/focus-lock-screen.e2e.ts` checks the Focus Live Update from outside the app: it opens the notification shade
+with `adb shell cmd statusbar expand-notifications` and taps **+5 min** with `adb shell input tap`, because the engine
+refuses taps that leave the app under test. It needs `adb` on the PATH and touches nothing but the shade. iOS has no
+equivalent (the lock screen is out of reach); the Live Activity is checked by hand (`docs/spikes/RESULTS.md`).
+
 ### Locator notes
 
 - Compose exposes a tagged container and the text inside it as separate nodes, so a tagged button's label or a
