@@ -89,6 +89,44 @@ class IosSoundPlayer(private val foreground: AppForegroundState) : SoundPlayer {
     }
 }
 
+/**
+ * Room sound (docs/plans/FOCUS_COMPANION.md C8): `AVAudioPlayer` looping an AAC loop forever, with the `.ambient`
+ * session category, so it mixes with other audio and the silent switch mutes it (AC-V2-3-3). The caller stops it when
+ * Focus leaves the screen; iOS would also silence an ambient session in the background.
+ */
+@OptIn(ExperimentalForeignApi::class)
+class IosAmbientSoundPlayer : AmbientSoundPlayer {
+    private var player: AVAudioPlayer? = null
+    private var current: app.hopcrumb.core.domain.model.AmbientSound? = null
+
+    override fun play(sound: app.hopcrumb.core.domain.model.AmbientSound, volume: Float) = onMain {
+        if (current == sound && player != null) {
+            player?.setVolume(volume.coerceIn(0f, 1f))
+            return@onMain
+        }
+        player?.stop()
+        val session = AVAudioSession.sharedInstance()
+        session.setCategory(AVAudioSessionCategoryAmbient, error = null)
+        session.setActive(true, error = null)
+        val path = NSBundle.mainBundle.pathForResource(sound.file, ofType = "m4a") ?: return@onMain
+        player = AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(path), error = null).also {
+            it.setNumberOfLoops(-1)
+            it.setVolume(volume.coerceIn(0f, 1f))
+            it.prepareToPlay()
+            it.play()
+        }
+        current = sound
+    }
+
+    override fun setVolume(volume: Float) = onMain { player?.setVolume(volume.coerceIn(0f, 1f)) }
+
+    override fun stop() = onMain {
+        player?.stop()
+        player = null
+        current = null
+    }
+}
+
 class IosKeepScreenOn : KeepScreenOn {
     override fun set(enabled: Boolean) = onMain { UIApplication.sharedApplication.setIdleTimerDisabled(enabled) }
 }

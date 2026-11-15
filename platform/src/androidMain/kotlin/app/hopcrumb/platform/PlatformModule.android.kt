@@ -54,6 +54,7 @@ actual val platformModule: Module = module {
     single { CurrentActivityHolder(androidApplication()) }
     single<Haptics> { AndroidHaptics(androidContext()) }
     single<SoundPlayer> { AndroidSoundPlayer(androidContext(), get()) }
+    single<AmbientSoundPlayer> { AndroidAmbientSoundPlayer(androidContext()) }
     single<KeepScreenOn> { AndroidKeepScreenOn(get()) }
     single<FileExporter> { AndroidFileExporter(androidContext(), get()) }
     single<FileImporter> { AndroidFileImporter(androidContext(), get()) }

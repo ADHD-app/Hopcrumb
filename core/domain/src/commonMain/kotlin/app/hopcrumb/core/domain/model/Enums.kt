@@ -31,6 +31,14 @@ enum class PlatformAiStatus { UNKNOWN, UNSUPPORTED, NEEDS_SETUP, SETTING_UP, AVA
 enum class LocalModelStatus { NOT_ELIGIBLE, NOT_INSTALLED, QUEUED, DOWNLOADING, PAUSED, VERIFYING, INSTALLED, FAILED }
 enum class ModelFailure { NO_NETWORK, NO_SPACE, CHECKSUM_MISMATCH, LOAD_FAILED, UNKNOWN }
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
+
+/** Bundled CC0 room sounds (docs/plans/FOCUS_COMPANION.md C7); [file] is the resource name on both platforms. */
+enum class AmbientSound(val file: String) {
+    RAIN("hc_ambient_rain"),
+    CAFE("hc_ambient_cafe"),
+    BROWN_NOISE("hc_ambient_brown"),
+    LIBRARY("hc_ambient_library"),
+}
 enum class CelebrationLevel { FULL, SUBTLE, OFF }
 enum class TemplateOrigin { BUILT_IN_FREE, BUILT_IN_PLUS, USER }
 enum class AiAction { BREAKDOWN, MAKE_SMALLER, STUCK_NUDGE, SPLIT_DUMP }

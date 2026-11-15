@@ -119,7 +119,11 @@ class FocusViewModel(
     timing: ObserveTiming,
     /** Routine mode (docs/plans/ROUTINES.md R10); null: never auto-advance. */
     routines: app.hopcrumb.core.domain.port.RoutineRepository? = null,
+    /** Room sound (C7); null: no room sound in this build or test. */
+    private val ambient: app.hopcrumb.platform.AmbientSoundPlayer? = null,
 ) : ViewModel() {
+    /** Focus is on screen: room sound plays only then (foreground only, C7). */
+    private val visibleNow = MutableStateFlow(false)
     private val taskId = TaskId(key.taskId)
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
@@ -213,6 +217,16 @@ class FocusViewModel(
         viewModelScope.launch {
             data.map { it?.third?.timer?.running == true }.distinctUntilChanged().collect { updateKeepScreenOn() }
         }
+        ambient?.let { player ->
+            viewModelScope.launch {
+                combine(visibleNow, settingsState) { visible, s -> if (visible) s.ambientSound to s.ambientVolume else null }
+                    .distinctUntilChanged()
+                    .collect { pick ->
+                        val sound = pick?.first
+                        if (sound == null) player.stop() else player.play(sound, pick.second / 100f)
+                    }
+            }
+        }
     }
 
     private fun emptyState() = FocusUiState(
@@ -257,6 +271,10 @@ class FocusViewModel(
             },
             companion = if (s.companionDefault && current != null) companion(session, l, t, s, snapshot?.running == true) else null,
             autoAdvanceIn = l.autoAdvanceAt?.let { ((it - t + 999) / 1000).toInt().coerceIn(1, AUTO_ADVANCE_SEC) },
+            roomSound = s.ambientSound,
+            roomVolume = s.ambientVolume,
+            roomSoundOpen = l.roomSoundOpen,
+            roomSoundMuted = l.roomSoundOpen && l.roomSoundMuted,
         )
     }
 
@@ -290,6 +308,7 @@ class FocusViewModel(
     /** The Focus screen is visible: tick once a second and keep the screen on (AC-F6-13). */
     fun onStart() {
         visible = true
+        visibleNow.value = true
         ticker?.cancel()
         ticker = viewModelScope.launch {
             while (true) {
@@ -302,6 +321,8 @@ class FocusViewModel(
 
     fun onStop() {
         visible = false
+        visibleNow.value = false
+        ambient?.stop()
         ticker?.cancel()
         caps.keepScreenOn.set(false)
     }
@@ -441,6 +462,10 @@ class FocusViewModel(
                 finishTask(summary)
             }
             is CompanionEvent -> onCompanion(event)
+            RoomSoundEvent.Open -> local.update { it.copy(roomSoundOpen = true, roomSoundMuted = ambient?.mutedByPhone == true) }
+            RoomSoundEvent.Close -> local.update { it.copy(roomSoundOpen = false) }
+            is RoomSoundEvent.Select -> op { settings.update { it.copy(ambientSound = event.sound) } }
+            is RoomSoundEvent.Volume -> op { settings.update { it.copy(ambientVolume = event.percent.coerceIn(0, 100)) } }
             FocusEvent.CancelAutoAdvance -> Unit
             is FocusEvent.PermissionAllow -> op { permissionAllow(event.card) }
             is FocusEvent.PermissionDismiss -> op { permissionDismiss(event.card) }
@@ -617,6 +642,7 @@ class FocusViewModel(
      */
     override fun onCleared() {
         caps.keepScreenOn.set(false)
+        ambient?.stop()
         if (leaving) return
         appScope.scope.launch {
             val result = useCases.pauseFocus(taskId)
@@ -648,6 +674,8 @@ class FocusViewModel(
         val breakEndsAt: Long? = null,
         /** Routine mode: when the next step starts by itself (R10); null when not counting down. */
         val autoAdvanceAt: Long? = null,
+        val roomSoundOpen: Boolean = false,
+        val roomSoundMuted: Boolean = false,
     )
 
     private companion object {

@@ -41,7 +41,8 @@ import kotlin.random.Random
 
 /** Records UI capability calls. */
 class RecordingCapabilities :
-    Haptics, SoundPlayer, KeepScreenOn, FileExporter, FileImporter, ExternalActions, PermissionRequester, Clipboard {
+    Haptics, SoundPlayer, KeepScreenOn, FileExporter, FileImporter, ExternalActions, PermissionRequester, Clipboard,
+    app.hopcrumb.platform.AmbientSoundPlayer {
     val calls = mutableListOf<String>()
     var keepScreenOn = false
         private set
@@ -54,6 +55,9 @@ class RecordingCapabilities :
     override fun playTimerEnd() { calls += "sound:timerEnd" }
     override fun playCelebration() { calls += "sound:celebration" }
     override fun playCheckIn() { calls += "sound:checkIn" }
+    override fun play(sound: app.hopcrumb.core.domain.model.AmbientSound, volume: Float) { calls += "ambient:play:${sound.name}:${(volume * 100).toInt()}" }
+    override fun setVolume(volume: Float) { calls += "ambient:volume:${(volume * 100).toInt()}" }
+    override fun stop() { calls += "ambient:stop" }
     override fun set(enabled: Boolean) { keepScreenOn = enabled }
     override suspend fun export(sourcePath: String, suggestedName: String, mimeType: String): ExportOutcome {
         calls += "export:$suggestedName"
@@ -135,7 +139,7 @@ class ViewModelHarness(
                 makeStepSmaller, completeTask,
             ),
             caps = FocusCapabilities(timerSurface, foreground, caps, caps, caps, scheduler, caps, caps),
-            relay = relay, appScope = appScope, localTime = localTime, timing = observeTiming, routines = routines,
+            relay = relay, appScope = appScope, localTime = localTime, timing = observeTiming, routines = routines, ambient = caps,
         )
     }.let { it.recording(it.navigation) }
 

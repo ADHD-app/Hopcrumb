@@ -130,6 +130,10 @@ data class Settings(
     val checkInMinutes: Int = 10,
     /** "Companion sounds": a soft chime with a check-in. */
     val companionSounds: Boolean = false,
+    /** Room sound in Focus (docs/plans/FOCUS_COMPANION.md C7): null = off. Foreground only. */
+    val ambientSound: AmbientSound? = null,
+    /** Room sound volume, 0..100. */
+    val ambientVolume: Int = 50,
     val timerSound: Boolean = true,
     val haptics: Boolean = true,
     val celebration: CelebrationLevel = CelebrationLevel.FULL,

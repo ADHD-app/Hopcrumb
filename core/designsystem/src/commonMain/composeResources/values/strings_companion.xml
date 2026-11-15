@@ -47,4 +47,17 @@
     <string name="settings_checkin_off">Off</string>
     <string name="settings_companion_sounds">Companion sounds</string>
     <string name="settings_companion_sounds_sub">A soft chime with each check-in. Follows silent mode.</string>
+
+    <!-- Room sound in Focus (C7). Bundled CC0 loops; foreground only. -->
+    <string name="room_sound_menu">Room sound</string>
+    <string name="room_sound_title">Room sound</string>
+    <string name="room_sound_note">Plays only while Focus is open, and stays quiet in silent mode.</string>
+    <string name="room_sound_phone_quiet">Your phone is on silent or vibrate, so room sound stays quiet. Turn the sound on to hear it.</string>
+    <string name="room_sound_off">Off</string>
+    <string name="room_sound_rain">Rain</string>
+    <string name="room_sound_cafe">Café</string>
+    <string name="room_sound_brown">Brown noise</string>
+    <string name="room_sound_library">Quiet library</string>
+    <string name="room_sound_volume">Volume</string>
+    <string name="room_sound_done">Done</string>
 </resources>

@@ -17,12 +17,16 @@
 		56B0305B5D3847FC6B326502 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */; };
 		60942B5FFAD7079676D4EA31 /* StepSchemas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46C7DC05E009D9A76F3C6D1A /* StepSchemas.swift */; };
 		6573EDDBF924A88165C50A95 /* hopcrumb_celebration.caf in Resources */ = {isa = PBXBuildFile; fileRef = 42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */; };
+		6F07052BBB44CD777D31277C /* hc_ambient_library.m4a in Resources */ = {isa = PBXBuildFile; fileRef = F804BBD4B1243DF39B9EF5E0 /* hc_ambient_library.m4a */; };
 		87D58308B94BA7412453E0F5 /* FocusActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */; };
 		88711AC506826D5EFE16E02B /* CancelHandle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16151F960945DE6CAF7EBD7B /* CancelHandle.swift */; };
 		8AEDB59E73E973161EC041C0 /* FocusActionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62CF7D88515A8C109C3BB6DF /* FocusActionIntent.swift */; };
 		9118ACB747B9139107014EFF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 463B389BA2837A2566E1270A /* Assets.xcassets */; };
+		91B67118DF8E038B3CBD2A96 /* hc_ambient_rain.m4a in Resources */ = {isa = PBXBuildFile; fileRef = AD2E53C16A196C66A4D831C7 /* hc_ambient_rain.m4a */; };
 		93252BA3A35D5D8622F6D183 /* HopcrumbWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A39B002128B660A3283CDC36 /* LiveActivityBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35A23C18019DC63DC8C7845C /* LiveActivityBridge.swift */; };
+		A4EAAC2081E33B90F9CA99DC /* hc_ambient_cafe.m4a in Resources */ = {isa = PBXBuildFile; fileRef = 33107A1C691C25227ED9BFD9 /* hc_ambient_cafe.m4a */; };
+		AD1F78FF55534331F0975C1D /* hc_ambient_brown.m4a in Resources */ = {isa = PBXBuildFile; fileRef = C69E281E537B62245BDD70D0 /* hc_ambient_brown.m4a */; };
 		C5E62F953E6C8F81D7FE6F7E /* HopcrumbWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 572665871A26784D91085AEA /* HopcrumbWidgetsBundle.swift */; };
 		CD020E6280DFD594915B014F /* CaptureIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84CC9BBC30A642C267BD389 /* CaptureIntents.swift */; };
 		D6785C21FFC34673B107CB40 /* FoundationModelsBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6C0EE166C6117A7B532DE48 /* FoundationModelsBridge.swift */; };
@@ -59,6 +63,7 @@
 		10F08E65799FB8B361488184 /* hopcrumb_chime.caf */ = {isa = PBXFileReference; path = hopcrumb_chime.caf; sourceTree = "<group>"; };
 		16151F960945DE6CAF7EBD7B /* CancelHandle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CancelHandle.swift; sourceTree = "<group>"; };
 		2D416BD901E0D5FE6E00E0D5 /* FocusActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusActivityAttributes.swift; sourceTree = "<group>"; };
+		33107A1C691C25227ED9BFD9 /* hc_ambient_cafe.m4a */ = {isa = PBXFileReference; path = hc_ambient_cafe.m4a; sourceTree = "<group>"; };
 		35A23C18019DC63DC8C7845C /* LiveActivityBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityBridge.swift; sourceTree = "<group>"; };
 		3AE2BE6CABD11E2C24D911D0 /* BrainDumpControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrainDumpControl.swift; sourceTree = "<group>"; };
 		42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */ = {isa = PBXFileReference; path = hopcrumb_celebration.caf; sourceTree = "<group>"; };
@@ -73,13 +78,16 @@
 		91501FD4B3AF0C8496DC35D5 /* HopcrumbShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HopcrumbShortcuts.swift; sourceTree = "<group>"; };
 		9DF1FA7D9CB086199C4C12CC /* FocusLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusLiveActivity.swift; sourceTree = "<group>"; };
 		A6C0EE166C6117A7B532DE48 /* FoundationModelsBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FoundationModelsBridge.swift; sourceTree = "<group>"; };
+		AD2E53C16A196C66A4D831C7 /* hc_ambient_rain.m4a */ = {isa = PBXFileReference; path = hc_ambient_rain.m4a; sourceTree = "<group>"; };
 		C117AD187833E2513BD2F553 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		C69E281E537B62245BDD70D0 /* hc_ambient_brown.m4a */ = {isa = PBXFileReference; path = hc_ambient_brown.m4a; sourceTree = "<group>"; };
 		C6D2DD7FE2E0BF5DB2A96B4B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C84CC9BBC30A642C267BD389 /* CaptureIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaptureIntents.swift; sourceTree = "<group>"; };
 		CE8509E5A49E4A5CAAEB3ADB /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		E8AA21EEBAA7D10A58A14A26 /* HopcrumbWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = HopcrumbWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F543015C899423D4B01CEB2E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		"TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		F804BBD4B1243DF39B9EF5E0 /* hc_ambient_library.m4a */ = {isa = PBXFileReference; path = hc_ambient_library.m4a; sourceTree = "<group>"; };
+		"TEMP_DF054917-2661-4195-885A-C99A48101ABC" /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -133,6 +141,10 @@
 		8AC3FADF480787D36FB0A878 /* Sounds */ = {
 			isa = PBXGroup;
 			children = (
+				C69E281E537B62245BDD70D0 /* hc_ambient_brown.m4a */,
+				33107A1C691C25227ED9BFD9 /* hc_ambient_cafe.m4a */,
+				F804BBD4B1243DF39B9EF5E0 /* hc_ambient_library.m4a */,
+				AD2E53C16A196C66A4D831C7 /* hc_ambient_rain.m4a */,
 				42B1337AAC140B556A11F43C /* hopcrumb_celebration.caf */,
 				10F08E65799FB8B361488184 /* hopcrumb_chime.caf */,
 			);
@@ -168,10 +180,10 @@
 			path = HopcrumbWidgets;
 			sourceTree = "<group>";
 		};
-		"TEMP_285E3D29-F90A-447D-9555-6F58184D202D" /* iosApp */ = {
+		"TEMP_E9F6415F-0AB2-4B70-A658-74B67E09007D" /* iosApp */ = {
 			isa = PBXGroup;
 			children = (
-				"TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */,
+				"TEMP_DF054917-2661-4195-885A-C99A48101ABC" /* Config.xcconfig */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -264,6 +276,10 @@
 			files = (
 				22EA1CB33A17DCC6FC82406D /* Assets.xcassets in Resources */,
 				09FED4B446BD58DF150C455A /* PrivacyInfo.xcprivacy in Resources */,
+				AD1F78FF55534331F0975C1D /* hc_ambient_brown.m4a in Resources */,
+				A4EAAC2081E33B90F9CA99DC /* hc_ambient_cafe.m4a in Resources */,
+				6F07052BBB44CD777D31277C /* hc_ambient_library.m4a in Resources */,
+				91B67118DF8E038B3CBD2A96 /* hc_ambient_rain.m4a in Resources */,
 				6573EDDBF924A88165C50A95 /* hopcrumb_celebration.caf in Resources */,
 				560734B4787E8F9898FDDAD0 /* hopcrumb_chime.caf in Resources */,
 			);
@@ -367,7 +383,7 @@
 		};
 		11814011E7D6EC822BFBC66D /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_DF054917-2661-4195-885A-C99A48101ABC" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;
@@ -424,7 +440,7 @@
 		};
 		6C824A6EB4BAD43AE2A4BB29 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = "TEMP_EB2F13C3-E523-47B1-AE3F-EB5D5BFB44DE" /* Config.xcconfig */;
+			baseConfigurationReference = "TEMP_DF054917-2661-4195-885A-C99A48101ABC" /* Config.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_NONNULL = YES;

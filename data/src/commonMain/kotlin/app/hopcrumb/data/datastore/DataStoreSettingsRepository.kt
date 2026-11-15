@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import app.hopcrumb.core.domain.model.AmbientSound
 import app.hopcrumb.core.domain.model.Settings
 import app.hopcrumb.core.domain.port.SettingsRepository
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +44,8 @@ internal object SettingsKeys {
     val companionDefault = booleanPreferencesKey("companionDefault")
     val checkInMinutes = intPreferencesKey("checkInMinutes")
     val companionSounds = booleanPreferencesKey("companionSounds")
+    val ambientSound = stringPreferencesKey("ambientSound")
+    val ambientVolume = intPreferencesKey("ambientVolume")
     val timerSound = booleanPreferencesKey("timerSound")
     val haptics = booleanPreferencesKey("haptics")
     val celebration = stringPreferencesKey("celebration")
@@ -80,6 +83,8 @@ internal fun Preferences.toSettings(): Settings {
         companionDefault = this[k.companionDefault] ?: d.companionDefault,
         checkInMinutes = this[k.checkInMinutes] ?: d.checkInMinutes,
         companionSounds = this[k.companionSounds] ?: d.companionSounds,
+        ambientSound = this[k.ambientSound]?.let { name -> AmbientSound.entries.firstOrNull { it.name == name } },
+        ambientVolume = (this[k.ambientVolume] ?: d.ambientVolume).coerceIn(0, 100),
         timerSound = this[k.timerSound] ?: d.timerSound,
         haptics = this[k.haptics] ?: d.haptics,
         celebration = enumOr(this[k.celebration], d.celebration),
@@ -116,6 +121,8 @@ internal fun MutablePreferences.write(s: Settings) {
     this[k.companionDefault] = s.companionDefault
     this[k.checkInMinutes] = s.checkInMinutes
     this[k.companionSounds] = s.companionSounds
+    setOrRemove(k.ambientSound, s.ambientSound?.name)
+    this[k.ambientVolume] = s.ambientVolume
     this[k.timerSound] = s.timerSound
     this[k.haptics] = s.haptics
     this[k.celebration] = s.celebration.name

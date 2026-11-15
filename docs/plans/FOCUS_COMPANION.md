@@ -16,7 +16,8 @@ accounts, no network, no analytics, calm copy, never red, no guilt. **No new per
    with **Yes** · **Make it smaller** · **Break**. Break runs a 5-minute break and the bird naps (`sleepy`).
 4. **Finish together**: on Done the bird reacts (`celebrate`, ≤ 1.5 s, still with reduced motion) and says "We did 25
    minutes."; "End for now" gets "Good stopping point. I'll be here."
-5. **Ambient sound** (rain, café, brown noise, quiet library), foreground only. **Blocked on assets** (§6).
+5. **Room sound** (rain, café, brown noise, quiet library), foreground only: Focus overflow → "Room sound", with a
+   volume. Four CC0 loops (docs/licences/AMBIENT_SOUNDS.md); the owner chose free sounds on 2026-11-16.
 6. **Plus extras** (3 scenes, 4 sounds): later, after Plus exists in the build.
 
 ## 2. What already exists
@@ -43,6 +44,7 @@ accounts, no network, no analytics, calm copy, never red, no guilt. **No new per
 | C9 | The Focus "Work with me" toggle **is** the Settings default (one remembered value): switching it in Focus keeps it for next time and survives process death. | One switch, no hidden per-session state; people who turn it on usually want it again. |
 | C10 | "Finish together" lives where the user already lands: the Done moment shows "We did 25 minutes." (`done_companion_line`), and "End for now" turns T1's snackbar into "2 steps done. Good stopping point. I'll be here." (shown even with 0 steps). Focus never delays navigation to show a bubble. | Leaving Focus stays instant (AC-F6-10); the line still reaches the user. |
 | C11 | The check-in chime is `SoundPlayer.playCheckIn()` (the existing chime at half volume, through the same foreground / ringer / Do Not Disturb / silent-switch rules). The separate `AmbientSoundPlayer` port is built with the loops (step 5), not before. | Nothing ships that has no sound to play; the existing player already meets AC-V2-3-3. |
+| C12 | Room sound is its own remembered choice (not tied to "Work with me"): `Settings.ambientSound` / `ambientVolume`, picked in a Focus sheet that plays the choice at once. When Android's ringer is on silent or vibrate, or Do Not Disturb is on, it stays quiet (AC-V2-3-3) and the sheet says so, so a quiet loop is never a mystery. Loops are 60 s, cross-faded at the seam, normalised to −26 LUFS: Opus in OGG on Android (gapless `MediaPlayer` looping), AAC in M4A on iOS. | The owner chose free (CC0) sounds; one predictable loudness across the four. |
 | C8 | Sound focus rules: Android `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, paused on `ON_STOP` and when the ringer mode is not normal or DND is on; iOS `AVAudioSession` category `.ambient` (honours the silent switch), stopped on background. | AC-V2-3-3. |
 
 ## 4. Design

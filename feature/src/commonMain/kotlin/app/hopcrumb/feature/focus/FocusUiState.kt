@@ -48,6 +48,12 @@ data class FocusUiState(
     val companion: CompanionUi? = null,
     /** Routine mode with auto-advance on: seconds until the next step starts ("Next step in 3…"), else null (R10). */
     val autoAdvanceIn: Int? = null,
+    /** Room sound (C7): the chosen loop or null, its volume 0..100, and whether the picker is open. */
+    val roomSound: app.hopcrumb.core.domain.model.AmbientSound? = null,
+    val roomVolume: Int = 50,
+    val roomSoundOpen: Boolean = false,
+    /** The picker says "Your phone is on silent, so room sound stays quiet." */
+    val roomSoundMuted: Boolean = false,
 ) {
     val overtime: Boolean get() = remainingSeconds < 0
     val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()
@@ -148,6 +154,14 @@ sealed interface FocusEvent {
 
     data class PermissionAllow(val card: FocusPermissionCard) : FocusEvent
     data class PermissionDismiss(val card: FocusPermissionCard) : FocusEvent
+}
+
+/** Room sound picker (docs/plans/FOCUS_COMPANION.md C7). Choices are remembered in Settings. */
+sealed interface RoomSoundEvent : FocusEvent {
+    data object Open : RoomSoundEvent
+    data class Select(val sound: app.hopcrumb.core.domain.model.AmbientSound?) : RoomSoundEvent
+    data class Volume(val percent: Int) : RoomSoundEvent
+    data object Close : RoomSoundEvent
 }
 
 /** Focus companion actions (docs/plans/FOCUS_COMPANION.md §4.2). */

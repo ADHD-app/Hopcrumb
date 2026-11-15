@@ -241,3 +241,51 @@ class CompanionViewModelTest {
         assertEquals(25, done.uiState.value.minutesTaken)
     }
 }
+
+/** Room sound in Focus (docs/plans/FOCUS_COMPANION.md C7, AC-V2-3-3: foreground only). */
+@OptIn(ExperimentalCoroutinesApi::class)
+class RoomSoundViewModelTest {
+    @AfterTest
+    fun tearDown() = Dispatchers.resetMain()
+
+    private fun vmTest(block: suspend TestScope.(ViewModelHarness) -> Unit) = runTest {
+        Dispatchers.setMain(StandardTestDispatcher(testScheduler))
+        block(ViewModelHarness(CoroutineScope(backgroundScope.coroutineContext + UnconfinedTestDispatcher(testScheduler))))
+    }
+
+    @Test
+    fun aChosenSound_playsOnlyWhileFocusIsOnScreen() = vmTest { h ->
+        h.domain.settings.update { it.copy(ambientSound = app.hopcrumb.core.domain.model.AmbientSound.RAIN, ambientVolume = 40) }
+        h.domain.db.seed(Fixtures.task(), listOf(Fixtures.step(position = 0, estimateMin = 10)))
+        val focus = h.focus(Focus("t1"))
+        advanceUntilIdle()
+        assertTrue(h.caps.calls.none { it.startsWith("ambient:play") }, "not before the screen is visible")
+        focus.onStart()
+        runCurrent()
+        assertTrue("ambient:play:RAIN:40" in h.caps.calls)
+        focus.onStop()
+        runCurrent()
+        assertEquals("ambient:stop", h.caps.calls.last { it.startsWith("ambient") })
+    }
+
+    @Test
+    fun thePicker_switchesAndRemembersTheSound() = vmTest { h ->
+        h.domain.db.seed(Fixtures.task(), listOf(Fixtures.step(position = 0, estimateMin = 10)))
+        val focus = h.focus(Focus("t1"))
+        advanceUntilIdle()
+        focus.onStart()
+        runCurrent()
+        focus.onEvent(app.hopcrumb.feature.focus.RoomSoundEvent.Open)
+        focus.onEvent(app.hopcrumb.feature.focus.RoomSoundEvent.Select(app.hopcrumb.core.domain.model.AmbientSound.CAFE))
+        runCurrent()
+        runCurrent()
+        assertTrue(focus.uiState.value.roomSoundOpen)
+        assertEquals(app.hopcrumb.core.domain.model.AmbientSound.CAFE, h.domain.settings.current.ambientSound)
+        assertTrue(h.caps.calls.any { it.startsWith("ambient:play:CAFE") })
+        focus.onEvent(app.hopcrumb.feature.focus.RoomSoundEvent.Select(null))
+        runCurrent()
+        runCurrent()
+        assertEquals("ambient:stop", h.caps.calls.last { it.startsWith("ambient") })
+        focus.onStop()
+    }
+}

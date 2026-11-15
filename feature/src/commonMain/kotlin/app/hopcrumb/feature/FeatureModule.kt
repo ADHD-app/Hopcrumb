@@ -80,7 +80,7 @@ val featureModule: Module = module {
         FocusViewModel(
             key = p.get(), tasks = get(), sessions = get(), settings = get(), deviceState = get(), clock = get(),
             useCases = get(), caps = get(), relay = get(), appScope = get(), localTime = get(), timing = get(),
-            routines = get(),
+            routines = get(), ambient = getOrNull(),
         )
     }
     viewModel { p -> DoneMomentViewModel(p.get(), get(), get(), get(), get(), get(), get(), get(), timing = get()) }

@@ -59,6 +59,7 @@ actual val platformModule: Module = module {
 
     single<Haptics> { IosHaptics() }
     single<SoundPlayer> { IosSoundPlayer(get()) }
+    single<AmbientSoundPlayer> { IosAmbientSoundPlayer() }
     single<KeepScreenOn> { IosKeepScreenOn() }
     single<FileExporter> { IosFileExporter() }
     single<FileImporter> { IosFileImporter() }

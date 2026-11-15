@@ -520,6 +520,12 @@ object LicenceCatalog {
         "DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN " +
         "CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
 
+    private fun cc0(work: String, source: String) = "$work\n\nSource: $source\n\nThe author dedicated this work to the " +
+        "public domain under Creative Commons CC0 1.0 Universal: no rights reserved; it may be copied, modified and " +
+        "distributed, even commercially, without asking permission. Full text: " +
+        "https://creativecommons.org/publicdomain/zero/1.0/legalcode. Hopcrumb trimmed it to a 60-second loop and " +
+        "evened its volume (docs/licences/AMBIENT_SOUNDS.md)."
+
     /** The file verbatim, minus its blank-line padding (it opens with "LICENSE TEXT" and four empty lines). */
     fun forDisplay(raw: String): String = raw.replace("\r\n", "\n").trim().replace(Regex("\n{3,}"), "\n\n")
 
@@ -540,5 +546,23 @@ object LicenceCatalog {
         LicenceEntry("llamatik", "Llamatik", "MIT License", mit("Copyright (c) 2025 Ferran Pons")),
         LicenceEntry("llama-cpp", "llama.cpp, ggml and whisper.cpp", "MIT License", mit("Copyright (c) 2023-2026 The ggml authors")),
         LicenceEntry("libomp", "LLVM OpenMP runtime (libomp)", "Apache License 2.0 with LLVM Exceptions", APACHE_2_LLVM),
+        // Room sounds (docs/plans/FOCUS_COMPANION.md C7).
+        LicenceEntry(
+            "sound-rain", "Room sound: Rain", "CC0 1.0",
+            cc0("\"Rain Falling On The Greenhouse\" by WhiteNoiseSleeper", "https://freesound.org/s/725603/"),
+        ),
+        LicenceEntry(
+            "sound-cafe", "Room sound: Café", "CC0 1.0",
+            cc0("\"140812_Vienna_CafeZentral_R.wav\" by blaukreuz", "https://freesound.org/s/252704/"),
+        ),
+        LicenceEntry(
+            "sound-library", "Room sound: Quiet library", "CC0 1.0",
+            cc0("\"Quiet library ambience\" by xkeril", "https://freesound.org/s/620683/"),
+        ),
+        LicenceEntry(
+            "sound-brown", "Room sound: Brown noise", "CC0 1.0",
+            "Generated for Hopcrumb (FFmpeg brown-noise source, filtered) and dedicated to the public domain under CC0 1.0. " +
+                "Full text: https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        ),
     )
 }

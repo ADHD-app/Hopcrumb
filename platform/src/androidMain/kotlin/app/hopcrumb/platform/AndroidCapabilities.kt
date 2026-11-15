@@ -110,6 +110,103 @@ class AndroidSoundPlayer(context: Context, private val foreground: AppForeground
     }
 }
 
+/**
+ * Room sound (docs/plans/FOCUS_COMPANION.md C8): `MediaPlayer` looping an OGG Opus loop (gapless), media usage, with
+ * transient audio focus that lets others duck us: another app's sound lowers it to 20 %, a call or music pauses it.
+ * Not started while the ringer is silent or vibrate, or Do Not Disturb filters sounds (AC-V2-3-3).
+ */
+class AndroidAmbientSoundPlayer(context: Context) : AmbientSoundPlayer {
+    private val context = context.applicationContext
+    private val audio: AudioManager? = context.getSystemService()
+    private val notifications: NotificationManager? = context.getSystemService()
+    private var player: android.media.MediaPlayer? = null
+    private var current: app.hopcrumb.core.domain.model.AmbientSound? = null
+    private var volume = 0.5f
+    private var ducked = false
+    private var focusRequest: android.media.AudioFocusRequest? = null
+    private val attributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_MEDIA)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> { ducked = true; applyVolume() }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> player?.takeIf { it.isPlaying }?.pause()
+            AudioManager.AUDIOFOCUS_LOSS -> stop()
+            AudioManager.AUDIOFOCUS_GAIN -> { ducked = false; applyVolume(); player?.takeIf { !it.isPlaying }?.start() }
+        }
+    }
+
+    @Synchronized
+    override fun play(sound: app.hopcrumb.core.domain.model.AmbientSound, volume: Float) {
+        this.volume = volume.coerceIn(0f, 1f)
+        if (current == sound && player != null) return applyVolume()
+        stop()
+        if (!soundAllowed()) return
+        // Direct R references, so resource shrinking keeps the files.
+        val resId = when (sound) {
+            app.hopcrumb.core.domain.model.AmbientSound.RAIN -> R.raw.hc_ambient_rain
+            app.hopcrumb.core.domain.model.AmbientSound.CAFE -> R.raw.hc_ambient_cafe
+            app.hopcrumb.core.domain.model.AmbientSound.BROWN_NOISE -> R.raw.hc_ambient_brown
+            app.hopcrumb.core.domain.model.AmbientSound.LIBRARY -> R.raw.hc_ambient_library
+        }
+        if (!requestFocus()) return
+        player = runCatching {
+            android.media.MediaPlayer.create(context, resId, attributes, audio?.generateAudioSessionId() ?: 0)
+        }.getOrNull()?.apply {
+            isLooping = true
+            start()
+        }
+        current = sound.takeIf { player != null }
+        applyVolume()
+    }
+
+    @Synchronized
+    override fun setVolume(volume: Float) {
+        this.volume = volume.coerceIn(0f, 1f)
+        applyVolume()
+    }
+
+    override val mutedByPhone: Boolean get() = !soundAllowed()
+
+    @Synchronized
+    override fun stop() {
+        player?.runCatching { stop(); release() }
+        player = null
+        current = null
+        ducked = false
+        focusRequest?.let { audio?.abandonAudioFocusRequest(it) }
+        focusRequest = null
+    }
+
+    private fun applyVolume() {
+        val v = if (ducked) volume * DUCKED else volume
+        player?.setVolume(v, v)
+    }
+
+    private fun requestFocus(): Boolean {
+        val am = audio ?: return true
+        val request = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(attributes)
+            .setOnAudioFocusChangeListener(focusListener)
+            .setWillPauseWhenDucked(false)
+            .build()
+        focusRequest = request
+        return am.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+    }
+
+    private fun soundAllowed(): Boolean {
+        if (audio != null && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return false
+        val filter = notifications?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
+        return filter == NotificationManager.INTERRUPTION_FILTER_ALL || filter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN
+    }
+
+    private companion object {
+        const val DUCKED = 0.2f
+    }
+}
+
 class AndroidKeepScreenOn(private val holder: CurrentActivityHolder) : KeepScreenOn {
     override fun set(enabled: Boolean) = holder.setKeepScreenOn(enabled)
 }
