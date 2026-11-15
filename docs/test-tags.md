@@ -128,10 +128,10 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
   `settings_time_set_button`, `settings_time_cancel_button`
 - S4: `settings_appearance_screen`, `settings_appearance_back_button`, `settings_theme_<system|light|dark>`,
   `settings_celebration_<full|subtle|off>`, `settings_timer_digits_switch`, `settings_auto_start_switch`,
-  `settings_keep_screen_on_switch`, `settings_detail_<fewer|regular|tinier>`,
+  `settings_keep_screen_on_switch`, `settings_lockscreen_step_switch`, `settings_detail_<fewer|regular|tinier>`,
   `settings_locked_<themes|timer_faces|celebrations>`
 - S5: `settings_data_screen`, `settings_data_back_button`, `settings_export_json_button` / `_status`,
-  `settings_export_markdown_button` / `_status`, `settings_storage`, `settings_numbers`,
+  `settings_export_markdown_button` / `_status`, `settings_import_button`, `settings_import_status`, `settings_storage`, `settings_numbers`,
   `settings_copy_summary_button`, `settings_summary_copied`, `settings_delete_all_button`,
   `settings_delete_confirm_1_button`, `settings_delete_confirm_2_button`, `settings_delete_cancel_button`
 - S6: `about_screen`, `about_back_button`, `about_privacy`, `about_disclaimer`, `about_crisis_button`,
