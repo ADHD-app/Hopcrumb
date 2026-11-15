@@ -17,7 +17,7 @@ Files: `platform/src/androidMain/res/raw/hc_ambient_*.ogg` (Opus 64 kb/s, gaples
 ## How the loops were made
 `scripts/make-ambient-loop.sh` from the Freesound "hq" previews (MP3), choosing the steadiest 64-second window (lowest
 spread of per-second loudness and no transient more than ~20 dB over the typical level): resample to 48 kHz stereo,
-high-pass (and a gentle compressor for café and library), normalise to −26 LUFS, then cross-fade the last 4 s into
+high-pass (and a gentle compressor for café and library), normalise to −20 LUFS, then cross-fade the last 4 s into
 the first 4 s so the loop has no seam.
 
 ```

@@ -274,7 +274,6 @@ class FocusViewModel(
             roomSound = s.ambientSound,
             roomVolume = s.ambientVolume,
             roomSoundOpen = l.roomSoundOpen,
-            roomSoundMuted = l.roomSoundOpen && l.roomSoundMuted,
         )
     }
 
@@ -462,7 +461,7 @@ class FocusViewModel(
                 finishTask(summary)
             }
             is CompanionEvent -> onCompanion(event)
-            RoomSoundEvent.Open -> local.update { it.copy(roomSoundOpen = true, roomSoundMuted = ambient?.mutedByPhone == true) }
+            RoomSoundEvent.Open -> local.update { it.copy(roomSoundOpen = true) }
             RoomSoundEvent.Close -> local.update { it.copy(roomSoundOpen = false) }
             is RoomSoundEvent.Select -> op { settings.update { it.copy(ambientSound = event.sound) } }
             is RoomSoundEvent.Volume -> op { settings.update { it.copy(ambientVolume = event.percent.coerceIn(0, 100)) } }
@@ -675,7 +674,6 @@ class FocusViewModel(
         /** Routine mode: when the next step starts by itself (R10); null when not counting down. */
         val autoAdvanceAt: Long? = null,
         val roomSoundOpen: Boolean = false,
-        val roomSoundMuted: Boolean = false,
     )
 
     private companion object {

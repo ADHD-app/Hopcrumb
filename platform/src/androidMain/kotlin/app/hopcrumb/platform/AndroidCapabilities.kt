@@ -111,14 +111,13 @@ class AndroidSoundPlayer(context: Context, private val foreground: AppForeground
 }
 
 /**
- * Room sound (docs/plans/FOCUS_COMPANION.md C8): `MediaPlayer` looping an OGG Opus loop (gapless), media usage, with
+ * Room sound (docs/plans/FOCUS_COMPANION.md C13): `MediaPlayer` looping an OGG Opus loop (gapless), media usage, with
  * transient audio focus that lets others duck us: another app's sound lowers it to 20 %, a call or music pauses it.
- * Not started while the ringer is silent or vibrate, or Do Not Disturb filters sounds (AC-V2-3-3).
+ * The user chose it like music, so it follows the media volume, not the ringer.
  */
 class AndroidAmbientSoundPlayer(context: Context) : AmbientSoundPlayer {
     private val context = context.applicationContext
     private val audio: AudioManager? = context.getSystemService()
-    private val notifications: NotificationManager? = context.getSystemService()
     private var player: android.media.MediaPlayer? = null
     private var current: app.hopcrumb.core.domain.model.AmbientSound? = null
     private var volume = 0.5f
@@ -143,7 +142,6 @@ class AndroidAmbientSoundPlayer(context: Context) : AmbientSoundPlayer {
         this.volume = volume.coerceIn(0f, 1f)
         if (current == sound && player != null) return applyVolume()
         stop()
-        if (!soundAllowed()) return
         // Direct R references, so resource shrinking keeps the files.
         val resId = when (sound) {
             app.hopcrumb.core.domain.model.AmbientSound.RAIN -> R.raw.hc_ambient_rain
@@ -168,7 +166,6 @@ class AndroidAmbientSoundPlayer(context: Context) : AmbientSoundPlayer {
         applyVolume()
     }
 
-    override val mutedByPhone: Boolean get() = !soundAllowed()
 
     @Synchronized
     override fun stop() {
@@ -196,11 +193,6 @@ class AndroidAmbientSoundPlayer(context: Context) : AmbientSoundPlayer {
         return am.requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
-    private fun soundAllowed(): Boolean {
-        if (audio != null && audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return false
-        val filter = notifications?.currentInterruptionFilter ?: NotificationManager.INTERRUPTION_FILTER_ALL
-        return filter == NotificationManager.INTERRUPTION_FILTER_ALL || filter == NotificationManager.INTERRUPTION_FILTER_UNKNOWN
-    }
 
     private companion object {
         const val DUCKED = 0.2f

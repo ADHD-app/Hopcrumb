@@ -26,16 +26,14 @@ interface SoundPlayer {
 
 /**
  * Room sound in Focus (docs/plans/FOCUS_COMPANION.md C7, C8): one bundled CC0 loop at a time, **foreground only**
- * (the caller stops it when Focus leaves the screen). Lowers itself for other audio, follows the silent switch (iOS)
- * and stays quiet with the ringer off or Do Not Disturb on (Android). [volume] is 0..1.
+ * (the caller stops it when Focus leaves the screen). Lowers itself for other audio (Android) or mixes with it (iOS);
+ * the user chose it like music, so it plays in silent mode and follows the media volume (C13). [volume] is 0..1.
  */
 interface AmbientSoundPlayer {
     fun play(sound: app.hopcrumb.core.domain.model.AmbientSound, volume: Float)
     fun setVolume(volume: Float)
     fun stop()
 
-    /** The phone keeps room sound quiet right now (Android: ringer on silent or vibrate, or Do Not Disturb). */
-    val mutedByPhone: Boolean get() = false
 }
 
 /** Keeps the screen on while Focus is visible (`Settings.keepScreenOnInFocus`). */

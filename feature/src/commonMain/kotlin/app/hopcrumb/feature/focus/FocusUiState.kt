@@ -52,8 +52,6 @@ data class FocusUiState(
     val roomSound: app.hopcrumb.core.domain.model.AmbientSound? = null,
     val roomVolume: Int = 50,
     val roomSoundOpen: Boolean = false,
-    /** The picker says "Your phone is on silent, so room sound stays quiet." */
-    val roomSoundMuted: Boolean = false,
 ) {
     val overtime: Boolean get() = remainingSeconds < 0
     val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()

@@ -133,7 +133,7 @@ data class Settings(
     /** Room sound in Focus (docs/plans/FOCUS_COMPANION.md C7): null = off. Foreground only. */
     val ambientSound: AmbientSound? = null,
     /** Room sound volume, 0..100. */
-    val ambientVolume: Int = 50,
+    val ambientVolume: Int = 70,
     val timerSound: Boolean = true,
     val haptics: Boolean = true,
     val celebration: CelebrationLevel = CelebrationLevel.FULL,

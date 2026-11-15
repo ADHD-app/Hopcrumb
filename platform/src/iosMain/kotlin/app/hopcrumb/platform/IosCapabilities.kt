@@ -8,6 +8,8 @@ import kotlinx.coroutines.withContext
 import platform.AVFAudio.AVAudioPlayer
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionCategoryAmbient
+import platform.AVFAudio.AVAudioSessionCategoryOptionMixWithOthers
+import platform.AVFAudio.AVAudioSessionCategoryPlayback
 import platform.AVFAudio.setActive
 import platform.Foundation.NSBundle
 import platform.Foundation.NSFileManager
@@ -90,9 +92,10 @@ class IosSoundPlayer(private val foreground: AppForegroundState) : SoundPlayer {
 }
 
 /**
- * Room sound (docs/plans/FOCUS_COMPANION.md C8): `AVAudioPlayer` looping an AAC loop forever, with the `.ambient`
- * session category, so it mixes with other audio and the silent switch mutes it (AC-V2-3-3). The caller stops it when
- * Focus leaves the screen; iOS would also silence an ambient session in the background.
+ * Room sound (docs/plans/FOCUS_COMPANION.md C13): `AVAudioPlayer` looping an AAC loop forever. The user chose it like
+ * music, so the session is `.playback` with `.mixWithOthers`: it plays with the silent switch on and mixes with other
+ * audio. No background audio mode, and the caller stops it when Focus leaves the screen. On stop the session goes back
+ * to `.ambient`, so chimes follow the silent switch again.
  */
 @OptIn(ExperimentalForeignApi::class)
 class IosAmbientSoundPlayer : AmbientSoundPlayer {
@@ -106,7 +109,7 @@ class IosAmbientSoundPlayer : AmbientSoundPlayer {
         }
         player?.stop()
         val session = AVAudioSession.sharedInstance()
-        session.setCategory(AVAudioSessionCategoryAmbient, error = null)
+        session.setCategory(AVAudioSessionCategoryPlayback, withOptions = AVAudioSessionCategoryOptionMixWithOthers, error = null)
         session.setActive(true, error = null)
         val path = NSBundle.mainBundle.pathForResource(sound.file, ofType = "m4a") ?: return@onMain
         player = AVAudioPlayer(contentsOfURL = NSURL.fileURLWithPath(path), error = null).also {
@@ -121,9 +124,11 @@ class IosAmbientSoundPlayer : AmbientSoundPlayer {
     override fun setVolume(volume: Float) = onMain { player?.setVolume(volume.coerceIn(0f, 1f)) }
 
     override fun stop() = onMain {
+        if (player == null) return@onMain
         player?.stop()
         player = null
         current = null
+        AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryAmbient, error = null)
     }
 }
 

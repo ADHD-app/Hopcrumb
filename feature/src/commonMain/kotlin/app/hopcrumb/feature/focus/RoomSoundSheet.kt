@@ -19,7 +19,6 @@ import app.hopcrumb.core.designsystem.resources.room_sound_cafe
 import app.hopcrumb.core.designsystem.resources.room_sound_done
 import app.hopcrumb.core.designsystem.resources.room_sound_library
 import app.hopcrumb.core.designsystem.resources.room_sound_note
-import app.hopcrumb.core.designsystem.resources.room_sound_phone_quiet
 import app.hopcrumb.core.designsystem.resources.room_sound_off
 import app.hopcrumb.core.designsystem.resources.room_sound_rain
 import app.hopcrumb.core.designsystem.resources.room_sound_title
@@ -42,12 +41,9 @@ internal fun AmbientSound?.label(): StringResource = when (this) {
  * brown_noise|library>`, `room_sound_volume`, `room_sound_done_button`.
  */
 @Composable
-internal fun RoomSoundSheet(sound: AmbientSound?, volume: Int, muted: Boolean, onEvent: (FocusEvent) -> Unit) {
+internal fun RoomSoundSheet(sound: AmbientSound?, volume: Int, onEvent: (FocusEvent) -> Unit) {
     SheetScaffold(tag = "room_sound_sheet", title = stringResource(Res.string.room_sound_title), onDismiss = { onEvent(RoomSoundEvent.Close) }) {
         Paragraph(stringResource(Res.string.room_sound_note), muted = true)
-        if (muted) {
-            Paragraph(stringResource(Res.string.room_sound_phone_quiet), modifier = Modifier.testTag("room_sound_phone_quiet"))
-        }
         ChoiceGroup {
             (listOf<AmbientSound?>(null) + AmbientSound.entries).forEach { option ->
                 ChoiceRow(

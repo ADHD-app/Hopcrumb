@@ -217,7 +217,7 @@ fun FocusScreen(state: FocusUiState, onEvent: (FocusEvent) -> Unit, modifier: Mo
     }
     state.editingText?.let { text -> EditStepDialog(text = text, onEvent = onEvent) }
     state.stuckSheet?.let { sheet -> StuckSheet(state = sheet, onEvent = onEvent) }
-    if (state.roomSoundOpen) RoomSoundSheet(state.roomSound, state.roomVolume, state.roomSoundMuted, onEvent)
+    if (state.roomSoundOpen) RoomSoundSheet(state.roomSound, state.roomVolume, onEvent)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
