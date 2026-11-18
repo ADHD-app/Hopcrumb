@@ -1,0 +1,420 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.8.2-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%...............90%..............100%
+
+Welcome to Gradle 9.8.2!
+
+Here are the highlights of this release:
+ - Java 27 support
+ - Maven mirror settings reuse
+ - Linked problem locations in build output
+
+For more details see https://docs.gradle.org/9.8.2/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :composeApp
+WARNING: The option setting 'android.usesSdkInManifest.disallowed=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.sdk.defaultTargetSdkToCompileSdkIfUnset=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.enableAppCompileTimeRClass=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.r8.optimizedResourceShrinking=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+WARNING: The option setting 'android.defaults.buildfeatures.resvalues=true' is deprecated.
+The current default is 'false'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Add android.sync.suppressAgpWarnings=UNSUPPORTED_PROJECT_OPTION_USE to the gradle.properties file to suppress this warning.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:20:28: 'fun Project.provideDelegate(any: Any?, property: KProperty<*>): PropertyDelegate' is deprecated. Use 'val property = project.property(name)' or 'val property = project.findProperty(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:21:20: 'val properties: (Mutable)Map<String, out Any?>' is deprecated. Deprecated in Java.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:22:20: 'val properties: (Mutable)Map<String, out Any?>' is deprecated. Deprecated in Java.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:23:20: 'val properties: (Mutable)Map<String, out Any?>' is deprecated. Deprecated in Java.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:75:28: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<CapturedType(out KotlinSourceSet)>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:75:28: 'val <T : Any, U : NamedDomainObjectCollection<out T>> U.getting: NamedDomainObjectCollectionDelegateProvider<out T>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:75:28: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:79:36: 'val preview: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:85:36: 'val runtime: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:86:36: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:87:36: 'val material: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:88:36: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:89:36: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:89:47: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:90:36: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:90:47: 'val uiToolingPreview: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:98:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:98:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:98:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:100:40: 'val runtime: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:101:40: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:102:40: 'val material: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:103:40: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:104:40: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:104:51: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:114:36: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:115:36: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:116:36: 'val material: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:117:36: 'val material3: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:118:36: 'val animation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:119:36: 'val materialIconsExtended: String' is deprecated. This artifact is pinned to version 1.7.3 and will not receive updates. Either use this version explicitly or migrate to Material Symbols (vector resources). See https://kotlinlang.org/docs/multiplatform/whats-new-compose-180.html.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:120:42: 'annotation class ExperimentalComposeLibrary : Annotation' is deprecated. Please specify dependency via version catalog.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:121:36: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:121:47: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:173:1: 'fun Project.android(configure: Action<BaseAppModuleExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.ApplicationExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:308:32: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:309:32: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:310:32: 'val material: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:311:32: 'val material3: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:312:32: 'val animation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:313:32: 'val materialIconsExtended: String' is deprecated. This artifact is pinned to version 1.7.3 and will not receive updates. Either use this version explicitly or migrate to Material Symbols (vector resources). See https://kotlinlang.org/docs/multiplatform/whats-new-compose-180.html.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:314:38: 'annotation class ExperimentalComposeLibrary : Annotation' is deprecated. Please specify dependency via version catalog.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:315:32: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:315:43: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:381:35: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:381:35: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:381:35: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:401:48: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:401:48: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/composeApp/build.gradle.kts:401:48: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.application'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.application' starting with Android Gradle Plugin 9.0.0.
+
+Please change the structure of the your project and move the usage of 'com.android.application' into a separate subproject. The new subproject should add a dependency on this KMP subproject.
+
+Read more: https://kotl.in/kmp-project-structure-migration
+Solution: Please change the structure of your project and move the usage of 'com.android.application' into a separate subproject.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+w: ⚠️ Deprecated Gradle Property 'kotlin.native.cacheKind.iosSimulatorArm64' Used
+The `kotlin.native.cacheKind.iosSimulatorArm64` deprecated property is used in your build.
+Solutions:
+ * It is unsupported, please stop using it.
+ * This property is deprecated. If you still need to disable the native cache, then use a new DSL. It was removed in 2.3.20, see https://kotl.in/disable-native-cache for details.
+
+w: ⚠️ Deprecated Gradle Property 'kotlin.mpp.androidSourceSetLayoutVersion' Used
+The `kotlin.mpp.androidSourceSetLayoutVersion` deprecated property is used in your build.
+Solutions:
+ * It is unsupported, please stop using it.
+ * Android Source Set Layout V2 is enabled by default and can't be changed. Leave your questions here https://youtrack.jetbrains.com/issue/KT-82265
+
+
+> Configure project :core
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:444:39: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:444:39: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:444:39: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:480:41: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:480:41: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:480:41: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:494:44: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:494:44: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:494:44: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:546:38: 'fun RegisteringDomainObjectDelegateProviderWithAction<out TaskContainer, Task>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<Task>>' is deprecated. Use 'val task = tasks.register(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:546:38: 'fun <T : Any, C : NamedDomainObjectContainer<T>> C.registering(action: T.() -> Unit): RegisteringDomainObjectDelegateProviderWithAction<out C, T>' is deprecated. Use 'val element = register(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:546:38: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:577:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:577:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:577:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:583:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:583:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:583:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:586:28: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<CapturedType(out KotlinSourceSet)>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:586:28: 'val <T : Any, U : NamedDomainObjectCollection<out T>> U.getting: NamedDomainObjectCollectionDelegateProvider<out T>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:586:28: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:587:24: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:587:24: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:587:24: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:590:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:590:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:590:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:607:40: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:607:40: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:607:40: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:649:36: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:649:36: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:649:36: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:671:46: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:671:46: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:671:46: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:726:42: 'fun srcDirs(vararg srcDirs: Any): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:751:25: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:751:25: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/core/build.gradle.kts:751:25: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+Cannot find 'cmake' in known locations. Falling back to bare command — ensure it is on PATH or set CMAKE_PATH in gradle.properties.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+Checking the license for package NDK (Side by side) 29.0.14206865 in /Volumes/external/AndroidStudioDownload/Library/Android/sdk/licenses
+License for package NDK (Side by side) 29.0.14206865 accepted.
+Preparing "Install NDK (Side by side) 29.0.14206865 v.29.0.14206865".
+"Install NDK (Side by side) 29.0.14206865 v.29.0.14206865" ready.
+Installing NDK (Side by side) 29.0.14206865 in /Volumes/external/AndroidStudioDownload/Library/Android/sdk/ndk/29.0.14206865
+"Install NDK (Side by side) 29.0.14206865 v.29.0.14206865" complete.
+"Install NDK (Side by side) 29.0.14206865 v.29.0.14206865" finished.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.library'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.library' starting with Android Gradle Plugin 9.0.0.
+Solution: Please use the 'com.android.kotlin.multiplatform.library' plugin instead of 'com.android.library'.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+w: ⚠️ Native task 'iosX64Test' is disabled
+Task 'iosX64Test' for target 'ios_x64' cannot run on the current host (macos-aarch64).
+Reason: architecture mismatch - target requires X64, current host is ARM64
+Solution: To suppress this warning, add 'kotlin.native.ignoreDisabledTargets=true' to gradle.properties.
+
+
+> Configure project :host
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.library'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.library' starting with Android Gradle Plugin 9.0.0.
+Solution: Please use the 'com.android.kotlin.multiplatform.library' plugin instead of 'com.android.library'.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+
+> Configure project :network
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:53:24: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:53:24: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:53:24: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:60:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:60:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:60:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:100:25: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:100:25: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/network/build.gradle.kts:100:25: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.library'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.library' starting with Android Gradle Plugin 9.0.0.
+Solution: Please use the 'com.android.kotlin.multiplatform.library' plugin instead of 'com.android.library'.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+
+> Configure project :sdk
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk/build.gradle.kts:72:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk/build.gradle.kts:72:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk/build.gradle.kts:72:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk/build.gradle.kts:111:25: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk/build.gradle.kts:111:25: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk/build.gradle.kts:111:25: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.library'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.library' starting with Android Gradle Plugin 9.0.0.
+Solution: Please use the 'com.android.kotlin.multiplatform.library' plugin instead of 'com.android.library'.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+
+> Configure project :sdk-agent
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk-agent/build.gradle.kts:62:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk-agent/build.gradle.kts:62:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/sdk-agent/build.gradle.kts:62:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.library'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.library' starting with Android Gradle Plugin 9.0.0.
+Solution: Please use the 'com.android.kotlin.multiplatform.library' plugin instead of 'com.android.library'.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+
+> Configure project :server-lib
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/server-lib/build.gradle.kts:46:25: 'fun <U : Task> RegisteringDomainObjectDelegateProviderWithTypeAndAction<out TaskContainer, U>.provideDelegate(receiver: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<TaskProvider<U>>' is deprecated. Use 'val task = tasks.register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/server-lib/build.gradle.kts:46:25: 'fun <T : Any, C : PolymorphicDomainObjectContainer<T>, U : T> C.registering(type: KClass<U>, action: U.() -> Unit): RegisteringDomainObjectDelegateProviderWithTypeAndAction<out C, U>' is deprecated. Use 'val element = register<Type>(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/server-lib/build.gradle.kts:46:25: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+
+> Configure project :shared
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:62:36: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:63:36: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:64:36: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:64:47: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:65:36: 'val material: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:66:36: 'val material3: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:67:36: 'val animation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:68:36: 'val materialIconsExtended: String' is deprecated. This artifact is pinned to version 1.7.3 and will not receive updates. Either use this version explicitly or migrate to Material Symbols (vector resources). See https://kotlinlang.org/docs/multiplatform/whats-new-compose-180.html.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:69:36: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:69:47: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:136:36: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:136:47: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:140:44: 'val common: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:154:27: 'fun provideDelegate(thisRef: Any?, property: KProperty<*>): ExistingDomainObjectDelegate<KotlinSourceSet>' is deprecated. Use 'val element = getByName(name)' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:154:27: 'fun <T : Any, U : NamedDomainObjectCollection<T>> U.getting(configuration: T.() -> Unit): NamedDomainObjectCollectionDelegateProvider<T>' is deprecated. Use 'val element = getByName(name) { }' instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:154:27: 'fun <T> ExistingDomainObjectDelegate<out T>.getValue(receiver: Any?, property: KProperty<*>): T' is deprecated. Use the named() API instead. See the Gradle 9.6 upgrading guide.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:156:40: 'val runtime: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:157:40: 'val foundation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:158:40: 'val material: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:159:40: 'val material3: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:160:40: 'val ui: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:161:40: 'val components: ComposePlugin.CommonComponentsDependencies' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:161:51: 'val resources: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:162:40: 'val animation: String' is deprecated. Specify dependency directly.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:163:40: 'val materialIconsExtended: String' is deprecated. This artifact is pinned to version 1.7.3 and will not receive updates. Either use this version explicitly or migrate to Material Symbols (vector resources). See https://kotlinlang.org/docs/multiplatform/whats-new-compose-180.html.
+w: file:///Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/shared/build.gradle.kts:220:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+WARNING: The property android.dependency.excludeLibraryComponentsFromConstraints improves project import performance for very large projects. It should be enabled to improve performance.
+To suppress this warning, add android.generateSyncIssueWhenLibraryConstraintsAreEnabled=false to gradle.properties
+Add android.sync.suppressAgpWarnings=LIBRARY_CONSTRAINTS_SHOULD_BE_DISABLED to the gradle.properties file to suppress this warning.
+w: ⚠️ The 'org.jetbrains.kotlin.multiplatform' plugin deprecated compatibility with Android Gradle plugin: 'com.android.library'
+The 'org.jetbrains.kotlin.multiplatform' plugin is not compatible with 'com.android.library' starting with Android Gradle Plugin 9.0.0.
+Solution: Please use the 'com.android.kotlin.multiplatform.library' plugin instead of 'com.android.library'.
+See https://kotl.in/gradle/agp-new-kmp for more details.
+
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+Add android.sync.suppressAgpWarnings=DEPRECATED_DSL to the gradle.properties file to suppress this warning.
+Configuration 'wasmJsNpmAggregated' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+
+> Task :core:androidReleaseSourcesJar
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preReleaseBuild UP-TO-DATE
+> Task :core:checkReleaseAarMetadata
+
+> Task :core:configureCMakeRelWithDebInfo[arm64-v8a]
+C/C++: CMAKE_BUILD_TYPE=RelWithDebInfo
+C/C++: CMake Warning at /Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/llama.cpp/vendor/cpp-httplib/CMakeLists.txt:154 (message):
+C/C++:   OpenSSL not found, HTTPS support disabled
+C/C++: -- Build static library
+C/C++: CMake Warning at /Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/stable-diffusion.cpp/cmake/ggml.cmake:28 (message):
+C/C++:   Using upstream GGML: INT8 tensorwise/convrot is disabled and FP8 weights
+C/C++:   are converted to F16 at load time.  Some operators may be unsupported and
+C/C++:   performance may be lower than with patched GGML.
+C/C++: Call Stack (most recent call first):
+C/C++:   /Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/stable-diffusion.cpp/CMakeLists.txt:355 (include)
+
+> Task :core:buildCMakeRelWithDebInfo[arm64-v8a]

@@ -110,6 +110,7 @@ import app.hopcrumb.core.designsystem.resources.focus_menu_end
 import app.hopcrumb.core.designsystem.resources.focus_menu_skip
 import app.hopcrumb.core.designsystem.resources.focus_overtime
 import app.hopcrumb.core.designsystem.resources.focus_pause
+import app.hopcrumb.core.designsystem.resources.focus_presence_menu
 import app.hopcrumb.core.designsystem.resources.focus_permission_dismiss
 import app.hopcrumb.core.designsystem.resources.focus_permission_exact
 import app.hopcrumb.core.designsystem.resources.focus_permission_exact_allow
@@ -166,6 +167,7 @@ fun FocusScreen(state: FocusUiState, onEvent: (FocusEvent) -> Unit, modifier: Mo
                         FocusOverflowMenu(
                             expanded = menuOpen,
                             companionOn = state.companion != null,
+                            presenceOn = state.presence != null,
                             roomSound = state.roomSound,
                             onDismiss = { menuOpen = false },
                             onEvent = onEvent,
@@ -218,6 +220,7 @@ fun FocusScreen(state: FocusUiState, onEvent: (FocusEvent) -> Unit, modifier: Mo
     state.editingText?.let { text -> EditStepDialog(text = text, onEvent = onEvent) }
     state.stuckSheet?.let { sheet -> StuckSheet(state = sheet, onEvent = onEvent) }
     if (state.roomSoundOpen) RoomSoundSheet(state.roomSound, state.roomVolume, onEvent)
+    state.presenceSheet?.let { PresenceSheet(it, onEvent) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -264,6 +267,7 @@ private fun StepContent(state: FocusUiState, onEvent: (FocusEvent) -> Unit) {
             ProgressDots(current = state.stepNumber - 1, total = state.stepCount)
         }
         state.companion?.let { CompanionPanel(it, onEvent) }
+        state.presence?.let { PresencePanel(it, onEvent) }
         FocusStepText(stepId = state.stepId, text = state.stepText)
         val halo = HopcrumbTheme.extendedColors.heroWash
         TimerRing(
@@ -403,6 +407,7 @@ private fun OnlySkippedContent(state: FocusUiState, onEvent: (FocusEvent) -> Uni
 private fun FocusOverflowMenu(
     expanded: Boolean,
     companionOn: Boolean,
+    presenceOn: Boolean,
     roomSound: app.hopcrumb.core.domain.model.AmbientSound?,
     onDismiss: () -> Unit,
     onEvent: (FocusEvent) -> Unit,
@@ -412,6 +417,20 @@ private fun FocusOverflowMenu(
             text = { Text(stringResource(Res.string.room_sound_menu) + " · " + stringResource(roomSound.label())) },
             onClick = { onDismiss(); onEvent(RoomSoundEvent.Open) },
             modifier = Modifier.testTag("focus_menu_room_sound"),
+        )
+        // Ambient co-presence: opt-in, local-only and simulated. A checkable item like the companion.
+        DropdownMenuItem(
+            text = { Text(stringResource(Res.string.focus_presence_menu)) },
+            onClick = { onDismiss(); onEvent(PresenceEvent.Open) },
+            trailingIcon = if (presenceOn) {
+                { Icon(HopcrumbIcons.Check, contentDescription = null) }
+            } else {
+                null
+            },
+            modifier = Modifier.testTag("focus_presence_button").semantics {
+                role = Role.Checkbox
+                toggleableState = ToggleableState(presenceOn)
+            },
         )
         // "Work with me" (docs/plans/FOCUS_COMPANION.md §1 item 1): a checkable item, remembered as the Settings default.
         val toggleLabel = stringResource(Res.string.companion_toggle)

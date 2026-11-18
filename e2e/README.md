@@ -16,6 +16,10 @@ Compose test tag (`docs/test-tags.md`): a resource id on Android, an accessibili
 | `tests/draft.e2e.ts` | Dump draft survives the app being killed; Home "Unfinished dump" restores it |
 | `tests/safety.e2e.ts` | A crisis phrase shows the support card (X1) with crisis resources; Continue carries on |
 | `tests/settings.e2e.ts` | Dark theme, Your data numbers, Delete all data (two confirms) → Welcome |
+| `tests/voice-dump.e2e.ts` | Dictate button/status/stop/transcript on D1, with graceful degradation when STT/mic is unavailable (`voice`) |
+| `tests/whatnow-brainweather.e2e.ts` | What now card (ideal/baseline/reason/refresh) and Brain Weather sheet (energy/mood/save/clear/pause-day) (`planning`) |
+| `tests/presence-tinystep.e2e.ts` | Co-presence focus room opt-in/intention/start/stop/salience and First Tiny Step in the Stuck sheet (`companion`) |
+| `tests/regression-core-loop.e2e.ts` | Compact guard: onboarding → dump → split → review → task → focus pause/resume/done → done moment (`regression`) |
 
 Every test starts from an app with no data (`freshStart` in `tests/support/app.ts`): `app.clearState()` on an Android
 phone or iOS simulator (`pm clear app.hopcrumb.debug`, a wiped app container), a reinstall on an iPhone.
@@ -141,3 +145,50 @@ equivalent (the lock screen is out of reach); the Live Activity is checked by ha
   (`getByRole('group' | 'button', name)`).
 - Popups (menus, dialogs) are separate windows on Android: they carry `exposeTestTagsInWindow()` so their tags
   show up as resource ids.
+
+## Research-driven v2 suites
+
+Four suites cover the five new features. They live in `tests/**/*.e2e.ts`, so the config glob picks them up with no
+config or package-script changes. Each suite declares its own tag in the test file:
+
+| Tag | File | Feature |
+| --- | --- | --- |
+| `voice` | `tests/voice-dump.e2e.ts` | Voice brain dump |
+| `planning` | `tests/whatnow-brainweather.e2e.ts` | "What now?" + Brain Weather |
+| `companion` | `tests/presence-tinystep.e2e.ts` | Co-presence focus room + First Tiny Step |
+| `regression` | `tests/regression-core-loop.e2e.ts` | End-to-end core-loop guard |
+
+Run one tag (or combine with existing tags such as `smoke` / `core-loop`):
+
+```bash
+npx e2e run --tag voice
+npx e2e run --tag planning
+npx e2e run --tag companion
+npx e2e run --tag regression
+```
+
+### Agreed test-tag contract for the new features
+
+These are the stable Compose test tags the feature agents add; the suites above locate elements only by these tags
+(or by the existing tags they extend). Any rename must be coordinated with these suites.
+
+- **Voice brain dump (D1):** `voice_dump_button`, `voice_dump_status`, `voice_dump_stop_button`, `voice_dump_transcript`.
+  Tapping Dictate shows a recording status; stopping inserts the transcript into the existing `dump_text_field`.
+- **"What now?" (H1):** `home_whatnow_card`, `home_whatnow_ideal`, `home_whatnow_baseline`, `home_whatnow_reason`,
+  `home_whatnow_refresh`.
+- **Brain Weather (H1):** `home_brainweather_button`, `brainweather_sheet`, `brainweather_energy_low`,
+  `brainweather_energy_medium`, `brainweather_energy_high`, `brainweather_mood_hazy`, `brainweather_mood_okay`,
+  `brainweather_mood_bright`, `brainweather_save`, `brainweather_clear`, `brainweather_pause_day`.
+- **Co-presence focus room:** `focus_presence_button`, `focus_presence_sheet`, `focus_presence_intention_field`,
+  `focus_presence_start`, `focus_presence_stop`, `focus_presence_salience_quiet`, `focus_presence_salience_gentle`,
+  `focus_presence_salience_noticeable`, `focus_presence_panel`.
+- **First Tiny Step (Stuck sheet):** `stuck_tiny_step_text`, `stuck_starter_button`, `stuck_starter_timer`. Existing
+  stuck tags (`stuck_sheet`, `stuck_nudge_text`, `stuck_make_smaller_button`, `stuck_two_minutes_button`,
+  `stuck_skip_button`, `stuck_sheet_close_button`) must keep working.
+
+### Hardware / permission resilience
+
+E2E cannot grant real microphone access or drive on-device speech-to-text, and simulators/emulators have no mic. The
+`voice` suite never asserts actual transcription: it checks the button/status/stop flow and asserts that the app
+*degrades gracefully* (the dump screen and `dump_text_field` stay usable) when STT is unavailable. Device execution
+of all four suites is pending orchestrator integration.

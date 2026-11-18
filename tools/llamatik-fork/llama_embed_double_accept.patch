@@ -1,0 +1,50 @@
+--- a/core/src/commonMain/cpp/llama_embed.cpp
++++ b/core/src/commonMain/cpp/llama_embed.cpp
+@@ -700,7 +700,6 @@
+                     std::strcmp(piece, "<turn|>") == 0 || std::strcmp(piece, "<|turn>") == 0) break;
+         }
+ 
+-        llama_sampler_accept(sampler, tok);
+         out.push_back(tok);
+         session_append_generated_token(tok);
+ 
+@@ -784,7 +783,6 @@
+         if (g_cancel_requested.load(std::memory_order_relaxed)) break;
+         llama_token tok = llama_sampler_sample(sampler, gen_ctx, -1);
+         if (tok < 0 || llama_vocab_is_eog(v, tok)) break;
+-        llama_sampler_accept(sampler, tok);
+         out.push_back(tok);
+         session_append_generated_token(tok);
+         if (cur_pos >= n_ctx) break;
+@@ -935,7 +933,6 @@
+ 
+         llama_token tok = llama_sampler_sample(sampler, gen_ctx, -1);
+         if (tok < 0 || llama_vocab_is_eog(v, tok) || tok == llama_vocab_eot(v)) break;
+-        llama_sampler_accept(sampler, tok);
+ 
+         if (!emit_tok(tok)) break;
+         ++tokens_generated;
+@@ -1139,7 +1136,6 @@
+         if (g_cancel_requested.load(std::memory_order_relaxed)) break;
+         llama_token tok = llama_sampler_sample(sampler, gen_ctx, -1);
+         if (tok < 0 || llama_vocab_is_eog(v, tok)) break;
+-        llama_sampler_accept(sampler, tok);
+         session_append_generated_token(tok);
+         if (cur_pos >= n_ctx) break;
+         llama_batch step = llama_batch_init(1, 0, 1);
+@@ -1294,7 +1290,6 @@
+                     std::strcmp(sp, "<turn|>") == 0 || std::strcmp(sp, "<|turn>") == 0) break;
+         }
+ 
+-        llama_sampler_accept(sampler, tok);
+         out.push_back(tok);
+         session_append_generated_token(tok);
+         if (cur_pos >= n_ctx) break;
+@@ -1447,7 +1442,6 @@
+ 
+         llama_token tok = llama_sampler_sample(sampler, gen_ctx, -1);
+         if (tok < 0 || llama_vocab_is_eog(v, tok) || tok == llama_vocab_eot(v)) break;
+-        llama_sampler_accept(sampler, tok);
+ 
+         if (!emit_tok(tok)) break;
+         ++tokens_generated;

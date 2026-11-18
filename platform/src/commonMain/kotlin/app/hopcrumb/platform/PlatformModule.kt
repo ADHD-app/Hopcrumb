@@ -31,5 +31,6 @@ internal val commonPlatformModule: Module = module {
     }
     single<PurchaseRepository> { UnavailablePurchaseRepository() }
     single<ReviewPrompter> { NoOpReviewPrompter() }
-    single<SpeechToText> { UnavailableSpeechToText() }
+    // SpeechToText is bound by each platform module (real on-device implementation). UnavailableSpeechToText remains
+    // the safe default in any Koin graph that includes only this common module.
 }

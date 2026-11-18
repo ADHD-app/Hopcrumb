@@ -1,6 +1,7 @@
 package app.hopcrumb.platform
 
 import app.hopcrumb.bridge.NativeLiveActivityBridge
+import app.hopcrumb.platform.voice.IosSpeechToText
 import app.hopcrumb.core.domain.port.AppForegroundState
 import app.hopcrumb.core.domain.port.AppPaths
 import app.hopcrumb.core.domain.port.DeviceInfo
@@ -66,4 +67,7 @@ actual val platformModule: Module = module {
     single<ExternalActions> { IosExternalActions() }
     single<PermissionRequester> { IosPermissionRequester(get(), get()) }
     single<Clipboard> { IosClipboard() }
+
+    // SFSpeechRecognizer with requiresOnDeviceRecognition = true; no network, no Swift bridge needed.
+    single<SpeechToText> { IosSpeechToText() }
 }

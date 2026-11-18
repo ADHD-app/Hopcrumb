@@ -14,6 +14,18 @@ enum class DumpMicMessage {
     SPEECH_ERROR,
 }
 
+/** Why on-device dictation could not produce text. Shown as a calm inline notice; the draft is never lost. */
+enum class VoiceDumpError {
+    /** No local engine (Android without on-device recognition, or iOS without on-device support). */
+    UNAVAILABLE,
+    /** Microphone / speech authorization denied. */
+    PERMISSION_DENIED,
+    /** Recognizer failed mid-session. */
+    FAILED,
+    /** The user stopped before anything was heard. */
+    EMPTY,
+}
+
 /** D1 Brain dump (F2). The draft is saved by the ViewModel within 500 ms of each change (AC-F2-3). */
 @Immutable
 data class BrainDumpUiState(
@@ -25,6 +37,14 @@ data class BrainDumpUiState(
     /** Recognition is running (AC-F2-8: tap again to stop). */
     val listening: Boolean = false,
     val micMessage: DumpMicMessage? = null,
+    /** True when the platform has an on-device engine; gates the "Dictate" button. */
+    val voiceAvailable: Boolean = false,
+    /** A dictation session is recording (drives the calm recording state). */
+    val isRecording: Boolean = false,
+    /** Live partial transcript while recording; cleared when the session ends. */
+    val voiceTranscript: String = "",
+    /** Last dictation failure, if any. */
+    val voiceError: VoiceDumpError? = null,
     /** "Try an example" chip (AC-F1-7); hidden once there is text. */
     val showTryExample: Boolean = true,
     /** Waiting for the split after "Sort it out": skeleton + "Sorting your dump…" + Cancel. */
@@ -62,8 +82,17 @@ sealed interface BrainDumpEvent {
     /** The user read the permission reason line and continues to the system prompt. */
     data object MicReasonContinue : BrainDumpEvent
 
-    /** Dismiss the current mic message. */
+    /** Dismiss the current mic message (also clears a dictation error). */
     data object DismissMicMessage : BrainDumpEvent
+
+    /** Dictate: start an on-device recognition session. */
+    data object StartVoice : BrainDumpEvent
+
+    /** Dictate: finish the session and insert the final transcript into [BrainDumpUiState.text]. */
+    data object StopVoice : BrainDumpEvent
+
+    /** Dictate: throw the current session away without inserting anything. */
+    data object CancelVoice : BrainDumpEvent
 
     /** Cancel while sorting (the rule-splitter result is shown, F3 states). */
     data object CancelSorting : BrainDumpEvent

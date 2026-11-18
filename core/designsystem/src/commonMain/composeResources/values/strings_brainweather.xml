@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Research-driven v2: "What now?" shortlist + Brain Weather check-in.
+  Calm, shame-free language. No numbers that shame, no red badges, no streaks.
+  Mood/energy is sensitive and local-only: the copy says so, plainly.
+-->
+<resources>
+    <!-- What now card -->
+    <string name="whatnow_title">What now?</string>
+    <string name="whatnow_subtitle">A short list, not a wall of tasks.</string>
+    <string name="whatnow_refresh">Refresh</string>
+    <string name="whatnow_refresh_cd">Refresh the suggestion</string>
+    <string name="whatnow_ideal_header">A good place to start</string>
+    <string name="whatnow_baseline_header">A small day still counts</string>
+    <string name="whatnow_baseline_body">If you only do one thing, this is enough.</string>
+    <string name="whatnow_item_cd">Open %1$s</string>
+    <string name="whatnow_reason_prefix">Why: </string>
+    <string name="whatnow_reason_empty">Add a task and I will suggest where to start.</string>
+    <string name="whatnow_reason_next_step_ready">It already has a next step waiting.</string>
+    <string name="whatnow_reason_gentle_due">There is a gentle reminder on it.</string>
+    <string name="whatnow_reason_short_and_easy">It is one of the smaller ones.</string>
+    <string name="whatnow_reason_recent_and_ready">You touched it recently, so it is still warm.</string>
+    <string name="whatnow_reason_few_options">There are only a few things waiting.</string>
+    <string name="whatnow_reason_low_energy_baseline">Keeping it small today. That is plenty.</string>
+    <string name="whatnow_pause_day_note">Or take a pause day. Nothing is expected of you.</string>
+
+    <!-- Brain Weather entry point (one tap, metaphor only) -->
+    <string name="brainweather_button_idle">How is your energy?</string>
+    <string name="brainweather_button_hazy">A hazy kind of day</string>
+    <string name="brainweather_button_okay">An okay kind of day</string>
+    <string name="brainweather_button_bright">A bright kind of day</string>
+    <string name="brainweather_button_cd">Set your brain weather</string>
+
+    <!-- Brain Weather sheet -->
+    <string name="brainweather_sheet_title">How are you doing?</string>
+    <string name="brainweather_sheet_body">No right answer. This stays on this phone, and you can forget it whenever you like.</string>
+    <string name="brainweather_optin_title">Keep a weather check-in</string>
+    <string name="brainweather_optin_body">Off by default. Your check-in is sensitive, never leaves this phone, and can be deleted any time.</string>
+    <string name="brainweather_energy_header">Energy</string>
+    <string name="brainweather_energy_low">Low</string>
+    <string name="brainweather_energy_medium">Medium</string>
+    <string name="brainweather_energy_high">High</string>
+    <string name="brainweather_mood_header">Mood</string>
+    <string name="brainweather_mood_hazy">Hazy</string>
+    <string name="brainweather_mood_okay">Okay</string>
+    <string name="brainweather_mood_bright">Bright</string>
+    <string name="brainweather_save">Save</string>
+    <string name="brainweather_clear">Forget this</string>
+    <string name="brainweather_pause_day">Take a guilt-free pause day</string>
+    <string name="brainweather_pause_day_note">Pause day is on. Nothing is expected of you today, and nothing will be held against you.</string>
+</resources>

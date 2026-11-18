@@ -42,13 +42,16 @@ describe('split and review', { tags: ['core-loop'] }, () => {
 
     // H1: three new tasks without steps sit under "To break down".
     await expect(screen.getByTestId('home_screen')).toBeVisible({ timeout: STEP_TIMEOUT });
+    // The new "What now?" and Brain Weather cards sit above the task list; scroll the rows into view.
+    await scrollUp(screen, 'home_screen', screen.getByTestId('home_section_to_break_down'));
     await expect(screen.getByTestId('home_section_to_break_down')).toBeVisible({ timeout: STEP_TIMEOUT });
     await expect(screen.getByTestId('home_section_ready')).toBeHidden();
     await expect(screen.getByTestId('home_task_row_2')).toBeVisible();
     await expect(screen.getByTestId('home_task_row_3')).toBeHidden();
-    await expect(screen.getByText('buy oat milk')).toBeVisible();
-    await expect(screen.getByText('call the dentist')).toBeVisible();
-    await expect(screen.getByText('water the plants')).toBeVisible();
-    await expect(screen.getByText('pay rent')).toBeHidden();
+    // Task titles can also appear in the "What now?" suggestions; `.first()` keeps the assertion on the task list.
+    await expect(screen.getByText('buy oat milk').first()).toBeVisible();
+    await expect(screen.getByText('call the dentist').first()).toBeVisible();
+    await expect(screen.getByText('water the plants').first()).toBeVisible();
+    await expect(screen.getByText('pay rent').first()).toBeHidden();
   });
 });

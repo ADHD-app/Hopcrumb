@@ -48,7 +48,13 @@ data class ModelManifestEntry(
     val sha256: String?,
     val license: ModelLicense,
     val minTotalRamBytes: Long,
+    /** Context length the app actually passes to the engine. Small models and mobile RAM keep this at 2048. */
     val contextTokens: Int,
+    /**
+     * Native context the model advertises, when larger than [contextTokens]. Informational only —
+     * it is deliberately NOT passed to llama.cpp, which would allocate the full KV cache up front.
+     */
+    val nativeContextTokens: Int? = null,
     val sampling: Sampling,
     val promptVariant: PromptVariant,
     val promptStyle: PromptStyle,
@@ -95,6 +101,9 @@ class ModelManifest(val entries: List<ModelManifestEntry>, private val primaryId
 
         /** TODO(S6): Qwen3 sampling is "set in S6"; null temperature = the PromptSpec's value meanwhile. */
         private val QWEN_SAMPLING = Sampling(temperature = null, topK = 20, topP = 0.8f, repeatPenalty = 1.05f)
+
+        /** LFM3 vendor defaults (Oct 2026): same temperature/top-k as LFM2.5, repetition penalty 1.1. */
+        private val LFM3_SAMPLING = Sampling(temperature = 0.1f, topK = 50, topP = null, repeatPenalty = 1.1f)
 
         // sizeBytes / sha256 / commit: Hugging Face API file listing (lfs.oid = SHA-256), read 2026-11-13. They match the
         // plan's sizes (731 / 229 / 1107 / 397 MB). promptVariant COMPACT because Llamatik 2.2.2 has no KV prefix reuse on
@@ -154,6 +163,45 @@ class ModelManifest(val entries: List<ModelManifestEntry>, private val primaryId
             ),
         )
 
+        /**
+         * LFM3 1.7B (Oct 2026) — a drop-in-worthy PRIMARY upgrade recorded as an ALTERNATIVE only.
+         * It is in [ALL] for discovery/comparison, but [CURRENT] still points at LFM2.5 1.2B: the
+         * larger checkpoint needs its own eval run and an exact checksum before it can ship.
+         *
+         * The HF card advertises 262144 native tokens; [nativeContextTokens] records that, while
+         * [contextTokens] stays at the app-wide 2048 cap (a 256K llama.cpp context would not fit a
+         * phone's RAM). sha256 and the pinned commit are TODO until the exact HF listing is checked;
+         * a null checksum means `ModelManager` refuses installation outside debug side-loading.
+         */
+        val LFM3_1_7B = ModelManifestEntry(
+            id = "lfm3-1.7b-q4_k_m",
+            displayName = "LFM3 1.7B (Q4_K_M)",
+            version = "1",
+            role = LocalModelRole.PRIMARY,
+            fileName = "LFM3-1.7B-Q4_K_M.gguf",
+            // TODO: confirm the exact byte length from the Hugging Face file listing.
+            sizeBytes = 1_100_000_000L,
+            // TODO: fill from lfs.oid once the pinned commit is chosen (never ship an unknown checksum outside debug).
+            sha256 = null,
+            license = LFM_LICENSE_PRIMARY, // same LFM Open License v1.0 ($10M revenue threshold)
+            minTotalRamBytes = LocalTierGate.PRIMARY_TOTAL_RAM,
+            contextTokens = 2048, // app cap; the model's 262144 native window is recorded below
+            nativeContextTokens = 262144,
+            sampling = LFM3_SAMPLING,
+            promptVariant = PromptVariant.COMPACT,
+            promptStyle = PromptStyle.MESSAGES,
+            userTurnSuffix = null,
+            chatTemplate = ChatTemplate.GGUF_EMBEDDED,
+            sources = listOf(
+                ModelSource.HuggingFace(
+                    repo = "LiquidAI/LFM3-1.7B-GGUF",
+                    // TODO: pin the exact Hugging Face commit (40 hex) before any hosted delivery.
+                    commit = "TODO",
+                    file = "LFM3-1.7B-Q4_K_M.gguf",
+                ),
+            ),
+        )
+
         val QWEN3_1_7B = ModelManifestEntry(
             id = "qwen3-1.7b-q4_k_m",
             displayName = "Qwen3 1.7B (Q4_K_M)",
@@ -204,7 +252,9 @@ class ModelManifest(val entries: List<ModelManifestEntry>, private val primaryId
             ),
         )
 
-        private val ALL = listOf(LFM2_5_1_2B_INSTRUCT, LFM2_5_350M, QWEN3_1_7B, QWEN3_0_6B)
+        private val ALL = listOf(
+            LFM2_5_1_2B_INSTRUCT, LFM2_5_350M, LFM3_1_7B, QWEN3_1_7B, QWEN3_0_6B,
+        )
 
         /** The shipped manifest: LFM2.5 pair (plan §6.7 defaults). */
         val CURRENT = ModelManifest(ALL, primaryId = LFM2_5_1_2B_INSTRUCT.id, lowRamId = LFM2_5_350M.id)

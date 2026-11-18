@@ -12,6 +12,9 @@ import app.hopcrumb.feature.navigation.NavAction
 import app.hopcrumb.feature.navigation.NavEffects
 import app.hopcrumb.feature.navigation.ReviewTasks
 import app.hopcrumb.feature.navigation.TaskDetail
+import app.hopcrumb.platform.SpeechResult
+import app.hopcrumb.platform.SpeechToText
+import app.hopcrumb.platform.UnavailableSpeechToText
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -37,6 +40,11 @@ class BrainDumpViewModel(
     private val processDump: ProcessDump,
     private val support: SupportSheetController,
     private val appScope: AppScope,
+    /**
+     * On-device dictation. Defaults to the unavailable stub so existing five-argument call sites (Koin, tests,
+     * previews) keep working; Koin should bind the real platform implementation. See integration notes.
+     */
+    private val voiceInput: SpeechToText = UnavailableSpeechToText(),
 ) : ViewModel() {
     private val state = MutableStateFlow(BrainDumpUiState())
     val uiState: StateFlow<BrainDumpUiState> = state.asStateFlow()
@@ -48,12 +56,19 @@ class BrainDumpViewModel(
     /** Text changed but not saved yet (survives the cancelled [saveJob] when the ViewModel is cleared). */
     private var pendingText: String? = null
     private var sortJob: Job? = null
+    private var voiceJob: Job? = null
     private val saveLock = Mutex()
 
     /** Text already turned into tasks: nothing to save as a draft any more (the dump row is PROCESSED). */
     private var submittedText: String? = null
 
     init {
+        viewModelScope.launch {
+            voiceInput.isAvailable.collect { available ->
+                state.update { it.copy(voiceAvailable = available) }
+                if (!available && state.value.isRecording) cancelVoice()
+            }
+        }
         viewModelScope.launch {
             val draft = dumps.getDraft()
             if (draft != null && state.value.text.isEmpty()) {
@@ -73,12 +88,16 @@ class BrainDumpViewModel(
                 state.update { it.copy(sorting = false) }
             }
             BrainDumpEvent.Back -> {
+                cancelVoice()
                 flush()
                 nav.send(NavAction.Back)
             }
-            // Voice input is on the cut line (OD-15); the mic is never shown in this build.
+            // The legacy top-bar mic affordance stays inert; the labelled "Dictate" button is the live one.
             BrainDumpEvent.MicTapped, BrainDumpEvent.MicReasonContinue -> Unit
-            BrainDumpEvent.DismissMicMessage -> state.update { it.copy(micMessage = null) }
+            BrainDumpEvent.DismissMicMessage -> state.update { it.copy(micMessage = null, voiceError = null) }
+            BrainDumpEvent.StartVoice -> startVoice()
+            BrainDumpEvent.StopVoice -> stopVoice()
+            BrainDumpEvent.CancelVoice -> cancelVoice()
         }
     }
 
@@ -91,6 +110,66 @@ class BrainDumpViewModel(
             delay(DRAFT_DEBOUNCE_MS)
             save(text)
         }
+    }
+
+    // --- On-device dictation -------------------------------------------------------------------
+
+    private fun startVoice() {
+        if (state.value.isRecording || voiceJob?.isActive == true) return
+        if (!voiceInput.isAvailable.value) {
+            state.update { it.copy(voiceError = VoiceDumpError.UNAVAILABLE) }
+            return
+        }
+        voiceJob?.cancel()
+        voiceJob = viewModelScope.launch {
+            state.update { it.copy(isRecording = true, voiceTranscript = "", voiceError = null) }
+            val result = try {
+                voiceInput.listen { partial -> state.update { it.copy(voiceTranscript = partial) } }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                SpeechResult.Error("Dictation failed")
+            }
+            state.update { it.copy(isRecording = false, voiceTranscript = "") }
+            when (result) {
+                is SpeechResult.Text -> {
+                    val final = result.text.trim()
+                    if (final.isEmpty()) {
+                        state.update { it.copy(voiceError = VoiceDumpError.EMPTY) }
+                    } else {
+                        appendTranscript(final)
+                    }
+                }
+                SpeechResult.PermissionDenied -> state.update { it.copy(voiceError = VoiceDumpError.PERMISSION_DENIED) }
+                SpeechResult.Unavailable -> state.update { it.copy(voiceError = VoiceDumpError.UNAVAILABLE) }
+                is SpeechResult.Error -> state.update { it.copy(voiceError = VoiceDumpError.FAILED) }
+            }
+        }
+    }
+
+    private fun stopVoice() {
+        if (!state.value.isRecording) return
+        state.update { it.copy(isRecording = false) }
+        // The platform implementation turns stopListening/endAudio into a final transcript.
+        runCatching { voiceInput.stop() }
+    }
+
+    private fun cancelVoice() {
+        if (!state.value.isRecording && voiceJob?.isActive != true) return
+        voiceJob?.cancel()
+        runCatching { voiceInput.stop() }
+        state.update { it.copy(isRecording = false, voiceTranscript = "", voiceError = null) }
+    }
+
+    /** Feeds dictation through the same path as typing, so autosave and the existing splitter are unchanged. */
+    private fun appendTranscript(transcript: String) {
+        val current = state.value.text
+        val merged = when {
+            current.isBlank() -> transcript
+            current.last().isWhitespace() -> current + transcript
+            else -> "$current $transcript"
+        }
+        textChanged(merged)
     }
 
     /** The screen stopped (app in the background, another screen on top) or the entry was popped. */
@@ -147,6 +226,8 @@ class BrainDumpViewModel(
     }
 
     override fun onCleared() {
+        voiceJob?.cancel()
+        runCatching { voiceInput.stop() }
         flush()
     }
 

@@ -13,4 +13,8 @@ internal object BrainDumpSamples {
     val micReason = empty.copy(micAvailable = true, micMessage = DumpMicMessage.PERMISSION_REASON)
     val speechError = typing.copy(micAvailable = true, micMessage = DumpMicMessage.SPEECH_ERROR)
     val sorting = typing.copy(sorting = true)
+
+    val voiceReady = empty.copy(voiceAvailable = true)
+    val voiceRecording = typing.copy(voiceAvailable = true, isRecording = true, voiceTranscript = "Call the dentist")
+    val voicePermissionDenied = empty.copy(voiceAvailable = true, voiceError = VoiceDumpError.PERMISSION_DENIED)
 }

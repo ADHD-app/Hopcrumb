@@ -52,6 +52,10 @@ data class FocusUiState(
     val roomSound: app.hopcrumb.core.domain.model.AmbientSound? = null,
     val roomVolume: Int = 50,
     val roomSoundOpen: Boolean = false,
+    /** Ambient co-presence panel while "Focus together" is on; null when off. Local-only and simulated. */
+    val presence: PresenceUi? = null,
+    /** The "Focus together" setup sheet while it is open. */
+    val presenceSheet: PresenceSheetUiState? = null,
 ) {
     val overtime: Boolean get() = remainingSeconds < 0
     val onlySkippedLeft: Boolean get() = skippedLeft.isNotEmpty()
@@ -82,6 +86,39 @@ sealed interface CompanionBubble {
 /** What the bird is doing: its own task while the timer runs, resting while paused, napping on a break. */
 enum class CompanionMascot { WORKING, RESTING, NAPPING }
 
+/**
+ * How noticeable the simulated co-presence is. This is a salience knob for a local animation, never a measure of any
+ * real person's activity: there is no camera, microphone, network, account or other user anywhere in this feature.
+ */
+enum class PresenceSalience { QUIET, GENTLE, NOTICEABLE }
+
+/**
+ * The "Focus together" panel (research: ambient co-presence / body doubling). [intention] is the one-line declaration
+ * made at the start; [checkInLine] indexes `presence_checkin_1..4` while a gentle, self-reflective line is showing.
+ */
+@Immutable
+data class PresenceUi(
+    val intention: String,
+    val salience: PresenceSalience,
+    /** 2 for Quiet, 3 for Gentle, 4 for Noticeable. Decorative local crumbs, no semantics. */
+    val crumbCount: Int,
+    val checkInLine: Int? = null,
+    val checkInNumber: Int = 0,
+)
+
+/** State of the opt-in sheet. [running] reflects whether presence is active while the sheet is open. */
+@Immutable
+data class PresenceSheetUiState(
+    val intention: String = "",
+    val salience: PresenceSalience = PresenceSalience.GENTLE,
+    val running: Boolean = false,
+)
+
+/** Line counts of the gentle check-in set in `strings_focus_v2.xml`. */
+object PresenceLines {
+    const val CHECK_IN = 4
+}
+
 /** Line counts of the companion sets in `strings_companion.xml`; the screen maps an index to its resource. */
 object CompanionLines {
     const val START = 4
@@ -110,6 +147,17 @@ data class StuckSheetUiState(
     val nudgeText: String? = null,
     val cannedNudgeIndex: Int = 0,
     val nudgeLoading: Boolean = false,
+    /** AI-written single trivial first action when available; the deterministic canned line is the fallback. */
+    val tinyStepText: String? = null,
+    /** Index into `canned_nudges` used as the deterministic first-step fallback. */
+    val tinyStepCannedIndex: Int? = null,
+    val tinyStepLoading: Boolean = false,
+    /** Seconds left on the optional starter, or null while it is not running. */
+    val starterSecondsLeft: Int? = null,
+    /** The starter ended: offer a gentle "Ready for the next tiny step?" instead of a harsh ring. */
+    val starterDone: Boolean = false,
+    /** Selected starter length in seconds, clamped to 10..30. */
+    val starterSeconds: Int = 20,
 )
 
 sealed interface FocusEvent {
@@ -185,4 +233,30 @@ sealed interface StuckSheetEvent : FocusEvent {
     data object TwoMinutesOnly : StuckSheetEvent
     data object SkipForNow : StuckSheetEvent
     data object Dismiss : StuckSheetEvent
+
+    /** (Re)generate the single trivial first action; falls back to a deterministic canned line. */
+    data object RequestTinyStep : StuckSheetEvent
+
+    /** Choose a 10..30 second starter length. */
+    data class SelectStarterSeconds(val seconds: Int) : StuckSheetEvent
+
+    /** Start the optional micro-timer; it ends with a gentle nudge, never a harsh ring. */
+    data object StartStarter : StuckSheetEvent
+    data object DismissStarterNudge : StuckSheetEvent
+}
+
+/**
+ * Ambient co-presence (research: body doubling). Opt-in, local-only and simulated: no camera, no microphone, no
+ * network, no account, no real other users. All copies say so plainly.
+ */
+sealed interface PresenceEvent : FocusEvent {
+    /** Overflow → "Focus together": opens the setup sheet. */
+    data object Open : PresenceEvent
+    data object Close : PresenceEvent
+    data class IntentionChanged(val text: String) : PresenceEvent
+    data class SetSalience(val salience: PresenceSalience) : PresenceEvent
+    data object Start : PresenceEvent
+    data object Stop : PresenceEvent
+    /** Marks the current gentle check-in as seen. */
+    data object DismissCheckIn : PresenceEvent
 }

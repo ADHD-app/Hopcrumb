@@ -6,6 +6,7 @@ import app.hopcrumb.feature.common.FinishLine
 import app.hopcrumb.feature.common.finishLine
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.hopcrumb.core.domain.model.BrainWeatherCheckIn
 import app.hopcrumb.core.domain.model.CelebrationLevel
 import app.hopcrumb.core.domain.model.LocalModelStatus
 import app.hopcrumb.core.domain.model.PlatformAiStatus
@@ -13,6 +14,8 @@ import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.core.domain.model.TaskStatus
 import app.hopcrumb.core.domain.port.AiStatusRepository
 import app.hopcrumb.core.domain.port.LocalModelController
+import app.hopcrumb.core.domain.port.RationaleInput
+import app.hopcrumb.core.domain.port.WhatNowRationale
 import app.hopcrumb.core.domain.port.LocalModelOffer
 import app.hopcrumb.core.domain.port.SettingsRepository
 import app.hopcrumb.core.domain.port.StatsRepository
@@ -78,9 +81,20 @@ class HomeViewModel(
     private val clock: Clock? = null,
     /** Today's routine occurrences, made when Home shows (the date may have changed while away). */
     private val spawnDueOccurrences: app.hopcrumb.core.domain.usecase.SpawnDueOccurrences? = null,
+    /** OPTIONAL on-device phrasing of the "why" line. Absent by default: the shortlist never waits on it. */
+    private val rationale: WhatNowRationale? = null,
 ) : ViewModel() {
     private var lastModel: HomeModel? = null
     private var tickJob: Job? = null
+
+    /**
+     * Brain Weather lives in memory only for this iteration (sensitive, opt-in, explicitly deletable). Mirrored into
+     * [HomeUiState.brainWeather]; the StateFlow is the single source of truth so sheet drafts and saved data agree.
+     */
+    private val brain = MutableStateFlow(BrainWeatherUi())
+
+    private var currentRationale: String? = null
+    private var rationaleKey: Pair<TaskId?, String>? = null
 
     private fun finishOf(minutes: Int?): FinishLine? {
         val lt = localTime ?: return null
@@ -95,7 +109,7 @@ class HomeViewModel(
         tickJob = viewModelScope.launch {
             while (true) {
                 delay(MINUTE_TICK_MS)
-                lastModel?.let { m -> state.update { it.apply(m, ::finishOf) } }
+                lastModel?.let(::applyModel)
             }
         }
     }
@@ -123,6 +137,7 @@ class HomeViewModel(
     private var downloadOutcomeDismissed = false
 
     init {
+        state.update { it.copy(brainWeather = brain.value) }
         observe()
         observeHelperDownload()
         viewModelScope.launch {
@@ -159,13 +174,65 @@ class HomeViewModel(
                     loaded = true
                     loadingLine.cancel()
                     lastModel = model
-                    state.update { it.apply(model, ::finishOf) }
+                    applyModel(model)
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 loadingLine.cancel()
                 state.update { it.copy(showLoading = false, loadError = true) }
+            }
+        }
+    }
+
+    /** Maps a fresh domain model and recomputes the shortlist against the current (local) weather. */
+    private fun applyModel(model: HomeModel) {
+        state.update { it.apply(model, ::finishOf) }
+        recomputeWhatNow()
+    }
+
+    /** Single writer for the in-memory check-in: mirrors to UI state and refreshes ambition. */
+    private fun updateBrain(transform: (BrainWeatherUi) -> BrainWeatherUi) {
+        brain.update(transform)
+        state.update { it.copy(brainWeather = brain.value) }
+        recomputeWhatNow()
+    }
+
+    /**
+     * Deterministic first. A check-in only lowers ambition on LOW energy; nothing is ever scored or punished. The
+     * optional AI line is filled asynchronously and never gates this computation.
+     */
+    private fun recomputeWhatNow(forceRationale: Boolean = false) {
+        val model = lastModel ?: return
+        val current = brain.value
+        val checkIn = current.checkIn.takeIf { current.optedIn }
+        val now = clock?.nowMs() ?: 0L
+        val base = WhatNowRecommender.recommend(WhatNowRecommender.candidatesFrom(model), checkIn, now)
+        val key = (base.ideal.firstOrNull()?.id ?: base.baseline?.id) to (checkIn?.energy?.name ?: "NONE")
+        if (forceRationale) {
+            rationaleKey = null
+            currentRationale = null
+        }
+        val withRationale = if (rationaleKey == key && currentRationale != null) base.copy(rationale = currentRationale) else base
+        state.update { it.copy(whatNow = withRationale) }
+        maybePhraseRationale(base, key, checkIn)
+    }
+
+    /** Fires the optional on-device phrasing off the UI path; a missing or slow model just leaves the fixed line. */
+    private fun maybePhraseRationale(rec: WhatNowRecommendation, key: Pair<TaskId?, String>, checkIn: BrainWeatherCheckIn?) {
+        val provider = rationale ?: return
+        val task = rec.ideal.firstOrNull() ?: rec.baseline ?: return
+        if (rationaleKey == key) return
+        rationaleKey = key
+        currentRationale = null
+        viewModelScope.launch {
+            val input = RationaleInput(task.title, rec.reason.name, checkIn?.energy?.name ?: "NONE")
+            val line = runCatching { provider.phrase(input) }.getOrNull()?.takeIf { it.isNotBlank() } ?: return@launch
+            currentRationale = line
+            state.update { ui ->
+                val shown = ui.whatNow ?: return@update ui
+                val shownKey = (shown.ideal.firstOrNull()?.id ?: shown.baseline?.id) to (checkIn?.energy?.name ?: "NONE")
+                if (shownKey == key) ui.copy(whatNow = shown.copy(rationale = line)) else ui
             }
         }
     }
@@ -209,6 +276,38 @@ class HomeViewModel(
             is HomeEvent.SnackbarDismissed -> state.update {
                 if (it.snackbar?.id == event.snackbarId) it.copy(snackbar = null) else it
             }
+            HomeEvent.RefreshWhatNow -> recomputeWhatNow(forceRationale = true)
+            HomeEvent.OpenBrainWeather -> updateBrain {
+                it.copy(
+                    sheetOpen = true,
+                    draftEnergy = it.checkIn?.energy,
+                    draftMood = it.checkIn?.mood,
+                    draftPauseDay = it.checkIn?.pauseDay ?: false,
+                )
+            }
+            HomeEvent.DismissBrainWeather -> updateBrain { it.copy(sheetOpen = false) }
+            is HomeEvent.SetBrainWeatherEnergy -> updateBrain { it.copy(draftEnergy = event.energy) }
+            is HomeEvent.SetBrainWeatherMood -> updateBrain { it.copy(draftMood = event.mood) }
+            is HomeEvent.SetBrainWeatherOptIn -> updateBrain { it.copy(optedIn = event.enabled) }
+            HomeEvent.SaveBrainWeather -> {
+                val draft = brain.value
+                if (draft.draftComplete) {
+                    updateBrain {
+                        it.copy(
+                            optedIn = true,
+                            checkIn = BrainWeatherCheckIn(it.draftEnergy!!, it.draftMood!!, it.draftPauseDay),
+                            sheetOpen = false,
+                        )
+                    }
+                }
+            }
+            HomeEvent.ClearBrainWeather -> updateBrain {
+                it.copy(checkIn = null, draftEnergy = null, draftMood = null, draftPauseDay = false, sheetOpen = false)
+            }
+            is HomeEvent.SetPauseDay -> updateBrain {
+                it.copy(draftPauseDay = event.enabled, checkIn = it.checkIn?.copy(pauseDay = event.enabled))
+            }
+            is HomeEvent.OpenRecommended -> nav.send(NavAction.Push(TaskDetail(event.taskId.value)))
         }
     }
 

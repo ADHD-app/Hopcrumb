@@ -6,6 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,15 +26,28 @@ import app.hopcrumb.core.designsystem.brand.CrumbTrail
 import app.hopcrumb.core.designsystem.brand.Mascot
 import app.hopcrumb.core.designsystem.brand.MascotForever
 import app.hopcrumb.core.designsystem.brand.MascotState
+import app.hopcrumb.core.designsystem.component.ChoiceGroup
+import app.hopcrumb.core.designsystem.component.ChoiceRow
 import app.hopcrumb.core.designsystem.component.PrimaryButton
 import app.hopcrumb.core.designsystem.component.SecondaryButton
 import app.hopcrumb.core.designsystem.component.SheetContent
 import app.hopcrumb.core.designsystem.component.SheetScaffold
+import app.hopcrumb.core.designsystem.component.TertiaryButton
 import app.hopcrumb.core.designsystem.resources.Res
 import app.hopcrumb.core.designsystem.resources.canned_nudges
 import app.hopcrumb.core.designsystem.resources.stuck_make_smaller
 import app.hopcrumb.core.designsystem.resources.stuck_nudge_loading
 import app.hopcrumb.core.designsystem.resources.stuck_skip
+import app.hopcrumb.core.designsystem.resources.stuck_starter_button
+import app.hopcrumb.core.designsystem.resources.stuck_starter_dismiss
+import app.hopcrumb.core.designsystem.resources.stuck_starter_heading
+import app.hopcrumb.core.designsystem.resources.stuck_starter_ready
+import app.hopcrumb.core.designsystem.resources.stuck_starter_ready_note
+import app.hopcrumb.core.designsystem.resources.stuck_starter_running
+import app.hopcrumb.core.designsystem.resources.stuck_starter_seconds
+import app.hopcrumb.core.designsystem.resources.stuck_tiny_step_again
+import app.hopcrumb.core.designsystem.resources.stuck_tiny_step_label
+import app.hopcrumb.core.designsystem.resources.stuck_tiny_step_loading
 import app.hopcrumb.core.designsystem.resources.stuck_title
 import app.hopcrumb.core.designsystem.resources.stuck_two_minutes
 import app.hopcrumb.core.designsystem.theme.HopcrumbTheme
@@ -81,6 +95,8 @@ private fun StuckSheetBody(state: StuckSheetUiState, onEvent: (StuckSheetEvent) 
         else -> nudges[((state.cannedNudgeIndex % nudges.size) + nudges.size) % nudges.size]
     }
     NudgeCard(nudge = nudge, writing = state.nudgeLoading)
+    TinyStep(state = state, nudges = nudges, onEvent = onEvent)
+    Starter(onEvent = onEvent, state = state)
     PrimaryButton(
         text = stringResource(Res.string.stuck_make_smaller),
         onClick = { onEvent(StuckSheetEvent.MakeSmaller) },
@@ -96,6 +112,89 @@ private fun StuckSheetBody(state: StuckSheetUiState, onEvent: (StuckSheetEvent) 
         onClick = { onEvent(StuckSheetEvent.SkipForNow) },
         modifier = Modifier.fillMaxWidth().testTag("stuck_skip_button"),
     )
+}
+
+/**
+ * The First Tiny Step (research: task-initiation paralysis): ONE physically trivial action, AI-written when available
+ * and a deterministic canned line otherwise. Both the label and the fallback live in Compose resources.
+ * Tags: `stuck_tiny_step_text`, `stuck_tiny_step_again`.
+ */
+@Composable
+private fun TinyStep(state: StuckSheetUiState, nudges: List<String>, onEvent: (StuckSheetEvent) -> Unit) {
+    val action = when {
+        state.tinyStepLoading -> stringResource(Res.string.stuck_tiny_step_loading)
+        state.tinyStepText != null -> state.tinyStepText
+        state.tinyStepCannedIndex != null -> nudges[((state.tinyStepCannedIndex!! % nudges.size) + nudges.size) % nudges.size]
+        else -> null
+    }
+    if (action.isNullOrBlank()) return
+    Text(
+        text = stringResource(Res.string.stuck_tiny_step_label) + ": " + action,
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.fillMaxWidth().testTag("stuck_tiny_step_text").semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    TertiaryButton(
+        text = stringResource(Res.string.stuck_tiny_step_again),
+        onClick = { onEvent(StuckSheetEvent.RequestTinyStep) },
+        modifier = Modifier.testTag("stuck_tiny_step_again"),
+    )
+}
+
+/**
+ * Optional 10–30 s micro-timer for the tiny step. When it ends the ViewModel sets [StuckSheetUiState.starterDone] and
+ * we show a gentle "Ready for the next tiny step?" — there is deliberately no timer-end ring or harsh alarm here.
+ * Tags: `stuck_starter_button`, `stuck_starter_seconds_10|20|30`, `stuck_starter_timer`, `stuck_starter_dismiss`.
+ */
+@Composable
+private fun Starter(state: StuckSheetUiState, onEvent: (StuckSheetEvent) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+        Text(stringResource(Res.string.stuck_starter_heading), style = MaterialTheme.typography.titleSmall)
+        Text(
+            stringResource(Res.string.stuck_starter_seconds),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ChoiceGroup {
+            listOf(10, 20, 30).forEach { seconds ->
+                ChoiceRow(
+                    label = "$seconds s",
+                    selected = state.starterSeconds == seconds,
+                    onClick = { onEvent(StuckSheetEvent.SelectStarterSeconds(seconds)) },
+                    modifier = Modifier.testTag("stuck_starter_seconds_$seconds"),
+                )
+            }
+        }
+        SecondaryButton(
+            text = stringResource(Res.string.stuck_starter_button),
+            onClick = { onEvent(StuckSheetEvent.StartStarter) },
+            modifier = Modifier.fillMaxWidth().testTag("stuck_starter_button"),
+        )
+        state.starterSecondsLeft?.let { left ->
+            Text(
+                text = stringResource(Res.string.stuck_starter_running, left.toString()),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth().testTag("stuck_starter_timer"),
+            )
+        }
+        if (state.starterDone) {
+            Text(
+                text = stringResource(Res.string.stuck_starter_ready),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.fillMaxWidth().testTag("stuck_starter_timer")
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+            Text(
+                text = stringResource(Res.string.stuck_starter_ready_note),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TertiaryButton(
+                text = stringResource(Res.string.stuck_starter_dismiss),
+                onClick = { onEvent(StuckSheetEvent.DismissStarterNudge) },
+                modifier = Modifier.testTag("stuck_starter_dismiss"),
+            )
+        }
+    }
 }
 
 /**

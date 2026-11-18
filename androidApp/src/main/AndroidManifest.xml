@@ -3,6 +3,8 @@
 
     <!-- Plan §8.1 / §8.2 / §8.7 / §8.9. Every permission is in permissions-allowlist.txt (check-privacy.sh). Never
          USE_EXACT_ALARM, never a foreground-service type (D-12, D-23). -->
+    <!-- On-device voice brain dump: dictation uses a local SpeechRecognizer only (API 33+), never a cloud engine. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Timer end on time when the user allows it; inexact 10-minute window otherwise (0.1 #21). -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />

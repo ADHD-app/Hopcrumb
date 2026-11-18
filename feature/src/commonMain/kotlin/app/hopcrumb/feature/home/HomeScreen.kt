@@ -73,6 +73,7 @@ import app.hopcrumb.core.designsystem.component.Paragraph
 import app.hopcrumb.core.designsystem.component.PrimaryButton
 import app.hopcrumb.core.designsystem.component.ScreenScaffold
 import app.hopcrumb.core.designsystem.component.SecondaryButton
+import app.hopcrumb.core.designsystem.component.SheetScaffold
 import app.hopcrumb.core.designsystem.component.SectionHeader
 import app.hopcrumb.core.designsystem.component.TertiaryButton
 import app.hopcrumb.core.designsystem.component.TintedIcon
@@ -176,6 +177,16 @@ fun HomeScreen(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modif
                 tag = "home_snackbar",
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
+            // Local-only, opt-in check-in. Hosted here so no navigation or shared file changes are needed.
+            if (state.brainWeather.sheetOpen) {
+                SheetScaffold(
+                    tag = "brainweather_sheet",
+                    title = stringResource(Res.string.brainweather_sheet_title),
+                    onDismiss = { onEvent(HomeEvent.DismissBrainWeather) },
+                ) {
+                    BrainWeatherFields(state.brainWeather, onEvent)
+                }
+            }
         },
     ) {
         LazyColumn(
@@ -222,6 +233,16 @@ private fun LazyListScope.homeContent(state: HomeUiState, onEvent: (HomeEvent) -
                     onClick = { onEvent(HomeEvent.OpenUnfinishedDump) },
                     modifier = Modifier.testTag("home_unfinished_dump_row"),
                 )
+            }
+        }
+    }
+    // Research-driven v2: a short local shortlist above the task walls, with a calm one-tap weather check-in.
+    // Never shown on the empty / all-clear / loading / error states (those return above, or carry no candidates).
+    if (!state.isAllClear) {
+        state.whatNow?.let { recommendation ->
+            if (!recommendation.isEmpty) {
+                item(key = "whatnow") { WhatNowCard(recommendation, onEvent, Modifier.animateItem()) }
+                item(key = "brainweather_button") { BrainWeatherButton(state.brainWeather, onEvent, Modifier.animateItem()) }
             }
         }
     }

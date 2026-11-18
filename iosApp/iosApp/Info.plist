@@ -35,6 +35,10 @@
 		<string>mailto</string>
 		<string>https</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Hopcrumb uses the microphone only while you're dictating a brain dump.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Hopcrumb turns your dictated words into text on this device.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>

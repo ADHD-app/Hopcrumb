@@ -1,5 +1,8 @@
 package app.hopcrumb.feature.home
 
+import app.hopcrumb.core.domain.model.BrainWeatherCheckIn
+import app.hopcrumb.core.domain.model.EnergyLevel
+import app.hopcrumb.core.domain.model.MoodLevel
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.feature.common.HelperDownloadPhase
 import app.hopcrumb.feature.common.HelperDownloadUi
@@ -38,4 +41,37 @@ internal object HomeSamples {
     val downloadPaused = populated.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.PAUSED, 312_000_000L, 740_000_000L))
     val downloadDone = populated.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.DONE, 740_000_000L, 740_000_000L))
     val downloadFailed = populated.copy(helperDownload = HelperDownloadUi(HelperDownloadPhase.FAILED, 100_000_000L, 740_000_000L))
+
+    // --- Research-driven v2 samples ---------------------------------------------------------------------------
+    private val fullRecommendation = WhatNowRecommendation(
+        ideal = listOf(
+            RecommendedTask(TaskId("t2"), "Reply to Sam about Saturday", WhatNowReason.NEXT_STEP_READY),
+            RecommendedTask(TaskId("t1"), "Clean my room", WhatNowReason.RECENT_AND_READY),
+            RecommendedTask(TaskId("t3"), "Pay the phone bill", WhatNowReason.SHORT_AND_EASY),
+        ),
+        baseline = RecommendedTask(TaskId("t3"), "Pay the phone bill", WhatNowReason.SHORT_AND_EASY),
+        reason = WhatNowReason.NEXT_STEP_READY,
+        ambition = WhatNowAmbition.FULL,
+    )
+    val withWhatNow = populated.copy(whatNow = fullRecommendation)
+    val withWhatNowLowEnergy = withWhatNow.copy(
+        whatNow = fullRecommendation.copy(
+            ideal = emptyList(),
+            reason = WhatNowReason.LOW_ENERGY_BASELINE,
+            ambition = WhatNowAmbition.BASELINE_ONLY,
+        ),
+    )
+    val brainWeatherSaved = withWhatNow.copy(
+        brainWeather = BrainWeatherUi(
+            optedIn = true,
+            checkIn = BrainWeatherCheckIn(EnergyLevel.LOW, MoodLevel.HAZY),
+        ),
+    )
+    val brainWeatherSheet = brainWeatherSaved.copy(
+        brainWeather = brainWeatherSaved.brainWeather.copy(
+            sheetOpen = true,
+            draftEnergy = EnergyLevel.LOW,
+            draftMood = MoodLevel.HAZY,
+        ),
+    )
 }

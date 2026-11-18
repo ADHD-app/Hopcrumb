@@ -2,6 +2,9 @@ package app.hopcrumb.feature.home
 
 import app.hopcrumb.feature.common.FinishLine
 import androidx.compose.runtime.Immutable
+import app.hopcrumb.core.domain.model.BrainWeatherCheckIn
+import app.hopcrumb.core.domain.model.EnergyLevel
+import app.hopcrumb.core.domain.model.MoodLevel
 import app.hopcrumb.core.domain.model.TaskId
 import app.hopcrumb.feature.common.HelperDownloadUi
 
@@ -54,6 +57,23 @@ sealed interface HomeSnackbar {
     data class TaskDone(override val id: Long, val taskId: TaskId, val taskTitle: String, val lineIndex: Int?) : HomeSnackbar
 }
 
+/**
+ * UI state of the optional, local-only Brain Weather check-in. [optedIn] is off by default; nothing is shown as a
+ * stored mood until the user explicitly saves. [draft*] fields back the sheet and are never persisted.
+ */
+@Immutable
+data class BrainWeatherUi(
+    val optedIn: Boolean = false,
+    val checkIn: BrainWeatherCheckIn? = null,
+    val sheetOpen: Boolean = false,
+    val draftEnergy: EnergyLevel? = null,
+    val draftMood: MoodLevel? = null,
+    val draftPauseDay: Boolean = false,
+) {
+    /** True once the user has chosen both halves of the metaphor. */
+    val draftComplete: Boolean get() = draftEnergy != null && draftMood != null
+}
+
 /** H1 Home (F8). */
 @Immutable
 data class HomeUiState(
@@ -88,6 +108,10 @@ data class HomeUiState(
      * or "stopped" after a download seen in this session, until dismissed.
      */
     val helperDownload: HelperDownloadUi? = null,
+    /** The deterministic "What now?" shortlist; null hides the card (empty / error / loading states). */
+    val whatNow: WhatNowRecommendation? = null,
+    /** Local-only, opt-in mood/energy check-in and its sheet state. */
+    val brainWeather: BrainWeatherUi = BrainWeatherUi(),
 ) {
     private val hasOpenTasks: Boolean get() =
         now != null || ready.isNotEmpty() || toBreakDown.isNotEmpty() || resting.isNotEmpty() || todaysRoutines.isNotEmpty()
@@ -167,4 +191,32 @@ sealed interface HomeEvent {
 
     /** Snackbar timed out or was dismissed. */
     data class SnackbarDismissed(val snackbarId: Long) : HomeEvent
+
+    // --- Research-driven v2: "What now?" + Brain Weather -------------------------------------------------------
+
+    /** Recompute the shortlist from current local data (and refresh the optional AI rationale). */
+    data object RefreshWhatNow : HomeEvent
+
+    /** One-tap entry on Home → the Brain Weather sheet. */
+    data object OpenBrainWeather : HomeEvent
+    data object DismissBrainWeather : HomeEvent
+
+    /** Sheet selections; [SaveBrainWeather] is the only thing that stores a check-in. */
+    data class SetBrainWeatherEnergy(val energy: EnergyLevel) : HomeEvent
+    data class SetBrainWeatherMood(val mood: MoodLevel) : HomeEvent
+
+    /** Explicit opt-in. Off hides the check-in and keeps the default (ideal-first) ambition. */
+    data class SetBrainWeatherOptIn(val enabled: Boolean) : HomeEvent
+
+    /** Save the drafted check-in; also an explicit opt-in. */
+    data object SaveBrainWeather : HomeEvent
+
+    /** "Forget this": deletes the check-in from memory immediately. */
+    data object ClearBrainWeather : HomeEvent
+
+    /** Guilt-free pause day: nothing expected, no streak to break. Can be toggled from the sheet or the card. */
+    data class SetPauseDay(val enabled: Boolean) : HomeEvent
+
+    /** Open one of the recommended tasks. */
+    data class OpenRecommended(val taskId: TaskId) : HomeEvent
 }

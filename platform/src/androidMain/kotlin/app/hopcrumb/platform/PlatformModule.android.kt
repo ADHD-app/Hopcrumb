@@ -15,6 +15,7 @@ import app.hopcrumb.platform.notifications.AndroidNotificationScheduler
 import app.hopcrumb.platform.notifications.HopcrumbNotifier
 import app.hopcrumb.platform.notifications.ModelDownloadKeepAlive
 import app.hopcrumb.platform.notifications.NotificationLaunchHandler
+import app.hopcrumb.platform.voice.AndroidSpeechToText
 import org.koin.android.ext.koin.androidApplication
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.Module
@@ -61,4 +62,7 @@ actual val platformModule: Module = module {
     single<ExternalActions> { AndroidExternalActions(androidContext(), get()) }
     single<PermissionRequester> { AndroidPermissionRequester(get(), get(), get()) }
     single<Clipboard> { AndroidClipboard(androidContext()) }
+
+    // On-device dictation only: gates on isOnDeviceRecognitionAvailable() (API 33+), never a cloud engine.
+    single<SpeechToText> { AndroidSpeechToText(androidContext(), get()) }
 }

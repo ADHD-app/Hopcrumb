@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- On-device voice dictation for D1 Brain dump (research-driven-v2). -->
+<resources>
+    <string name="voice_dump_dictate">Dictate</string>
+    <string name="voice_dump_ready">Prefer to talk? Dictate instead.</string>
+    <string name="voice_dump_unavailable_hint">Voice input isn't available here. Typing works great too.</string>
+    <string name="voice_dump_listening">Listening… take your time.</string>
+    <string name="voice_dump_waiting">Go ahead, I'm listening…</string>
+    <string name="voice_dump_stop">Stop</string>
+    <string name="voice_dump_cancel">Cancel</string>
+    <string name="voice_dump_error_unavailable">Voice input isn't available on this device. Typing works just as well.</string>
+    <string name="voice_dump_error_permission">Microphone access is off. You can keep typing.</string>
+    <string name="voice_dump_error_failed">Didn't catch that. What you have so far is safe.</string>
+    <string name="voice_dump_error_empty">I didn't hear anything. Your words so far are safe.</string>
+    <string name="voice_dump_stop_cd">Stop dictation</string>
+    <string name="voice_dump_dictate_cd">Dictate your brain dump</string>
+</resources>

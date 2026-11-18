@@ -1,0 +1,15 @@
+Submodule 'llama.cpp' (https://github.com/ggml-org/llama.cpp) registered for path 'llama.cpp'
+Submodule 'stable-diffusion.cpp' (https://github.com/leejet/stable-diffusion.cpp) registered for path 'stable-diffusion.cpp'
+Submodule 'whisper.cpp' (https://github.com/ggml-org/whisper.cpp) registered for path 'whisper.cpp'
+Cloning into '/Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/llama.cpp'...
+Cloning into '/Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/stable-diffusion.cpp'...
+Cloning into '/Volumes/external/AndroidStudioDownload/StudioProjects/kmp/adhd-app/tools/llamatik-fork/Llamatik/whisper.cpp'...
+From https://github.com/ggml-org/llama.cpp
+ * branch            cd959bae99ff4bed22bef2604f45241c09bbb8c8 -> FETCH_HEAD
+Submodule path 'llama.cpp': checked out 'cd959bae99ff4bed22bef2604f45241c09bbb8c8'
+From https://github.com/leejet/stable-diffusion.cpp
+ * branch            32d516c0197ed5ca31305b8575e14eb1451fad33 -> FETCH_HEAD
+Submodule path 'stable-diffusion.cpp': checked out '32d516c0197ed5ca31305b8575e14eb1451fad33'
+From https://github.com/ggml-org/whisper.cpp
+ * branch            d1be6fde11ac6e0407606b4e42fe72d34add8037 -> FETCH_HEAD
+Submodule path 'whisper.cpp': checked out 'd1be6fde11ac6e0407606b4e42fe72d34add8037'

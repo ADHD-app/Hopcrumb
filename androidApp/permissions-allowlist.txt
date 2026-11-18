@@ -8,7 +8,11 @@
 # Android 16+), VIBRATE. Declared in androidApp/src/main/AndroidManifest.xml.
 # RUN_USER_INITIATED_JOBS (2026-11-14): the helper download's user-initiated data transfer job keeps the process alive
 # on Android 14+ (ModelDownloadKeepAlive). A normal permission; not a foreground service, so D-23 still holds.
+# RECORD_AUDIO (2026-11-19, research v2): voice brain dump. AndroidSpeechToText gates on
+# SpeechRecognizer.isOnDeviceRecognitionAvailable() (API 33+), so no audio ever leaves the device. Prompted only when
+# the user taps Dictate.
 android.permission.ACCESS_NETWORK_STATE
+android.permission.RECORD_AUDIO
 android.permission.INTERNET
 android.permission.POST_NOTIFICATIONS
 android.permission.POST_PROMOTED_NOTIFICATIONS

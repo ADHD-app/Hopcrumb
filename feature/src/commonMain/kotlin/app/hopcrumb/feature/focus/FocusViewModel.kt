@@ -262,7 +262,7 @@ class FocusViewModel(
             skippedLeft = skipped,
             permissionCard = l.permissionCard,
             editingText = l.editingText,
-            stuckSheet = l.stuck,
+            stuckSheet = l.stuck?.copy(starterSecondsLeft = l.starterEndsAt?.let { ((it - t + 999) / 1000).toInt().coerceIn(0, 30) }),
             loading = session == null && skipped.isEmpty(),
             finish = if (current == null || snapshot == null) {
                 null
@@ -274,6 +274,38 @@ class FocusViewModel(
             roomSound = s.ambientSound,
             roomVolume = s.ambientVolume,
             roomSoundOpen = l.roomSoundOpen,
+            presence = presence(session, l, t, s, current != null),
+            presenceSheet = if (l.presenceSheetOpen) {
+                PresenceSheetUiState(l.presenceIntention, l.presenceSalience, l.presenceRunning)
+            } else {
+                null
+            },
+        )
+    }
+
+    /**
+     * Ambient co-presence is a purely local, simulated presence. Nothing is observed: crumbs are decorative, and the
+     * "check-in" is a self-reflective line computed from focused time, not a message from anybody. Quiet shows no
+     * check-in; Gentle uses the companion interval; Noticeable checks in roughly twice as often. All still silence-free.
+     */
+    private fun presence(session: FocusSession?, l: Local, t: Long, s: Settings, hasStep: Boolean): PresenceUi? {
+        if (!l.presenceRunning || !hasStep || session == null) return null
+        val intervalMin = when (l.presenceSalience) {
+            PresenceSalience.QUIET -> 0
+            PresenceSalience.GENTLE -> s.checkInMinutes.coerceAtLeast(5)
+            PresenceSalience.NOTICEABLE -> (s.checkInMinutes / 2).coerceAtLeast(3)
+        }
+        val due = CompanionSchedule.dueCheckIn(CompanionSchedule.focusedSec(session, t), intervalMin, l.presenceCheckInsSeen)
+        return PresenceUi(
+            intention = l.presenceIntention,
+            salience = l.presenceSalience,
+            crumbCount = when (l.presenceSalience) {
+                PresenceSalience.QUIET -> 2
+                PresenceSalience.GENTLE -> 3
+                PresenceSalience.NOTICEABLE -> 4
+            },
+            checkInLine = due?.let { (it - 1) % PresenceLines.CHECK_IN },
+            checkInNumber = due ?: 0,
         )
     }
 
@@ -335,6 +367,20 @@ class FocusViewModel(
         local.value.autoAdvanceAt?.let { at -> if (clock.nowMs() >= at) autoAdvanceNow() }
         if (uiState.value.running && previous != null) timeCues(previous, remaining, uiState.value.totalSeconds)
         companionTick()
+        starterTick()
+    }
+
+    /** The tiny-step starter ends with a gentle prompt; it deliberately never calls the timer-end sound or haptics. */
+    private fun starterTick() {
+        val endsAt = local.value.starterEndsAt ?: return
+        if (clock.nowMs() < endsAt) return
+        local.update { l ->
+            if (l.stuck == null) {
+                l.copy(starterEndsAt = null)
+            } else {
+                l.copy(starterEndsAt = null, stuck = l.stuck.copy(starterDone = true))
+            }
+        }
     }
 
     /** The check-in chime ("Companion sounds") once per check-in, and the end of the break. */
@@ -442,7 +488,7 @@ class FocusViewModel(
             is FocusEvent.AddMinutes -> adjust(TimerAdjustment.AddMinutes(event.minutes))
             FocusEvent.OpenStuck -> openStuck()
             FocusEvent.Skip, StuckSheetEvent.SkipForNow -> op {
-                local.update { it.copy(stuck = null) }
+                local.update { it.copy(stuck = null, starterEndsAt = null) }
                 applyAdvance(useCases.skipCurrentStep(taskId))
             }
             FocusEvent.EditStep -> local.update { it.copy(editingText = uiState.value.stepText) }
@@ -461,6 +507,7 @@ class FocusViewModel(
                 finishTask(summary)
             }
             is CompanionEvent -> onCompanion(event)
+            is PresenceEvent -> onPresence(event)
             RoomSoundEvent.Open -> local.update { it.copy(roomSoundOpen = true) }
             RoomSoundEvent.Close -> local.update { it.copy(roomSoundOpen = false) }
             is RoomSoundEvent.Select -> op { settings.update { it.copy(ambientSound = event.sound) } }
@@ -469,11 +516,42 @@ class FocusViewModel(
             is FocusEvent.PermissionAllow -> op { permissionAllow(event.card) }
             is FocusEvent.PermissionDismiss -> op { permissionDismiss(event.card) }
             StuckSheetEvent.TwoMinutesOnly -> {
-                local.update { it.copy(stuck = null, twoMinuteStepId = uiState.value.stepId) }
+                local.update { it.copy(stuck = null, starterEndsAt = null, twoMinuteStepId = uiState.value.stepId) }
                 adjust(TimerAdjustment.TwoMinutesOnly)
             }
             StuckSheetEvent.MakeSmaller -> makeSmaller()
-            StuckSheetEvent.Dismiss -> local.update { it.copy(stuck = null) }
+            StuckSheetEvent.Dismiss -> local.update { it.copy(stuck = null, starterEndsAt = null) }
+            StuckSheetEvent.RequestTinyStep -> requestTinyStep()
+            is StuckSheetEvent.SelectStarterSeconds -> local.update { l ->
+                l.copy(stuck = l.stuck?.copy(starterSeconds = event.seconds.coerceIn(STARTER_MIN_SEC, STARTER_MAX_SEC)))
+            }
+            StuckSheetEvent.StartStarter -> local.update { l ->
+                l.copy(
+                    starterEndsAt = clock.nowMs() + (l.stuck?.starterSeconds ?: DEFAULT_STARTER_SEC) * 1000L,
+                    stuck = l.stuck?.copy(starterDone = false),
+                )
+            }
+            StuckSheetEvent.DismissStarterNudge -> local.update { l -> l.copy(stuck = l.stuck?.copy(starterDone = false)) }
+        }
+    }
+
+    private fun onPresence(event: PresenceEvent) {
+        when (event) {
+            PresenceEvent.Open -> local.update { it.copy(presenceSheetOpen = true) }
+            PresenceEvent.Close -> local.update { it.copy(presenceSheetOpen = false) }
+            is PresenceEvent.IntentionChanged -> local.update {
+                it.copy(presenceIntention = event.text.take(PresenceMaxIntentionChars))
+            }
+            is PresenceEvent.SetSalience -> local.update { it.copy(presenceSalience = event.salience) }
+            PresenceEvent.Start -> local.update {
+                it.copy(presenceRunning = true, presenceSheetOpen = false, presenceCheckInsSeen = 0)
+            }
+            PresenceEvent.Stop -> local.update {
+                it.copy(presenceRunning = false, presenceSheetOpen = false, presenceCheckInsSeen = 0)
+            }
+            PresenceEvent.DismissCheckIn -> local.update { l ->
+                l.copy(presenceCheckInsSeen = maxOf(l.presenceCheckInsSeen, uiState.value.presence?.checkInNumber ?: 0))
+            }
         }
     }
 
@@ -561,11 +639,49 @@ class FocusViewModel(
     }
 
     private fun openStuck() {
-        local.update { it.copy(stuck = StuckSheetUiState(nudgeLoading = true)) }
+        local.update { it.copy(stuck = StuckSheetUiState(nudgeLoading = true, tinyStepLoading = true), starterEndsAt = null) }
         viewModelScope.launch {
             val nudge = withTimeoutOrNull(NUDGE_TIMEOUT_MS) { runCatching { useCases.getStuckNudge(taskId) }.getOrNull() }
             local.update { l ->
-                if (l.stuck == null) l else l.copy(stuck = StuckSheetUiState(nudgeText = nudge, cannedNudgeIndex = l.cannedIndex, nudgeLoading = false), cannedIndex = if (nudge == null) l.cannedIndex + 1 else l.cannedIndex)
+                if (l.stuck == null) {
+                    l
+                } else {
+                    l.copy(
+                        stuck = l.stuck.copy(
+                            nudgeText = nudge,
+                            cannedNudgeIndex = l.cannedIndex,
+                            nudgeLoading = false,
+                            // The nudge is already one tiny physical action; reuse it rather than asking the model twice.
+                            tinyStepText = nudge,
+                            tinyStepCannedIndex = if (nudge == null) l.cannedIndex else null,
+                            tinyStepLoading = false,
+                        ),
+                        cannedIndex = if (nudge == null) l.cannedIndex + 1 else l.cannedIndex,
+                    )
+                }
+            }
+        }
+    }
+
+    /** Regenerates only the first-tiny-step line; the deterministic canned nudge is the no-AI fallback. */
+    private fun requestTinyStep() {
+        val index = local.value.cannedIndex
+        local.update { l -> l.copy(stuck = l.stuck?.copy(tinyStepLoading = true, tinyStepText = null, tinyStepCannedIndex = null)) }
+        viewModelScope.launch {
+            val nudge = withTimeoutOrNull(NUDGE_TIMEOUT_MS) { runCatching { useCases.getStuckNudge(taskId) }.getOrNull() }
+            local.update { l ->
+                if (l.stuck == null) {
+                    l
+                } else {
+                    l.copy(
+                        stuck = l.stuck.copy(
+                            tinyStepText = nudge,
+                            tinyStepCannedIndex = if (nudge == null) index else null,
+                            tinyStepLoading = false,
+                        ),
+                        cannedIndex = if (nudge == null) l.cannedIndex + 1 else l.cannedIndex,
+                    )
+                }
             }
         }
     }
@@ -576,7 +692,7 @@ class FocusViewModel(
      */
     private fun makeSmaller() {
         val stepId = uiState.value.stepId ?: return
-        local.update { it.copy(stuck = null) }
+        local.update { it.copy(stuck = null, starterEndsAt = null) }
         op {
             var replaced = false
             runCatching {
@@ -658,6 +774,14 @@ class FocusViewModel(
 
     private data class Local(
         val started: Boolean = false,
+        /** Ambient co-presence is opt-in per Focus session and never persisted or sent anywhere. */
+        val presenceSheetOpen: Boolean = false,
+        val presenceIntention: String = "",
+        val presenceSalience: PresenceSalience = PresenceSalience.GENTLE,
+        val presenceRunning: Boolean = false,
+        val presenceCheckInsSeen: Int = 0,
+        /** Wall-clock end of the optional tiny-step starter; null when no starter runs. */
+        val starterEndsAt: Long? = null,
         val acknowledging: Boolean = false,
         val editingText: String? = null,
         val stuck: StuckSheetUiState? = null,
@@ -687,5 +811,9 @@ class FocusViewModel(
 
         /** AC-F6-9: a canned line after 3 s. */
         const val NUDGE_TIMEOUT_MS = 3_000L
+        const val PresenceMaxIntentionChars = 80
+        const val STARTER_MIN_SEC = 10
+        const val STARTER_MAX_SEC = 30
+        const val DEFAULT_STARTER_SEC = 20
     }
 }

@@ -166,12 +166,17 @@ fun BrainDumpScreen(
                 CrumbDot(modifier = Modifier.padding(top = 8.dp))
                 Paragraph(stringResource(Res.string.dump_helper), muted = true)
             }
+            VoiceDictationRow(
+                state = state,
+                onEvent = onEvent,
+                modifier = Modifier.enterStagger(1),
+            )
             DumpField(
                 text = state.text,
                 enabled = !state.sorting,
                 onTextChange = { onEvent(BrainDumpEvent.TextChanged(it.take(BrainDumpUiState.MAX_CHARS))) },
                 focusRequester = focusRequester,
-                modifier = Modifier.enterStagger(1),
+                modifier = Modifier.enterStagger(2),
             )
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 28.dp),
@@ -264,6 +269,98 @@ fun BrainDumpScreen(
                 }
             }
         }
+    }
+}
+
+/**
+ * On-device dictation affordance. The "Dictate" button is always present, so the e2e contract is stable; when no
+ * local engine exists a tap reports a calm inline notice instead of starting a recorder (graceful degradation).
+ * Recording: a calm (reduced-motion-safe) pulse, a live transcript and Stop/Cancel. The final transcript is inserted
+ * into the existing field by the ViewModel through [BrainDumpEvent.TextChanged], so the usual splitter still runs.
+ *
+ * Tags: `voice_dump_status`, `voice_dump_button`, `voice_dump_stop_button`, `voice_dump_cancel_button`,
+ * `voice_dump_transcript`, `voice_dump_error`.
+ */
+@Composable
+private fun VoiceDictationRow(
+    state: BrainDumpUiState,
+    onEvent: (BrainDumpEvent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val ext = HopcrumbTheme.extendedColors
+    val pulse by animateColorAsState(
+        targetValue = if (state.isRecording) ext.timerRing else ext.cardBorder,
+        animationSpec = motionTween(Motion.MEDIUM),
+        label = "voicePulse",
+    )
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(ext.card, RoundedCornerShape(20.dp))
+            .padding(Spacing.md),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Box(Modifier.size(10.dp).background(pulse, RoundedCornerShape(50)))
+            Text(
+                text = stringResource(
+                    when {
+                        state.isRecording -> Res.string.voice_dump_listening
+                        state.voiceAvailable -> Res.string.voice_dump_ready
+                        else -> Res.string.voice_dump_unavailable_hint
+                    },
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f).testTag("voice_dump_status").semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        if (state.isRecording) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                TertiaryButton(
+                    text = stringResource(Res.string.voice_dump_cancel),
+                    onClick = { onEvent(BrainDumpEvent.CancelVoice) },
+                    modifier = Modifier.testTag("voice_dump_cancel_button"),
+                )
+                SecondaryButton(
+                    text = stringResource(Res.string.voice_dump_stop),
+                    onClick = { onEvent(BrainDumpEvent.StopVoice) },
+                    modifier = Modifier.weight(1f).testTag("voice_dump_stop_button"),
+                )
+            }
+            Text(
+                text = state.voiceTranscript.ifBlank { stringResource(Res.string.voice_dump_waiting) },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.fillMaxWidth().testTag("voice_dump_transcript")
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        } else {
+            SecondaryButton(
+                text = stringResource(Res.string.voice_dump_dictate),
+                onClick = { onEvent(BrainDumpEvent.StartVoice) },
+                icon = HopcrumbIcons.Mic,
+                modifier = Modifier.fillMaxWidth().testTag("voice_dump_button"),
+            )
+        }
+    }
+    state.voiceError?.let { error ->
+        NoticeCard(
+            text = stringResource(
+                when (error) {
+                    VoiceDumpError.UNAVAILABLE -> Res.string.voice_dump_error_unavailable
+                    VoiceDumpError.PERMISSION_DENIED -> Res.string.voice_dump_error_permission
+                    VoiceDumpError.FAILED -> Res.string.voice_dump_error_failed
+                    VoiceDumpError.EMPTY -> Res.string.voice_dump_error_empty
+                },
+            ),
+            tag = "voice_dump_error",
+            secondaryActionLabel = stringResource(Res.string.action_close),
+            onSecondaryAction = { onEvent(BrainDumpEvent.DismissMicMessage) },
+        )
     }
 }
 

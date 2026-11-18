@@ -485,3 +485,68 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
 - iPhone: build bundles the four `.m4a` loops and installs; playback not checked by ear.
 - Note: one `installDebug` was run without `ANDROID_SERIAL` and installed the debug app on the connected SM-A057F;
   it was uninstalled straight away (the app was not on that phone before).
+
+## S1 follow-up · Llamatik 2.4.0, native double-accept fork and output hardening (2026-11-19)
+
+### VERIFIED
+- `gradle/libs.versions.toml` now pins `llamatik = "2.4.0"` (was 2.2.2; released 16 Nov 2026,
+  bundles llama.cpp v0.9.0). The only build-file consumer is
+  `ai/provider-local/build.gradle.kts` (`implementation(libs.llamatik.core)`); the `androidApp`
+  matches are unrelated `libllama*.so` packaging excludes. **Not yet verified:** a device/boot test
+  or an APK build on 2.4.0 — this spike ran only the targeted host tests below.
+- The double-accept is **still present in 2.4.0**, so the bump does not fix the abort. Checked in a
+  shallow clone of tag `v2.4.0` (HEAD `20b0fd21…`):
+  - `llama_embed.cpp` calls the redundant `llama_sampler_accept(sampler, tok)` at lines 703, 787,
+    938, 1142, 1297 and 1450, always immediately after `llama_sampler_sample(...)`.
+  - The vendored `llama.cpp/include/llama.h:1643–1651` documents `llama_sampler_sample()` as
+    shorthand for `llama_sampler_apply()` **plus `llama_sampler_accept()`**, and
+    `llama.cpp/src/llama-sampler.cpp:896` ends with an unconditional
+    `llama_sampler_accept(smpl, token)`. The grammar therefore sees every token twice and throws
+    `Unexpected empty grammar stack after accepting piece: {"` on the first object.
+  - The submodules pinned by v2.4.0 are llama.cpp `cd959bae…`, whisper.cpp `d1be6fde…`,
+    stable-diffusion.cpp `32d516c0…`. The six call sites are byte-identical in v2.2.2/v2.3.0;
+    upstream llama.cpp issue #29715 is closed "not planned", and Llamatik issue #90 was
+    misdiagnosed. No future bump fixes this.
+- Llamatik is MIT licensed, so patching is straightforward; whisper.cpp and stable-diffusion.cpp
+  are still compiled unconditionally into `libllama_jni.so` via `add_subdirectory` in
+  `core/src/commonMain/cpp/CMakeLists.txt` (no release strip today).
+
+### ATTEMPTED — fork patch, NOT published
+- Cloned and patched under `tools/llamatik-fork/` (see its README for the exact diff and logs).
+  The patch removes **only** the six redundant lines; the grammar sampler setup stays, and the
+  MTP/speculative-decoding accepts at lines 998–1052 are untouched.
+- `./gradlew :core:publishToMavenLocal` was attempted with the fork's 24 GB heap overridden to 4 GB
+  and `LLAMATIK_SKIP_NATIVE_BUILD=1`. After 7 minutes it was still in
+  `:core:buildCMakeRelWithDebInfo[arm64-v8a]` and was killed; **nothing was written to mavenLocal**.
+  Causes: the skip flag only covers the desktop JNI, Android still builds all three native
+  libraries for all ABIs, and the fork uses the legacy `com.android.library` plugin with AGP 9.
+- Decision: the catalog stays on plain `2.4.0`. **Never** depend on the unpublished mavenLocal
+  artifact. `LlamatikEngine` keeps routing `JsonSchema` requests through the unconstrained
+  `generateStream`; switching back to `generateJsonStream` requires a published patched artifact
+  **and** a passing real-device grammar run.
+
+### IMPLEMENTED — app-layer hardening
+- New `StructuredOutputGuard` in `:ai:provider-local` (pure Kotlin, no UI/native deps): strict-parse
+  the assembled reply, then validate it against the JSON-Schema subset used by `JsonSchemas`
+  (`type`, `required`, `properties`, `items`, min/max items, min/max length, min/max value).
+  On failure it applies at most three deterministic repairs (strip fences → trim to first `{` /
+  balanced last `}` → remove trailing commas outside strings) and re-validates. It returns either
+  the validated JSON or a typed failure with a reason; truncated/garbage/`{"` starts are never
+  returned as valid and never throw. Rationale: peer-reviewed arXiv:2609.23742 reports schema
+  validity 78.6–92.9% → 100% with constrained decoding at only 1.6–3.7% throughput cost; until the
+  native fix ships, this guard is the closest app-level substitute and bounds the failure mode.
+  Tests: `StructuredOutputGuardTest` (valid, fenced, trailing commas, truncated, garbage, `{"`
+  compound-token start, empty, schema mismatch, prose braces, repair cap).
+
+### RECORDED — LFM3 alternative
+- New `ModelManifest.LFM3_1_7B` added to `ALL` as an ALTERNATIVE. `CURRENT` is **unchanged**
+  (LFM2.5 1.2B primary / 350M low-RAM); low-RAM devices keep the 350M model. Verified-quality
+  fields as supplied by research: id `lfm3-1.7b-q4_k_m`, ~1.1 GB Q4_K_M, 256K native context,
+  LFM Open License v1.0 ($10M revenue threshold), temp 0.1 / top-k 50 / repeat penalty 1.1,
+  COMPACT + MESSAGES + GGUF_EMBEDDED. The app passes a **2048**-token cap to llama.cpp; the native
+  262144 is kept in a new informational `nativeContextTokens` field (never used as `n_ctx`, which
+  would allocate an impossible KV cache).
+- **TODO / unverified:** exact HF byte length, SHA-256 (left `null` → no install outside debug
+  side-loading), and 40-hex pinned commit (left `"TODO"`) for `LiquidAI/LFM3-1.7B-GGUF`. An eval
+  run is needed before this can replace the primary. `Lfm3ManifestTest` pins the alternative's
+  shape and the unchanged `CURRENT`.

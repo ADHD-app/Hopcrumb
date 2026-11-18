@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  V2 research-driven Focus additions.
+  Ambient co-presence (body doubling) is deliberately framed as a LOCAL, SIMULATED companion:
+  no camera, no microphone, no network, no account, no real other users, no oversight claims.
+  The First Tiny Step starter is a gentle task-initiation aid, never a harsh alarm.
+-->
+<resources>
+    <!-- Ambient co-presence / "Focus together" -->
+    <string name="focus_presence_menu">Focus together</string>
+    <string name="focus_presence_title">Focus together</string>
+    <string name="focus_presence_note">A quiet, simulated companion on this device only. No camera, no account, and nobody else can see this — just a gentle presence while you work.</string>
+    <string name="focus_presence_intention_label">One line: what are you here for?</string>
+    <string name="focus_presence_intention_hint">e.g. open the doc and write one sentence</string>
+    <string name="focus_presence_intention_default">getting started, one small thing at a time</string>
+    <string name="focus_presence_salience_label">How present should it feel?</string>
+    <string name="focus_presence_salience_quiet">Quiet</string>
+    <string name="focus_presence_salience_gentle">Gentle</string>
+    <string name="focus_presence_salience_noticeable">Noticeable</string>
+    <string name="focus_presence_salience_quiet_note">Two crumbs, barely there. No check-ins.</string>
+    <string name="focus_presence_salience_gentle_note">Three crumbs working alongside you, with an occasional gentle line.</string>
+    <string name="focus_presence_salience_noticeable_note">Four crumbs and more frequent — still quiet — check-ins.</string>
+    <string name="focus_presence_start">Start focus together</string>
+    <string name="focus_presence_stop">Stop focus together</string>
+    <string name="focus_presence_panel_title">Working alongside you</string>
+    <string name="focus_presence_intention_prefix">Your intention</string>
+    <string name="focus_presence_simulated">Simulated · on this device only</string>
+    <string name="focus_presence_checkin_dismiss">Got it</string>
+    <string name="presence_checkin_1">Still with it? One tiny move is enough.</string>
+    <string name="presence_checkin_2">A quiet nudge from your crumbs: go at your own pace.</string>
+    <string name="presence_checkin_3">You're showing up, and that counts.</string>
+    <string name="presence_checkin_4">No rush. Just the next small thing.</string>
+
+    <!-- First Tiny Step starter -->
+    <string name="stuck_tiny_step_label">First tiny step</string>
+    <string name="stuck_tiny_step_loading">Finding one tiny move…</string>
+    <string name="stuck_tiny_step_again">Another one</string>
+    <string name="stuck_starter_heading">Just the first few seconds?</string>
+    <string name="stuck_starter_seconds">Starter length</string>
+    <string name="stuck_starter_button">Start the tiny starter</string>
+    <string name="stuck_starter_running">%1$s s left</string>
+    <string name="stuck_starter_ready">Ready for the next tiny step?</string>
+    <string name="stuck_starter_ready_note">That was enough to begin. Stop here, or take one more small move.</string>
+    <string name="stuck_starter_dismiss">OK</string>
+</resources>

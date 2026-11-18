@@ -66,7 +66,14 @@ val featureModule: Module = module {
             spawnDueOccurrences = get(),
         )
     }
-    viewModelOf(::BrainDumpViewModel)
+    // Voice brain dump: inject the platform SpeechToText (real implementation on Android/iOS,
+    // UnavailableSpeechToText fallback elsewhere). The constructor default keeps other callers compiling.
+    viewModel {
+        BrainDumpViewModel(
+            dumps = get(), saveDumpDraft = get(), processDump = get(),
+            support = get(), appScope = get(), voiceInput = get(),
+        )
+    }
     viewModel { p -> ReviewViewModel(p.get(), get(), get(), get(), get(), get()) }
     viewModel { p ->
         TaskDetailViewModel(
