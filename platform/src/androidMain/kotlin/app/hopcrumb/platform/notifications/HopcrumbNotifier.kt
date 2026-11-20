@@ -281,6 +281,24 @@ class HopcrumbNotifier(context: Context) {
 
     fun postModelDownload(notice: ModelDownloadNotice) = postModelDownload(buildModelDownload(notice))
 
+    /**
+     * "Helper download cancelled": no buttons, not ongoing, and it removes itself after [CANCELLED_TIMEOUT_MS], so even a
+     * copy the download job detached after its end cannot stay in the shade (see [AndroidModelDownloadSurface]).
+     */
+    fun buildModelDownloadCancelled(): Notification = NotificationCompat.Builder(context, HopcrumbChannels.DOWNLOADS)
+        .setSmallIcon(R.drawable.hc_ic_notification)
+        .setColor(BRAND_CORAL)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setShowWhen(false)
+        .setLocalOnly(true)
+        .setCategory(NotificationCompat.CATEGORY_STATUS)
+        .setContentTitle(context.getString(R.string.hc_notif_download_cancelled))
+        .setOngoing(false)
+        .setAutoCancel(true)
+        .setTimeoutAfter(CANCELLED_TIMEOUT_MS)
+        .build()
+
     /** Posts [notification] as the download notification, or cancels it when null. */
     fun postModelDownload(notification: Notification?) {
         if (notification == null) {
@@ -309,6 +327,9 @@ class HopcrumbNotifier(context: Context) {
 }
 
 private const val PROGRESS_MAX = 100
+
+/** The "cancelled" line removes itself after this long ([HopcrumbNotifier.buildModelDownloadCancelled]). */
+private const val CANCELLED_TIMEOUT_MS = 4_000L
 
 /** Brand Coral (`HopcrumbPalette.Coral`), the accent of the notification and its progress bar. */
 private const val BRAND_CORAL = 0xFFFF7A50.toInt()

@@ -11,6 +11,8 @@ import app.hopcrumb.feature.common.AppScope
 import app.hopcrumb.feature.common.DownloadNotificationPrompt
 import app.hopcrumb.feature.common.toActiveDownloadUi
 import app.hopcrumb.feature.navigation.BrainDump
+import app.hopcrumb.feature.navigation.DumpPreview
+import kotlinx.coroutines.async
 import app.hopcrumb.feature.navigation.Home
 import app.hopcrumb.feature.navigation.HowItWorks
 import app.hopcrumb.feature.navigation.NavAction
@@ -31,11 +33,33 @@ internal val OnboardingEnd = NavAction.ResetTo(listOf(Home, BrainDump))
 /**
  * O1 Welcome. Opened from Settings → "How it works" (AC-F1-9) once onboarding is complete: Back instead of Skip.
  */
-class WelcomeViewModel(private val settings: SettingsRepository) : ViewModel() {
+private const val DETECT_TIMEOUT_MS = 2_000L
+
+class WelcomeViewModel(
+    private val settings: SettingsRepository,
+    /** Null in tests that do not need the no-built-in-AI path. */
+    private val aiStatus: AiStatusRepository? = null,
+    private val localModels: LocalModelController? = null,
+) : ViewModel() {
     private val state = MutableStateFlow(WelcomeUiState())
     val uiState: StateFlow<WelcomeUiState> = state.asStateFlow()
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
+
+    /**
+     * True when this phone has no built-in AI (the platform model is unsupported, not just still being checked): the
+     * first run then shows the O1b Brain dump preview before O2 (DumpPreview). Checked for at most 2 s, like O2.
+     */
+    private val noBuiltInAi = viewModelScope.async {
+        val repo = aiStatus ?: return@async false
+        withTimeoutOrNull(DETECT_TIMEOUT_MS) { runCatching { repo.refresh() } }
+        when (repo.modelState.value.platform) {
+            PlatformAiStatus.UNSUPPORTED -> true
+            // Still unknown after 2 s: go by whether the helper is offered here (it is only for phones without one).
+            PlatformAiStatus.UNKNOWN -> localModels?.offer() is LocalModelOffer.Offer
+            PlatformAiStatus.AVAILABLE, PlatformAiStatus.NEEDS_SETUP, PlatformAiStatus.SETTING_UP -> false
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -46,7 +70,11 @@ class WelcomeViewModel(private val settings: SettingsRepository) : ViewModel() {
 
     fun onEvent(event: WelcomeEvent) {
         when (event) {
-            WelcomeEvent.Start -> nav.send(NavAction.Push(HowItWorks(fromSettings = state.value.fromSettings)))
+            WelcomeEvent.Start -> viewModelScope.launch {
+                val fromSettings = state.value.fromSettings || settings.settings.first().onboardingCompleted
+                val target = if (!fromSettings && noBuiltInAi.await()) DumpPreview else HowItWorks(fromSettings = fromSettings)
+                nav.send(NavAction.Push(target))
+            }
             WelcomeEvent.Skip -> viewModelScope.launch {
                 settings.update { it.copy(onboardingCompleted = true) }
                 nav.send(OnboardingEnd)
@@ -71,7 +99,7 @@ class HowItWorksViewModel(
     private val appScope: AppScope,
     private val notificationPrompt: DownloadNotificationPrompt? = null,
 ) : ViewModel() {
-    private val state = MutableStateFlow(HowItWorksUiState(fromSettings = key.fromSettings))
+    private val state = MutableStateFlow(HowItWorksUiState(fromSettings = key.fromSettings, highlightHelper = key.highlightHelper))
     val uiState: StateFlow<HowItWorksUiState> = state.asStateFlow()
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
@@ -142,7 +170,6 @@ class HowItWorksViewModel(
     }
 
     private companion object {
-        const val DETECT_TIMEOUT_MS = 2_000L
         const val MB = 1_000_000L
     }
 }

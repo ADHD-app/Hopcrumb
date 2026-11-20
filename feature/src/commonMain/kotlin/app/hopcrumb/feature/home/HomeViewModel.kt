@@ -270,7 +270,7 @@ class HomeViewModel(
             // Plus (P1) is not in this build (plan Day-1 scope).
             HomeEvent.OpenPlus, HomeEvent.DismissPlusCard -> state.update { it.copy(card = null) }
             HomeEvent.OpenHelperSettings -> nav.send(NavAction.Push(SettingsAi))
-            HomeEvent.PauseHelperDownload, HomeEvent.ResumeHelperDownload, HomeEvent.RetryHelperDownload,
+            HomeEvent.PauseHelperDownload, HomeEvent.ResumeHelperDownload, HomeEvent.RetryHelperDownload, HomeEvent.CancelHelperDownload,
             HomeEvent.DismissHelperDownload -> onHelperDownloadEvent(event)
             is HomeEvent.SnackbarUndo -> undo(event.snackbarId)
             is HomeEvent.SnackbarDismissed -> state.update {
@@ -345,6 +345,7 @@ class HomeViewModel(
         when (event) {
             HomeEvent.PauseHelperDownload -> viewModelScope.launch { runCatching { controller.pause() } }
             HomeEvent.ResumeHelperDownload -> viewModelScope.launch { runCatching { controller.resume() } }
+            HomeEvent.CancelHelperDownload -> viewModelScope.launch { runCatching { controller.cancel() } }
             HomeEvent.RetryHelperDownload -> viewModelScope.launch {
                 val offer = controller.offer() as? LocalModelOffer.Offer ?: return@launch
                 runCatching { controller.download(offer.modelId, settings.settings.first().modelWifiOnly) }

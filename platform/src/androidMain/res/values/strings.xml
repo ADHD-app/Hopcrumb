@@ -21,6 +21,7 @@
     <string name="hc_notif_download_queued">Getting ready to download the helper…</string>
     <string name="hc_notif_download_downloading">Downloading the helper</string>
     <string name="hc_notif_download_paused">Helper download paused</string>
+    <string name="hc_notif_download_cancelled">Helper download cancelled</string>
     <string name="hc_notif_download_verifying">Checking the helper…</string>
     <string name="hc_notif_download_progress">%1$s of %2$s MB</string>
     <string name="hc_notif_download_paused_body">Paused at %1$d%%. Resume whenever you like.</string>

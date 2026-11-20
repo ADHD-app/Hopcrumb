@@ -27,7 +27,12 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 - `how_it_works_screen`, `how_it_works_back_button`, `how_it_works_skip_button`, `how_it_works_detecting`,
   `how_it_works_variant_text`, `how_it_works_offer`, `how_it_works_wifi_switch`, `how_it_works_notice`,
   `how_it_works_continue_button`, `how_it_works_set_up_button`, `how_it_works_not_now_button`,
-  `how_it_works_download_button`, `how_it_works_templates_button`
+  `how_it_works_download_button`, `how_it_works_templates_button`, `how_it_works_offer_highlight` (from the O1b preview)
+- O1b Brain dump preview (first run, phones without built-in AI only): `dump_preview_screen`, `dump_preview_back_button`,
+  `dump_preview_skip_button`, `dump_preview_field` (read-only example), `dump_preview_template`,
+  `dump_preview_continue_button` ("Brain dump" → O2 with the helper highlighted)
+- Helper download card on H1: `home_download_card`, `home_download_pause_button`, `home_download_resume_button`,
+  `home_download_cancel_button`, `home_download_retry_button`, `home_download_dismiss_button`
 
 ## H1 Home (`feature/home`)
 

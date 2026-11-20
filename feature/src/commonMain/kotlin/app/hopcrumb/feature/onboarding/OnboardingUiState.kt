@@ -77,6 +77,8 @@ data class HowItWorksUiState(
     val fromSettings: Boolean = false,
     /** A helper download already running or paused: its progress replaces the offer and the two buttons. */
     val download: HelperDownloadUi? = null,
+    /** Came from the O1b preview on a phone without built-in AI: the helper offer is highlighted (buttons unchanged). */
+    val highlightHelper: Boolean = false,
 )
 
 sealed interface HowItWorksEvent {

@@ -70,6 +70,7 @@ fun EntryProviderScope<NavKey>.featureEntries(onNavigate: (NavAction) -> Unit) {
     entry<About> { AboutRoute(onNavigate) }
     entry<Licences> { LicencesRoute(onNavigate) }
     entry<Routines> { RoutinesRoute(onNavigate) }
+    entry<DumpPreview> { DumpPreviewRoute(onNavigate) }
     entry<EvalRunner> { EvalRunnerScreen(onBack = { onNavigate(NavAction.Back) }) }
 }
 
@@ -220,6 +221,12 @@ internal fun LicencesRoute(onNavigate: (NavAction) -> Unit, vm: LicencesViewMode
     CollectNavigation(vm.navigation, onNavigate)
     val state by vm.uiState.collectAsStateWithLifecycle()
     LicencesScreen(state, vm::onEvent)
+}
+
+@Composable
+internal fun DumpPreviewRoute(onNavigate: (NavAction) -> Unit, vm: app.hopcrumb.feature.onboarding.DumpPreviewViewModel = koinViewModel()) {
+    CollectNavigation(vm.navigation, onNavigate)
+    app.hopcrumb.feature.onboarding.DumpPreviewScreen(vm::onEvent)
 }
 
 @Composable

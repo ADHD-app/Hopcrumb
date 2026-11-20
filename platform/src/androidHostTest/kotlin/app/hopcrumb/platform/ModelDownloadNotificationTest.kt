@@ -84,6 +84,34 @@ class ModelDownloadNotificationTest {
         assertEquals(listOf("Resume", "Cancel"), paused.actions.map { it.title.toString() })
     }
 
+    /**
+     * Cancel from Settings, Home, onboarding or the notification: the active download becomes Hidden. The notification is
+     * first turned into a button-less "cancelled" line that times out (Android ignores cancel() while the keep-alive job
+     * owns it), then cancelled now and again after the job has ended.
+     */
+    @Test
+    fun cancellingAnActiveDownload_leavesNoNotificationWithButtons() {
+        val delays = mutableListOf<Pair<Long, () -> Unit>>()
+        val s = AndroidModelDownloadSurface(notifier, minIntervalMs = 0L, elapsed = { now++ }, later = { d, b -> delays += d to b })
+        s.render(downloading(300_000_000L))
+        assertEquals(2, posted()!!.actions.size) // Pause, Cancel
+
+        s.render(ModelDownloadNotice.Hidden)
+        assertNull(posted())
+        assertEquals(listOf(800L, 3_000L), delays.map { it.first })
+
+        // Even if the system had kept a detached copy, the later passes cancel it again.
+        notifier.postModelDownload(notifier.buildModelDownloadCancelled())
+        delays.forEach { it.second() }
+        assertNull(posted())
+
+        val cancelled = notifier.buildModelDownloadCancelled()
+        assertEquals("Helper download cancelled", cancelled.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertTrue(cancelled.actions.isNullOrEmpty())
+        assertTrue(cancelled.flags and Notification.FLAG_ONGOING_EVENT == 0)
+        assertEquals(4_000L, cancelled.timeoutAfter)
+    }
+
     @Test
     fun finishedReplacesProgressWithATapToDismissLine_andHiddenCancels() {
         surface.render(downloading(700_000_000L))

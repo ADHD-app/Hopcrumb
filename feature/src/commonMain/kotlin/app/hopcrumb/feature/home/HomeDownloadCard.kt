@@ -57,7 +57,7 @@ import org.jetbrains.compose.resources.stringResource
  * download lands the bird celebrates under a crumb burst. Tapping the card opens Settings → AI and steps.
  *
  * Test tags: `home_download_card`, `home_download_title`, `home_download_body`, `home_download_progress`,
- * `home_download_percent`, `home_download_pause_button`, `home_download_resume_button`, `home_download_retry_button`,
+ * `home_download_percent`, `home_download_pause_button`, `home_download_resume_button`, `home_download_cancel_button`, `home_download_retry_button`,
  * `home_download_dismiss_button`.
  */
 @Composable
@@ -132,6 +132,16 @@ internal fun HomeDownloadCard(ui: HelperDownloadUi, onEvent: (HomeEvent) -> Unit
     }
 }
 
+/** Cancel: the same as Settings and the notification; every place follows the one download state. */
+@Composable
+private fun CancelButton(onEvent: (HomeEvent) -> Unit) {
+    TertiaryButton(
+        text = stringResource(Res.string.action_cancel),
+        onClick = { onEvent(HomeEvent.CancelHelperDownload) },
+        modifier = Modifier.testTag("home_download_cancel_button"),
+    )
+}
+
 private fun mascotFor(phase: HelperDownloadPhase): MascotState = when (phase) {
     HelperDownloadPhase.QUEUED, HelperDownloadPhase.VERIFYING -> MascotState.Loader
     HelperDownloadPhase.DOWNLOADING -> MascotState.Peck
@@ -145,18 +155,24 @@ private fun mascotFor(phase: HelperDownloadPhase): MascotState = when (phase) {
 private fun DownloadActions(ui: HelperDownloadUi, onEvent: (HomeEvent) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
         when (ui.phase) {
-            HelperDownloadPhase.QUEUED, HelperDownloadPhase.DOWNLOADING -> SecondaryButton(
-                text = stringResource(Res.string.settings_ai_pause),
-                onClick = { onEvent(HomeEvent.PauseHelperDownload) },
-                modifier = Modifier.testTag("home_download_pause_button"),
-            )
-            HelperDownloadPhase.PAUSED -> PrimaryButton(
-                text = stringResource(Res.string.settings_ai_resume),
-                onClick = { onEvent(HomeEvent.ResumeHelperDownload) },
-                icon = HopcrumbIcons.Play,
-                fillWidth = false,
-                modifier = Modifier.testTag("home_download_resume_button"),
-            )
+            HelperDownloadPhase.QUEUED, HelperDownloadPhase.DOWNLOADING -> {
+                SecondaryButton(
+                    text = stringResource(Res.string.settings_ai_pause),
+                    onClick = { onEvent(HomeEvent.PauseHelperDownload) },
+                    modifier = Modifier.testTag("home_download_pause_button"),
+                )
+                CancelButton(onEvent)
+            }
+            HelperDownloadPhase.PAUSED -> {
+                PrimaryButton(
+                    text = stringResource(Res.string.settings_ai_resume),
+                    onClick = { onEvent(HomeEvent.ResumeHelperDownload) },
+                    icon = HopcrumbIcons.Play,
+                    fillWidth = false,
+                    modifier = Modifier.testTag("home_download_resume_button"),
+                )
+                CancelButton(onEvent)
+            }
             HelperDownloadPhase.VERIFYING -> Unit
             HelperDownloadPhase.DONE -> PrimaryButton(
                 text = stringResource(Res.string.download_done_ok),

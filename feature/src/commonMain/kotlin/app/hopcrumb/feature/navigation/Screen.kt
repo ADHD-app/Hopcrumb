@@ -9,8 +9,11 @@ import kotlinx.serialization.Serializable
 /** O1 */
 @Serializable data object Welcome : Screen
 
-/** O2 */
-@Serializable data class HowItWorks(val fromSettings: Boolean = false) : Screen
+/** O2. [highlightHelper]: opened from the O1b preview on a phone without built-in AI ("Download your helper" stands out). */
+@Serializable data class HowItWorks(val fromSettings: Boolean = false, val highlightHelper: Boolean = false) : Screen
+
+/** O1b Brain dump preview (read-only example), first launch on phones without built-in AI. */
+@Serializable data object DumpPreview : Screen
 
 /** H1 */
 @Serializable data object Home : Screen

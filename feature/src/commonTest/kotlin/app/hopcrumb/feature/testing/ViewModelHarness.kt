@@ -100,7 +100,13 @@ class ViewModelHarness(
 
     fun app() = AppViewModel(domain.settings, aiStatus, domain.reconcileReminders, domain.planDailyCheckIn)
 
-    fun welcome() = WelcomeViewModel(domain.settings).let { it.recording(it.navigation) }
+    fun welcome() = WelcomeViewModel(domain.settings, aiStatus, localModels).let { it.recording(it.navigation) }
+
+    fun dumpPreview() = app.hopcrumb.feature.onboarding.DumpPreviewViewModel(domain.settings).let { it.recording(it.navigation) }
+
+    fun howItWorks(key: app.hopcrumb.feature.navigation.HowItWorks) =
+        app.hopcrumb.feature.onboarding.HowItWorksViewModel(key, domain.settings, aiStatus, localModels, appScope)
+            .let { it.recording(it.navigation) }
 
     fun home() = with(domain) {
         HomeViewModel(

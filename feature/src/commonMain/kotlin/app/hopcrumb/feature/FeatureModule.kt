@@ -17,6 +17,7 @@ import app.hopcrumb.feature.routines.RoutinesViewModel
 import app.hopcrumb.feature.navigation.AppViewModel
 import app.hopcrumb.feature.onboarding.HowItWorksViewModel
 import app.hopcrumb.feature.onboarding.WelcomeViewModel
+import app.hopcrumb.feature.onboarding.DumpPreviewViewModel
 import app.hopcrumb.feature.reminder.ReminderViewModel
 import app.hopcrumb.feature.review.ReviewViewModel
 import app.hopcrumb.feature.settings.AboutViewModel
@@ -55,7 +56,8 @@ val featureModule: Module = module {
 
     // Root and onboarding
     viewModel { AppViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModelOf(::WelcomeViewModel)
+    viewModel { WelcomeViewModel(get(), get(), getOrNull<LocalModelController>()) }
+    viewModelOf(::DumpPreviewViewModel)
     viewModel { p -> HowItWorksViewModel(p.get(), get(), get(), getOrNull<LocalModelController>(), get(), get()) }
 
     // Core loop

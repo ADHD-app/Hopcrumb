@@ -183,6 +183,9 @@ sealed interface HomeEvent {
     data object OpenHelperSettings : HomeEvent
     data object PauseHelperDownload : HomeEvent
     data object ResumeHelperDownload : HomeEvent
+
+    /** Cancel on the card: the partial download is dropped; Settings, onboarding and the notification follow. */
+    data object CancelHelperDownload : HomeEvent
     data object RetryHelperDownload : HomeEvent
     data object DismissHelperDownload : HomeEvent
 

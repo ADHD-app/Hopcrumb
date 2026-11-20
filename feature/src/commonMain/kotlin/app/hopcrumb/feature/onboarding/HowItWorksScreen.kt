@@ -1,5 +1,13 @@
 package app.hopcrumb.feature.onboarding
 
+import androidx.compose.foundation.border
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.semantics.heading
+import app.hopcrumb.core.designsystem.resources.onboarding_helper_highlight
+import app.hopcrumb.core.designsystem.resources.onboarding_helper_highlight_sub
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -139,7 +147,7 @@ fun HowItWorksScreen(state: HowItWorksUiState, onEvent: (HowItWorksEvent) -> Uni
             VariantCard(state)
             val offer = state.offer
             if (state.variant == HowItWorksVariant.LOCAL_ELIGIBLE && offer != null && state.notice == null) {
-                OfferCard(offer, state.download, onEvent, Modifier.enterStagger(0))
+                OfferCard(offer, state.download, onEvent, Modifier.enterStagger(0), highlighted = state.highlightHelper)
             }
             when (val notice = state.notice) {
                 HowItWorksNotice.NoNetwork -> NoticeCard(
@@ -371,8 +379,57 @@ private fun OfferCard(
     download: HelperDownloadUi?,
     onEvent: (HowItWorksEvent) -> Unit,
     modifier: Modifier = Modifier,
+    highlighted: Boolean = false,
 ) {
-    OnboardingCard(modifier.testTag("how_it_works_offer")) {
+    // From the O1b preview: scrolled into view, a Coral outline, a soft glow that breathes twice (none with reduced
+    // motion) and a "Download your helper" heading. The two buttons below stay as they are (AC-F1-4).
+    val bringIntoView = remember { BringIntoViewRequester() }
+    val reduced = HopcrumbTheme.reducedMotion
+    val glow = remember { Animatable(0f) }
+    LaunchedEffect(highlighted) {
+        if (!highlighted) return@LaunchedEffect
+        delay(350)
+        bringIntoView.bringIntoView()
+        if (!reduced) repeat(2) {
+            glow.animateTo(1f, tween(650))
+            glow.animateTo(0.35f, tween(650))
+        } else {
+            glow.snapTo(0.35f)
+        }
+    }
+    val coral = HopcrumbTheme.extendedColors.timerRing
+    val highlight = if (highlighted) {
+        Modifier
+            .bringIntoViewRequester(bringIntoView)
+            .drawBehind {
+                val spread = 10.dp.toPx() * glow.value
+                drawRoundRect(
+                    color = coral.copy(alpha = 0.22f * glow.value),
+                    topLeft = androidx.compose.ui.geometry.Offset(-spread, -spread),
+                    size = androidx.compose.ui.geometry.Size(size.width + spread * 2, size.height + spread * 2),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(28.dp.toPx() + spread),
+                )
+            }
+            .border(2.dp, coral, MaterialTheme.shapes.large)
+            .testTag("how_it_works_offer_highlight")
+    } else {
+        Modifier
+    }
+    OnboardingCard(modifier.then(highlight).testTag("how_it_works_offer")) {
+        if (highlighted && download == null) {
+            Column(Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(Res.string.onboarding_helper_highlight),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    stringResource(Res.string.onboarding_helper_highlight_sub),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         if (download != null) {
             // Reopened from Settings while the helper downloads: show where it is instead of the offer.
             HelperDownloadProgress(

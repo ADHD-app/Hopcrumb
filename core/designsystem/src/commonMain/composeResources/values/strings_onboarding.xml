@@ -32,4 +32,18 @@
     <string name="onboarding_offer_one_way">This is a one-way download. Nothing about you is sent.</string>
     <string name="onboarding_no_network">No connection right now. You can download the helper later in Settings.</string>
     <string name="onboarding_no_space">You need about %1$s MB free. You can do this later in Settings.</string>
+
+    <!-- O1b Brain dump preview, first launch on phones without built-in AI: read-only, then O2 with the helper highlighted. -->
+    <string name="dump_preview_eyebrow">This is a brain dump</string>
+    <string name="dump_preview_intro">You type everything in your head, messy is fine. Here is an example. You will write your own in a moment.</string>
+    <string name="dump_preview_example_label">Example</string>
+    <string name="dump_preview_template_title">Each task gets tiny steps, like this template:</string>
+    <string name="dump_preview_template_task">Tidy a room</string>
+    <string name="dump_preview_template_step_1">Grab one trash bag</string>
+    <string name="dump_preview_template_step_2">Put all visible trash in the bag</string>
+    <string name="dump_preview_template_step_3">Carry dishes and cups to the kitchen</string>
+    <string name="dump_preview_next">Brain dump</string>
+    <string name="dump_preview_next_hint">Next: who writes the steps on this phone.</string>
+    <string name="onboarding_helper_highlight">Download your helper</string>
+    <string name="onboarding_helper_highlight_sub">Recommended: it writes steps for your own tasks, on this phone.</string>
 </resources>
