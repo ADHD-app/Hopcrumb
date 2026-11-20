@@ -15,6 +15,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +64,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
@@ -77,6 +79,10 @@ import app.hopcrumb.core.designsystem.component.SuggestionChip
 import app.hopcrumb.core.designsystem.component.TertiaryButton
 import app.hopcrumb.core.designsystem.icon.HopcrumbIcons
 import app.hopcrumb.core.designsystem.resources.*
+import app.hopcrumb.core.designsystem.component.SectionHeader
+import app.hopcrumb.feature.common.HelperDownloadBar
+import app.hopcrumb.feature.common.RollingPercent
+import app.hopcrumb.feature.common.helperDownloadBody
 import app.hopcrumb.core.designsystem.theme.Sizes
 import app.hopcrumb.core.designsystem.theme.Spacing
 import org.jetbrains.compose.resources.stringResource
@@ -89,6 +95,8 @@ import org.jetbrains.compose.resources.stringResource
  * `dump_draft_indicator`, `dump_try_example_chip`, `dump_mic_button`, `dump_listening`, `dump_mic_message`,
  * `dump_mic_message_action` (reason → continue), `dump_mic_message_secondary_action` (dismiss),
  * `dump_sorting`, `dump_cancel_button`, `dump_continue_button` (Sort it out), `dump_save_one_button`.
+ * Gated (no AI yet, helper downloading, [BrainDumpUiState.gate]): `dump_gate`, `dump_gate_progress`,
+ * `dump_gate_template_<index>`, `dump_gate_home_button`; no field, dictation or sort actions.
  */
 @Composable
 fun BrainDumpScreen(
@@ -102,6 +110,7 @@ fun BrainDumpScreen(
         LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     }
     val exampleText = stringResource(Res.string.dump_example_text)
+    val gate = state.gate
 
     val ext = HopcrumbTheme.extendedColors
     ScreenScaffold(
@@ -114,7 +123,7 @@ fun BrainDumpScreen(
                 onBack = { onEvent(BrainDumpEvent.Back) },
                 tagPrefix = "dump",
             ) {
-                if (state.micAvailable) {
+                if (state.micAvailable && gate == null) {
                     val cd = stringResource(if (state.listening) Res.string.dump_mic_stop_cd else Res.string.dump_mic_start_cd)
                     CircleIconButton(
                         icon = HopcrumbIcons.Mic,
@@ -128,7 +137,13 @@ fun BrainDumpScreen(
             }
         },
         bottomBar = {
-            if (state.sorting) {
+            if (gate != null) {
+                SecondaryButton(
+                    text = stringResource(Res.string.dump_gate_home),
+                    onClick = { onEvent(BrainDumpEvent.Back) },
+                    modifier = Modifier.fillMaxWidth().testTag("dump_gate_home_button"),
+                )
+            } else if (state.sorting) {
                 TertiaryButton(
                     text = stringResource(Res.string.action_cancel),
                     onClick = { onEvent(BrainDumpEvent.CancelSorting) },
@@ -151,6 +166,10 @@ fun BrainDumpScreen(
             }
         },
     ) {
+        if (gate != null) {
+            DumpGate(gate, onEvent)
+            return@ScreenScaffold
+        }
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -266,6 +285,68 @@ fun BrainDumpScreen(
                         textModifier = Modifier.testTag("dump_sorting").semantics { liveRegion = LiveRegionMode.Polite },
                     )
                     SkeletonRows(count = 3)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * D1 while there is no AI yet and the helper is still downloading: a calm card with the live progress and why Brain
+ * dump waits, then "Start from a template" rows (name + step count). Nothing here accepts text.
+ */
+@Composable
+private fun DumpGate(gate: DumpGateUiState, onEvent: (BrainDumpEvent) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = Spacing.screenGutter, vertical = Spacing.sm)
+            .testTag("dump_gate"),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        HopcrumbCard(modifier = Modifier.fillMaxWidth().enterStagger(0), verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                Text(
+                    stringResource(Res.string.dump_gate_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f).semantics { heading() },
+                )
+                gate.download.percent?.let { RollingPercent(it, style = MaterialTheme.typography.titleLarge) }
+            }
+            HelperDownloadBar(gate.download, tag = "dump_gate_progress")
+            Text(
+                helperDownloadBody(gate.download),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Paragraph(stringResource(Res.string.dump_gate_body), muted = true)
+        }
+        if (gate.templates.isNotEmpty()) {
+            SectionHeader(stringResource(Res.string.dump_gate_templates_header), modifier = Modifier.enterStagger(1))
+            gate.templates.forEachIndexed { index, template ->
+                val count = pluralStringResource(Res.plurals.template_steps_count, template.stepCount, template.stepCount.toString())
+                HopcrumbCard(
+                    onClick = if (gate.starting) null else { { onEvent(BrainDumpEvent.StartFromTemplate(template.id)) } },
+                    contentPadding = PaddingValues(horizontal = Spacing.lg, vertical = Spacing.md),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = Sizes.minTouch)
+                        .enterStagger(2 + index)
+                        .testTag("dump_gate_template_$index"),
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                        CrumbTrail(Modifier.size(width = 36.dp, height = 22.dp))
+                        Text(template.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(
+                            count,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = HopcrumbTheme.extendedColors.onCrumb,
+                            modifier = Modifier
+                                .background(HopcrumbTheme.extendedColors.crumb, PillShape)
+                                .padding(horizontal = Spacing.sm, vertical = Spacing.xxs),
+                        )
+                    }
                 }
             }
         }

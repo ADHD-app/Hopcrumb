@@ -74,6 +74,9 @@ val featureModule: Module = module {
         BrainDumpViewModel(
             dumps = get(), saveDumpDraft = get(), processDump = get(),
             support = get(), appScope = get(), voiceInput = get(),
+            // Gate D1 while the helper downloads and no AI is active (LocalModelController is absent in some builds).
+            aiStatus = get(), localModels = getOrNull<LocalModelController>(), templates = get(), purchases = get(),
+            startFromTemplate = get(),
         )
     }
     viewModel { p -> ReviewViewModel(p.get(), get(), get(), get(), get(), get()) }

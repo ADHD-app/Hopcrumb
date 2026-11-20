@@ -37,6 +37,7 @@ import app.hopcrumb.core.domain.usecase.SetReminder
 import app.hopcrumb.core.domain.usecase.SkipCurrentStep
 import app.hopcrumb.core.domain.usecase.SnoozeReminder
 import app.hopcrumb.core.domain.usecase.SplitStepAtCursor
+import app.hopcrumb.core.domain.usecase.StartFromTemplate
 import app.hopcrumb.core.domain.usecase.StartOrResumeFocus
 import app.hopcrumb.core.domain.usecase.ToggleStepDone
 import app.hopcrumb.core.domain.usecase.UndoStepChange
@@ -83,6 +84,7 @@ class FakeDomain(
     val saveReviewedTasks by lazy { SaveReviewedTasks(tasks, dumps, settings, stats, tx, clock, ids) }
     val breakDownTask by lazy { BreakDownTask(tasks, sessions, stepWriter, stats, tx, clock, ids) }
     val applyTemplate by lazy { ApplyTemplate(tasks, templates, tx, clock, ids) }
+    val startFromTemplate by lazy { StartFromTemplate(tasks, templates, applyTemplate, stats, tx, clock, ids) }
     val writeOwnSteps by lazy { WriteOwnSteps(tasks, tx, clock, ids) }
     val editStep by lazy { EditStep(tasks, tx, clock) }
     val addStep by lazy { AddStep(tasks, tx, clock, ids) }

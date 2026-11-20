@@ -2,11 +2,23 @@ package app.hopcrumb.feature.braindump
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.hopcrumb.core.domain.model.AiTier
+import app.hopcrumb.core.domain.model.LocalModel
+import app.hopcrumb.core.domain.model.Template
+import app.hopcrumb.core.domain.model.TemplateId
+import app.hopcrumb.core.domain.model.TemplateOrigin
+import app.hopcrumb.core.domain.port.AiStatusRepository
 import app.hopcrumb.core.domain.port.BrainDumpRepository
+import app.hopcrumb.core.domain.port.LocalModelController
+import app.hopcrumb.core.domain.port.PurchaseRepository
+import app.hopcrumb.core.domain.port.TemplateRepository
 import app.hopcrumb.core.domain.usecase.DumpProgress
 import app.hopcrumb.core.domain.usecase.ProcessDump
 import app.hopcrumb.core.domain.usecase.SaveDumpDraft
+import app.hopcrumb.core.domain.usecase.StartFromTemplate
 import app.hopcrumb.feature.common.AppScope
+import app.hopcrumb.feature.common.HelperDownloadUi
+import app.hopcrumb.feature.common.toActiveDownloadUi
 import app.hopcrumb.feature.common.SupportSheetController
 import app.hopcrumb.feature.navigation.NavAction
 import app.hopcrumb.feature.navigation.NavEffects
@@ -23,6 +35,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -33,6 +47,10 @@ import kotlinx.coroutines.withContext
  * D1 Brain dump (F2). The draft is restored on open and saved 300 ms after the last change through [SaveDumpDraft]
  * (AC-F2-3), flushed when the screen stops and when the entry is popped. "Sort it out" runs [ProcessDump]: X1 first
  * when the safety check matches (AC-F2-11), then the fast path → T1 with the breakdown starting (AC-F3-1), or D2.
+ *
+ * While no AI tier is active and the helper is still downloading ([aiStatus] + [localModels]), D1 is gated: no typing,
+ * a progress card and "Start from a template" rows ([StartFromTemplate] → T1). The gate lifts by itself when the
+ * download ends (tier LOCAL) or is cancelled / fails. Without [aiStatus] or [localModels] D1 is never gated.
  */
 class BrainDumpViewModel(
     private val dumps: BrainDumpRepository,
@@ -45,8 +63,16 @@ class BrainDumpViewModel(
      * previews) keep working; Koin should bind the real platform implementation. See integration notes.
      */
     private val voiceInput: SpeechToText = UnavailableSpeechToText(),
+    private val aiStatus: AiStatusRepository? = null,
+    private val localModels: LocalModelController? = null,
+    private val templates: TemplateRepository? = null,
+    private val purchases: PurchaseRepository? = null,
+    private val startFromTemplate: StartFromTemplate? = null,
 ) : ViewModel() {
-    private val state = MutableStateFlow(BrainDumpUiState())
+    // The gate is known from the first frame, so the field never flashes while a download runs.
+    private val state = MutableStateFlow(
+        BrainDumpUiState(gate = gateDownload(aiStatus?.activeTier?.value, localModels?.state?.value)?.let { DumpGateUiState(it) }),
+    )
     val uiState: StateFlow<BrainDumpUiState> = state.asStateFlow()
     private val nav = NavEffects()
     val navigation: Flow<NavAction> = nav.actions
@@ -56,6 +82,8 @@ class BrainDumpViewModel(
     /** Text changed but not saved yet (survives the cancelled [saveJob] when the ViewModel is cleared). */
     private var pendingText: String? = null
     private var sortJob: Job? = null
+    private var templateJob: Job? = null
+    private var gateTemplates: List<DumpGateTemplate> = emptyList()
     private var voiceJob: Job? = null
     private val saveLock = Mutex()
 
@@ -69,6 +97,7 @@ class BrainDumpViewModel(
                 if (!available && state.value.isRecording) cancelVoice()
             }
         }
+        observeGate()
         viewModelScope.launch {
             val draft = dumps.getDraft()
             if (draft != null && state.value.text.isEmpty()) {
@@ -77,8 +106,46 @@ class BrainDumpViewModel(
         }
     }
 
+    private fun observeGate() {
+        val ai = aiStatus ?: return
+        val models = localModels ?: return
+        viewModelScope.launch {
+            combine(ai.activeTier, models.state) { tier, model -> gateDownload(tier, model) }.collect { download ->
+                if (download != null && state.value.isRecording) cancelVoice()
+                state.update { s ->
+                    s.copy(
+                        gate = download?.let {
+                            s.gate?.copy(download = it) ?: DumpGateUiState(it, gateTemplates)
+                        },
+                    )
+                }
+            }
+        }
+        val templateRepo = templates ?: return
+        viewModelScope.launch {
+            combine(templateRepo.observeAll(), purchases?.entitlement ?: flowOf(null)) { list, entitlement ->
+                startableTemplates(list, plus = entitlement?.plus == true)
+            }.collect { list ->
+                gateTemplates = list
+                state.update { s -> s.copy(gate = s.gate?.copy(templates = list)) }
+            }
+        }
+    }
+
+    private val gated: Boolean get() = state.value.gate != null
+
     fun onEvent(event: BrainDumpEvent) {
+        // Gated: nothing can be typed, dictated or sorted until the helper is ready (or the download stops).
+        if (gated) {
+            when (event) {
+                is BrainDumpEvent.TextChanged, is BrainDumpEvent.TryExample, BrainDumpEvent.SortItOut,
+                BrainDumpEvent.SaveAsOneTask, BrainDumpEvent.StartVoice, BrainDumpEvent.MicTapped,
+                BrainDumpEvent.MicReasonContinue -> return
+                else -> Unit
+            }
+        }
         when (event) {
+            is BrainDumpEvent.StartFromTemplate -> startTemplate(event.templateId)
             is BrainDumpEvent.TextChanged -> textChanged(event.text)
             is BrainDumpEvent.TryExample -> textChanged(event.exampleText)
             BrainDumpEvent.SortItOut -> submit(asOneTask = false)
@@ -172,6 +239,25 @@ class BrainDumpViewModel(
         textChanged(merged)
     }
 
+    private fun startTemplate(id: TemplateId) {
+        val useCase = startFromTemplate ?: return
+        val gate = state.value.gate ?: return
+        if (gate.starting || templateJob?.isActive == true) return
+        state.update { s -> s.copy(gate = s.gate?.copy(starting = true)) }
+        templateJob = viewModelScope.launch {
+            try {
+                val taskId = useCase(id)
+                if (taskId != null) nav.send(NavAction.ReplaceTop(TaskDetail(taskId.value)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Calm: the rows stay and the user can tap again.
+            } finally {
+                state.update { s -> s.copy(gate = s.gate?.copy(starting = false)) }
+            }
+        }
+    }
+
     /** The screen stopped (app in the background, another screen on top) or the entry was popped. */
     fun flush() {
         val text = pendingText ?: return
@@ -234,5 +320,16 @@ class BrainDumpViewModel(
     private companion object {
         /** AC-F2-3: saved within 500 ms of each change. */
         const val DRAFT_DEBOUNCE_MS = 300L
+
+        /** The download progress to gate on: only with no AI tier and a queued, running, paused or verifying download. */
+        fun gateDownload(tier: AiTier?, model: LocalModel?): HelperDownloadUi? =
+            if (tier == AiTier.NONE && model != null) model.toActiveDownloadUi() else null
+
+        /** Free built-ins, then Plus built-ins (only with Plus), then the user's own; names and step counts. */
+        fun startableTemplates(list: List<Template>, plus: Boolean): List<DumpGateTemplate> {
+            val builtIn = list.filter { it.origin == TemplateOrigin.BUILT_IN_FREE || (plus && it.origin == TemplateOrigin.BUILT_IN_PLUS) }
+            val own = list.filter { it.origin == TemplateOrigin.USER }
+            return (builtIn + own).map { DumpGateTemplate(it.id, it.name, it.steps.size) }
+        }
     }
 }

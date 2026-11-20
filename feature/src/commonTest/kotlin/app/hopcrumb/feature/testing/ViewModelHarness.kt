@@ -116,8 +116,11 @@ class ViewModelHarness(
         )
     }.let { it.recording(it.navigation) }
 
-    fun brainDump() = BrainDumpViewModel(domain.dumps, domain.saveDumpDraft, domain.processDump, support, appScope)
-        .let { it.recording(it.navigation) }
+    fun brainDump() = BrainDumpViewModel(
+        domain.dumps, domain.saveDumpDraft, domain.processDump, support, appScope,
+        aiStatus = aiStatus, localModels = localModels, templates = domain.templates, purchases = domain.purchases,
+        startFromTemplate = domain.startFromTemplate,
+    ).let { it.recording(it.navigation) }
 
     fun review(key: ReviewTasks) = with(domain) {
         ReviewViewModel(key, dumps, tasks, processDump, saveReviewedTasks, clock)

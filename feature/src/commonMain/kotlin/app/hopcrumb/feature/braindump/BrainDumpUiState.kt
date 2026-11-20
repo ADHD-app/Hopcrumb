@@ -1,6 +1,8 @@
 package app.hopcrumb.feature.braindump
 
 import androidx.compose.runtime.Immutable
+import app.hopcrumb.core.domain.model.TemplateId
+import app.hopcrumb.feature.common.HelperDownloadUi
 
 /** Messages around the mic (AC-F2-7, AC-F2-9). */
 enum class DumpMicMessage {
@@ -49,6 +51,11 @@ data class BrainDumpUiState(
     val showTryExample: Boolean = true,
     /** Waiting for the split after "Sort it out": skeleton + "Sorting your dump…" + Cancel. */
     val sorting: Boolean = false,
+    /**
+     * Set while no AI tier is active and the helper is still downloading: D1 shows the "still downloading" card and
+     * template rows instead of the field (the draft in [text] is kept, just not shown). Null → the normal D1.
+     */
+    val gate: DumpGateUiState? = null,
 ) {
     val length: Int get() = text.length
     val showCounter: Boolean get() = length >= COUNTER_FROM
@@ -62,6 +69,19 @@ data class BrainDumpUiState(
         const val COUNTER_FROM = 4_500
     }
 }
+
+/** The D1 gate while the helper downloads: its progress and the templates the user can start from instead. */
+@Immutable
+data class DumpGateUiState(
+    val download: HelperDownloadUi,
+    val templates: List<DumpGateTemplate> = emptyList(),
+    /** A template was tapped and its task is being created (rows ignore further taps). */
+    val starting: Boolean = false,
+)
+
+/** One "Start from a template" row: free built-ins, the user's own, and Plus ones only with Plus. */
+@Immutable
+data class DumpGateTemplate(val id: TemplateId, val name: String, val stepCount: Int)
 
 sealed interface BrainDumpEvent {
     /** Every edit (already capped at [BrainDumpUiState.MAX_CHARS] by the screen). */
@@ -97,6 +117,9 @@ sealed interface BrainDumpEvent {
     /** Cancel while sorting (the rule-splitter result is shown, F3 states). */
     data object CancelSorting : BrainDumpEvent
 
-    /** Back: the draft is kept, no dialog (AC-F2-10). */
+    /** Gate: start a task from this template, then open it in T1 (replacing D1). */
+    data class StartFromTemplate(val templateId: TemplateId) : BrainDumpEvent
+
+    /** Back: the draft is kept, no dialog (AC-F2-10). Also the gate's "Back to Home". */
     data object Back : BrainDumpEvent
 }

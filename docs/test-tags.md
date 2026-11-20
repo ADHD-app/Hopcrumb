@@ -55,6 +55,9 @@ Source of truth is the code; the common UI tests in `feature/src/commonTest` ass
 `dump_screen`, `dump_back_button`, `dump_text_field`, `dump_draft_indicator`, `dump_counter`, `dump_limit_message`,
 `dump_try_example_chip`, `dump_mic_button`, `dump_listening`, `dump_mic_message` (+ `_action`), `dump_sorting`,
 `dump_continue_button` (Sort it out), `dump_save_one_button`, `dump_cancel_button`
+- Gate (no AI tier yet and the helper is still downloading; replaces the field and all dump actions): `dump_gate`,
+  `dump_gate_progress`, `dump_gate_template_<index>` (0-based row in the "Start from a template" list),
+  `dump_gate_home_button`
 
 ## D2 Review tasks (`feature/review`)
 

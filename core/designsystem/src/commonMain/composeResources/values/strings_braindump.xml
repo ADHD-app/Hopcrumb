@@ -22,4 +22,9 @@
         <item quantity="one">%1$s line so far</item>
         <item quantity="other">%1$s lines so far</item>
     </plurals>
+    <!-- D1 gate: no AI yet and the helper is still downloading. -->
+    <string name="dump_gate_title">Your helper is still downloading</string>
+    <string name="dump_gate_body">When it's ready, Brain dump turns your thoughts into tasks with steps. Until then, start from a template.</string>
+    <string name="dump_gate_templates_header">Start from a template</string>
+    <string name="dump_gate_home">Back to Home</string>
 </resources>

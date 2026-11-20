@@ -48,6 +48,7 @@ import app.hopcrumb.core.domain.usecase.SnoozeReminder
 import app.hopcrumb.core.domain.usecase.SplitStepAtCursor
 import app.hopcrumb.core.domain.usecase.ObserveTiming
 import app.hopcrumb.core.domain.usecase.ResetTiming
+import app.hopcrumb.core.domain.usecase.StartFromTemplate
 import app.hopcrumb.core.domain.usecase.StartOrResumeFocus
 import app.hopcrumb.core.domain.usecase.ToggleStepDone
 import app.hopcrumb.core.domain.usecase.UndoStepChange
@@ -88,6 +89,7 @@ val useCaseModule: Module = module {
     factoryOf(::SaveReviewedTasks)
     factoryOf(::BreakDownTask)
     factoryOf(::ApplyTemplate)
+    factoryOf(::StartFromTemplate)
     factoryOf(::WriteOwnSteps)
     factoryOf(::EditStep)
     factoryOf(::AddStep)
