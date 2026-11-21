@@ -579,3 +579,10 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
   731 MB pack, although it was installed and unchanged. Google's AI pack docs promise patching for unchanged packs.
   Check again with build 4 after Play has had hours to build patches; if packs still re-download on every update,
   switch Android to `hopcrumb.modelDelivery=http` (R2), where the file survives updates.
+- 1.0.1 (build 3) after the update: Settings showed the helper as "Not downloaded" although Play had the pack. The app
+  recorded the missing file at its first start after the update (or never recorded INSTALLED) and never asked Play
+  again. Tapping Download found the pack at once (verify only, no transfer). Fix in build 4: `ModelDelivery.storeManaged`
+  (true for Play AI packs) lets `reconcile()` adopt a pack it finds, through the usual verify step.
+- The first generation then aborted the runtime: R8 had renamed Llamatik's `GenStream` callbacks, which
+  `libllama_jni.so` looks up by name (`NoSuchMethodError onDelta(Ljava/lang/String;)V`). It fired in the speed check
+  right after INSTALLED. Fix in build 4: keep rule in `androidApp/proguard-rules.pro`. Debug builds never showed it.

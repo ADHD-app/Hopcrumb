@@ -244,7 +244,25 @@ class DefaultModelManager(
             }
             if (repaired.status == LocalModelStatus.PAUSED || repaired.status == LocalModelStatus.FAILED) activeEntry = entry
             publish(repaired)
+            if (repaired.status == LocalModelStatus.NOT_INSTALLED && delivery.storeManaged) adoptStoreFileLocked()
         }
+    }
+
+    /**
+     * Must hold [mutex]. The store may hold a model file the app has not recorded: Play finished the pack while the
+     * app was not running, or an app update re-installed it after the app had already seen it missing. Takes the
+     * first one this device may run through the usual Delivered → VERIFYING (size + SHA-256) → INSTALLED path; fetch
+     * finds the file at once, so nothing is downloaded.
+     */
+    private suspend fun adoptStoreFileLocked() {
+        val eligible = eligibility() as? LocalEligibility.Eligible ?: return
+        val entry = listOfNotNull(eligible.recommended, eligible.smallerOption)
+            .map(manifest::entry)
+            .filter { device.totalRamBytes >= it.minTotalRamBytes }
+            .firstOrNull { fileMatches(it) } ?: return
+        activeEntry = entry
+        publish(entry.model(LocalModelStatus.QUEUED))
+        launchFetch(entry, wifiOnly = true)
     }
 
     override suspend fun recordTokensPerSecond(value: Float) = mutex.withLock {

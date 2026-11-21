@@ -218,6 +218,42 @@ class ModelManagerTest {
     }
 
     @Test
+    fun storeManagedFileTheAppHasNotRecorded_isVerifiedAndAdoptedAtStart() = runTest {
+        fun model(status: LocalModelStatus) = LocalModel(status, P.id, P.version, P.sizeBytes, 3, P.sha256, null, null, null)
+
+        // Play finished the pack (or an update re-installed it) after the app had recorded "not installed".
+        for (persisted in listOf(DeviceState.DEFAULT_LOCAL_MODEL, model(LocalModelStatus.NOT_INSTALLED))) {
+            Env(this, initial = persisted).let { env ->
+                env.delivery.storeManaged = true
+                val delivered = env.delivery.deliver(P, TestModels.PRIMARY_CONTENT)
+                env.manager.reconcile()
+                assertEquals(LocalModelStatus.QUEUED, env.status)
+                env.delivery.script.send(delivered) // Play's fetch reports the pack as already there
+                runCurrent()
+                assertEquals(1, env.delivery.fetches)
+                assertEquals(LocalModelStatus.INSTALLED, env.status)
+                assertEquals(P.id, env.manager.state.value.modelId)
+            }
+        }
+        // Nothing in the store → stays NOT_INSTALLED, no fetch.
+        Env(this).let { env ->
+            env.delivery.storeManaged = true
+            env.manager.reconcile()
+            runCurrent()
+            assertEquals(LocalModelStatus.NOT_INSTALLED, env.status)
+            assertEquals(0, env.delivery.fetches)
+        }
+        // An app-owned file (HTTP, side-load) is not adopted: the persisted state is the authority there.
+        Env(this).let { env ->
+            env.delivery.deliver(P, TestModels.PRIMARY_CONTENT)
+            env.manager.reconcile()
+            runCurrent()
+            assertEquals(LocalModelStatus.NOT_INSTALLED, env.status)
+            assertEquals(0, env.delivery.fetches)
+        }
+    }
+
+    @Test
     fun aTransferLostWithTheProcessRestartsAtStart_butAUserPauseStaysPaused() = runTest {
         fun model(status: LocalModelStatus) = LocalModel(status, P.id, P.version, P.sizeBytes, 3, P.sha256, null, null, null)
 

@@ -50,6 +50,9 @@ class PlayAiPackDelivery(
 
     @Volatile private var activePack: String? = null
 
+    /** Play installs and updates the pack itself (also with each app update). */
+    override val storeManaged: Boolean get() = true
+
     override fun fetch(entry: ModelManifestEntry, wifiOnly: Boolean): Flow<DeliveryEvent> {
         val pack = entry.packName() ?: return flowOf(DeliveryEvent.Failed(ModelFailure.UNKNOWN))
         return callbackFlow {

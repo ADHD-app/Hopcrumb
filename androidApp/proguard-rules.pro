@@ -6,3 +6,14 @@
 # WorkManagerInitializer ("Failed to create an instance of class androidx.work.impl.WorkDatabase"). Room 3 ships the
 # equivalent rule with <init>() itself.
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
+
+# Llamatik streaming callback. libllama_jni.so looks up onDelta / onComplete / onError by name on the object passed to
+# LlamaBridge.generateStream / generateJsonStream (LlamatikEngine.asGenStream). Llamatik 2.4.0's consumer rules keep
+# only the Stable Diffusion adapter, so R8 renamed them and the first generation in a release build aborted the
+# runtime (NoSuchMethodError "onDelta(Ljava/lang/String;)V" in nativeGenerateStream, Pixel 6a, build 3).
+-keep interface com.llamatik.core.platform.GenStream { *; }
+-keepclassmembers class * implements com.llamatik.core.platform.GenStream {
+    public void onDelta(java.lang.String);
+    public void onComplete();
+    public void onError(java.lang.String);
+}

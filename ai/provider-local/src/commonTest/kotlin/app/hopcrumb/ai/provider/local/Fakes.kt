@@ -129,6 +129,7 @@ class FakeModelDelivery(private val fs: FileSystem, private val dir: Path) : Mod
     var resumes = 0
     var cancels = 0
     val removed = mutableListOf<String>()
+    override var storeManaged = false
 
     fun pathOf(entry: ModelManifestEntry): Path = dir / entry.fileName
 

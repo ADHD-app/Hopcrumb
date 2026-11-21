@@ -20,6 +20,13 @@ interface ModelDelivery {
 
     /** Path if the file is already on the device (unverified). */
     suspend fun locate(entry: ModelManifestEntry): String?
+
+    /**
+     * True when the store, not the app, owns the file (Play AI packs): it can arrive or be replaced while the app is
+     * not running (an app update brings the pack with it), so the persisted state is only a cache and [ModelManager]
+     * adopts a file it finds at start ([ModelManager.reconcile]).
+     */
+    val storeManaged: Boolean get() = false
 }
 
 sealed interface DeliveryEvent {
