@@ -33,6 +33,8 @@ import kotlin.coroutines.resumeWithException
  * Channel A (plan §6.8): the model comes from Google Play as an on-demand AI pack (`:aipack-helper-primary`,
  * `:aipack-helper-small`), so the base download stays small and no server of ours is involved. Play keeps the file in
  * the app's internal storage; [locate] returns `<pack assets>/<fileName>`, which llama.cpp reads like any other file.
+ * Release builds wrap it in [DetachingStoreDelivery], which moves the file out of the pack and removes the pack, so app
+ * updates do not download it again.
  *
  * - Wi-Fi only on: Play's WAITING_FOR_WIFI is reported as [DeliveryEvent.WaitingForWifi] and Play continues on Wi-Fi.
  * - Wi-Fi only off: above 200 MB on mobile data Play asks for consent; the delivery shows Play's dialog from the resumed

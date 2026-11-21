@@ -66,7 +66,7 @@ val localProviderModule: Module = module {
     single<ModelDelivery> {
         val modelsDir = get<AppPaths>().modelsDir.toPath()
         when (get<DeliveryChoice>()) {
-            DeliveryChoice.AI_PACK -> platformAiPackDelivery()
+            DeliveryChoice.AI_PACK -> platformAiPackDelivery()?.let { DetachingStoreDelivery(it, modelsDir, FileSystem.SYSTEM) }
                 ?: DebugModelDelivery(searchDirs = listOf(modelsDir), fileSystem = FileSystem.SYSTEM)
             DeliveryChoice.HTTP -> platformHttpDelivery(
                 urlFor = { entry -> HttpModelDelivery.urlFor(entry, getOrNull<AppConfig>()?.modelBaseUrl) },

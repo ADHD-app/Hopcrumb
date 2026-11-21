@@ -605,3 +605,10 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
   Play installs an updated pack after the app itself, and `reconcile()` looked for a store-installed file once per
   process. Fix in build 6: later `reconcile()` calls (every tier check: brain dump, breakdown, Settings) look again
   while the state is NOT_INSTALLED and no transfer runs. The look is local (`getPackLocation`), no Play request.
+- Update to build 6, offered 7 minutes after the release: about 750 MB again, so 3 of 4 updates re-downloaded the
+  unchanged pack (only 3→4, installed after Play had refused the update for about 10 minutes, did not). Patch timing on
+  Play's side is not something the app controls, so from build 7 the app takes the file out of Play's hands:
+  `DetachingStoreDelivery` moves the delivered (or update-installed) GGUF into `no_backup/models/<id>-v<version>/`
+  (a rename on the same partition) and calls `removePack`, so the pack is no longer installed and app updates skip it.
+  Expected: the update to build 7 may still download it (the pack is still installed under build 5/6); the update
+  after build 7 has started once should be about 28 MB. Check that on the next update.
