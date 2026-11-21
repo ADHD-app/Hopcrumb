@@ -571,3 +571,11 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
 - Download on a device. Local `bundletool --local-testing` was skipped (the standalone bundletool jar could not be
   fetched in that session); the first check is the internal testing track on the Pixel 6a: Download → progress →
   INSTALLED → a breakdown on LOCAL; Wi-Fi-only waiting; Pause/Resume (cancel + fetch again); Delete (`removePack`).
+
+### Internal track, Pixel 6a (2026-11-21)
+- 1.0.0 (build 2) from Play: the helper pack downloaded and Play started the app's `ExtractionForegroundService` to
+  unpack it (so that merged service is used, not dormant).
+- Update to 1.0.1 (build 3), uploaded minutes earlier: the Play Store showed about 759 MB and re-downloaded the full
+  731 MB pack, although it was installed and unchanged. Google's AI pack docs promise patching for unchanged packs.
+  Check again with build 4 after Play has had hours to build patches; if packs still re-download on every update,
+  switch Android to `hopcrumb.modelDelivery=http` (R2), where the file survives updates.
