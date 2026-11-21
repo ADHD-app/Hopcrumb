@@ -51,7 +51,10 @@ interface ModelManager : LocalModelSource {
     /** The manifest entry of the installed model, or null. */
     fun installedEntry(): ModelManifestEntry?
 
-    /** App start: file still there? state consistent? manifest version changed? Idempotent. */
+    /**
+     * App start: file still there? state consistent? manifest version changed? Idempotent. Later calls only look for a
+     * model the store installed by itself while the state is NOT_INSTALLED ([ModelDelivery.storeManaged]).
+     */
     suspend fun reconcile()
 
     /**
@@ -224,7 +227,14 @@ class DefaultModelManager(
 
     override suspend fun reconcile() {
         mutex.withLock {
-            if (reconciled) return
+            if (reconciled) {
+                // Play can finish installing a pack after this process first looked (an app update installs the
+                // pack after the app itself), so a later look adopts it without a restart.
+                if (delivery.storeManaged && job?.isActive != true && _state.value.status == LocalModelStatus.NOT_INSTALLED) {
+                    adoptStoreFileLocked()
+                }
+                return
+            }
             reconciled = true
             if (!localTierEnabled) return publish(_state.value.copy(status = LocalModelStatus.NOT_ELIGIBLE))
             val persisted = runCatchingNonCancel { store?.state?.first()?.localModel } ?: _state.value

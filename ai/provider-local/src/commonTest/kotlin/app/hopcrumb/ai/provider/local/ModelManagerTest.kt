@@ -254,6 +254,37 @@ class ModelManagerTest {
     }
 
     @Test
+    fun storeFileThatArrivesAfterStart_isAdoptedOnALaterLook_withoutARestart() = runTest {
+        // An app update: the app starts before Play has finished installing the updated pack.
+        Env(this).let { env ->
+            env.delivery.storeManaged = true
+            env.manager.reconcile()
+            runCurrent()
+            assertEquals(LocalModelStatus.NOT_INSTALLED, env.status)
+
+            val delivered = env.delivery.deliver(P, TestModels.PRIMARY_CONTENT)
+            env.manager.reconcile() // the next tier check (brain dump, Settings)
+            assertEquals(LocalModelStatus.QUEUED, env.status)
+            env.delivery.script.send(delivered)
+            runCurrent()
+            assertEquals(LocalModelStatus.INSTALLED, env.status)
+
+            env.manager.reconcile() // installed: nothing more happens
+            runCurrent()
+            assertEquals(1, env.delivery.fetches)
+        }
+        // App-owned files are still never adopted, however often the app looks.
+        Env(this).let { env ->
+            env.manager.reconcile()
+            env.delivery.deliver(P, TestModels.PRIMARY_CONTENT)
+            env.manager.reconcile()
+            runCurrent()
+            assertEquals(LocalModelStatus.NOT_INSTALLED, env.status)
+            assertEquals(0, env.delivery.fetches)
+        }
+    }
+
+    @Test
     fun aTransferLostWithTheProcessRestartsAtStart_butAUserPauseStaysPaused() = runTest {
         fun model(status: LocalModelStatus) = LocalModel(status, P.id, P.version, P.sizeBytes, 3, P.sha256, null, null, null)
 

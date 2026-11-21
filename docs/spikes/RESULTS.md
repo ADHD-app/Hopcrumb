@@ -599,3 +599,9 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
 - Checked on the Pixel 6a with the new `r8check` build type (release R8 output, debuggable, `app.hopcrumb.r8`, model
   side-loaded): the sample dump gives 7 tasks in 13–14 s; "Break it down" gives 5 steps in 27 s. One run directly after
   an install fell back to the rule split after 5 s; not reproduced in five later runs.
+- 1.0.1 (build 5) from Play: the update downloaded about 760 MB (the pack again), and right after it Settings showed
+  no helper although the app's user data was 733 MB. After a force-stop and relaunch the same build adopted the pack
+  ("Ready"), and "Sort it out" gave 4 AI tasks in about 10 s. So the pack arrived after the first start's only look:
+  Play installs an updated pack after the app itself, and `reconcile()` looked for a store-installed file once per
+  process. Fix in build 6: later `reconcile()` calls (every tier check: brain dump, breakdown, Settings) look again
+  while the state is NOT_INSTALLED and no transfer runs. The look is local (`getPackLocation`), no Play request.
