@@ -15,6 +15,26 @@ class ModelDownloadObserverTest {
         DeviceState.DEFAULT_LOCAL_MODEL.copy(status = status, modelId = "m", sizeBytes = 1_000L, downloadedBytes = downloaded, failure = failure)
 
     @Test
+    fun playAiPack_storeShowsTheTransfer_appShowsOnlyCheckingReadyAndFailed() {
+        for (status in listOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.PAUSED)) {
+            assertEquals(ModelDownloadNotice.Hidden, downloadNotice(LocalModelStatus.QUEUED, model(status, 300L), storeShowsProgress = true))
+        }
+        assertEquals(
+            Phase.VERIFYING,
+            (downloadNotice(LocalModelStatus.DOWNLOADING, model(LocalModelStatus.VERIFYING, 1_000L), storeShowsProgress = true)
+                as ModelDownloadNotice.Active).phase,
+        )
+        assertEquals(
+            ModelDownloadNotice.Finished,
+            downloadNotice(LocalModelStatus.VERIFYING, model(LocalModelStatus.INSTALLED, 1_000L), storeShowsProgress = true),
+        )
+        assertEquals(
+            ModelDownloadNotice.Failed(ModelFailure.NO_SPACE),
+            downloadNotice(LocalModelStatus.DOWNLOADING, model(LocalModelStatus.FAILED, failure = ModelFailure.NO_SPACE), storeShowsProgress = true),
+        )
+    }
+
+    @Test
     fun runningDownloadShowsProgressPercent() {
         val notice = downloadNotice(LocalModelStatus.QUEUED, model(LocalModelStatus.DOWNLOADING, downloaded = 425L))
         assertEquals(ModelDownloadNotice.Active(Phase.DOWNLOADING, 425L, 1_000L), notice)

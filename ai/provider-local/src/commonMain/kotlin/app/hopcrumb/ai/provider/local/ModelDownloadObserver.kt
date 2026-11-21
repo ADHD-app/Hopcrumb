@@ -20,6 +20,11 @@ class ModelDownloadObserver(
     private val surface: ModelDownloadSurface?,
     private val aiStatus: () -> AiStatusRepository?,
     private val scope: CoroutineScope,
+    /**
+     * True when the store shows the transfer itself (Play AI packs: the Play Store's "Additional file for Hopcrumb"
+     * notification). The app then shows no transfer progress of its own, only checking, ready and failed.
+     */
+    private val storeShowsProgress: Boolean = false,
 ) {
     private var job: Job? = null
 
@@ -31,7 +36,7 @@ class ModelDownloadObserver(
             runCatchingNonCancel { manager.resumeInterrupted() }
             var previous: LocalModelStatus? = null
             combine(manager.state, manager.verifiedBytes, ::Pair).collect { (model, verified) ->
-                val notice = downloadNotice(previous, model, verified)
+                val notice = downloadNotice(previous, model, verified, storeShowsProgress)
                 runCatchingNonCancel { surface?.render(notice) }
                 if (notice == ModelDownloadNotice.Finished) runCatchingNonCancel { aiStatus()?.refresh() }
                 previous = model.status
@@ -43,13 +48,20 @@ class ModelDownloadObserver(
 /**
  * Maps one model state to what the download surface shows. [previous] is the status seen just before in this process
  * (null for the first value): an INSTALLED or FAILED state restored at app start shows nothing, so a stale "ready" or
- * "stopped" notification never reappears after a restart.
+ * "stopped" notification never reappears after a restart. With [storeShowsProgress] the queued, downloading and paused
+ * states show nothing, because the store's own notification already shows that transfer (no duplicate).
  */
-fun downloadNotice(previous: LocalModelStatus?, model: LocalModel, verifiedBytes: Long = 0L): ModelDownloadNotice {
+fun downloadNotice(
+    previous: LocalModelStatus?,
+    model: LocalModel,
+    verifiedBytes: Long = 0L,
+    storeShowsProgress: Boolean = false,
+): ModelDownloadNotice {
     val total = model.sizeBytes ?: 0L
     fun active(phase: Phase, bytes: Long = model.downloadedBytes) =
         ModelDownloadNotice.Active(phase, bytes.coerceIn(0L, total.coerceAtLeast(0L)), total)
     val wasActive = previous in TRANSFER_STATES
+    if (storeShowsProgress && model.status in STORE_SHOWN_STATES) return ModelDownloadNotice.Hidden
     return when (model.status) {
         LocalModelStatus.QUEUED -> active(Phase.QUEUED)
         LocalModelStatus.DOWNLOADING -> active(Phase.DOWNLOADING)
@@ -66,3 +78,6 @@ fun downloadNotice(previous: LocalModelStatus?, model: LocalModel, verifiedBytes
 private val TRANSFER_STATES = setOf(
     LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.PAUSED, LocalModelStatus.VERIFYING,
 )
+
+/** Shown by the store's own notification when [ModelDownloadObserver.storeShowsProgress]. */
+private val STORE_SHOWN_STATES = setOf(LocalModelStatus.QUEUED, LocalModelStatus.DOWNLOADING, LocalModelStatus.PAUSED)

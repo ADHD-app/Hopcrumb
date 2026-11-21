@@ -124,6 +124,7 @@ val localProviderModule: Module = module {
             surface = getOrNull<ModelDownloadSurface>(),
             aiStatus = { getOrNull<AiStatusRepository>() },
             scope = get<LocalAiScope>().scope,
+            storeShowsProgress = get<DeliveryChoice>() == DeliveryChoice.AI_PACK,
         ).also { it.start() }
     }
 }
