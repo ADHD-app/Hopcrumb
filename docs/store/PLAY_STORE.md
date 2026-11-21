@@ -12,9 +12,10 @@ claims, and never imply every phone gets AI.
 | Item | State | Effect on the answers |
 |---|---|---|
 | Gemini Nano tier (ML Kit GenAI Prompt API) | In the build (`hopcrumb.includeNano=true`, OD-3) | ML Kit sends Google diagnostics and a per-installation ID → must be declared |
-| Downloaded helper (HTTP from our Cloudflare R2 bucket) | In the build; off until `hopcrumb.modelBaseUrl` is set | One-way download; no ID in the request (privacy blocker 4) |
-| Play Billing (Plus) | **Not built yet.** Library pinned (9.1.0), no code | Text in [brackets] below assumes it ships; drop it if Plus is not in v1.0 |
-| Voice input (own mic button) | **Not shipped** (stub) | The listing must not mention voice |
+| Downloaded helper | In the build. Android release: on-demand Play AI packs (`hopcrumb.modelDelivery=aipack`, `21bec41`); iOS and debug: HTTP from R2 | Downloaded through Google Play only when the user asks for the helper; no ID of ours in the request |
+| Play Billing (Plus) | **Not built yet.** Library pinned (9.1.0), no code | Plus is left out of the listing until it ships |
+| Voice brain dump (Dictate) | **Shipped** (`443aad1`). On-device recognition only: Android gates on `isOnDeviceRecognitionAvailable()` (API 33+), iOS sets `requiresOnDeviceRecognition`; never a cloud engine | Listing says "type or say" and states voice stays on the phone. `RECORD_AUDIO` is in the manifest, so Data safety must answer the audio question accordingly |
+| v2 features (What now, Brain weather, focus companion + room sound, time-blindness aids, routines, widgets, Quick Settings tile, share target, lock-screen timer) | **Shipped**, all on `main` since `f55c1ee` | Described in the listing; Android widgets and tile only |
 | Analytics, crash reporting, ads, accounts | None (`scripts/check-privacy.sh` enforces it) | Nothing to declare |
 
 ---
@@ -46,12 +47,22 @@ Stuck on a task you can't seem to start? Hopcrumb breaks it into tiny steps, so 
 Built for people who get stuck starting tasks, and made with ADHD brains in mind.
 
 HOW IT WORKS
-• Brain dump: type out everything on your mind. Hopcrumb splits it into separate tasks.
+• Brain dump: type or say everything on your mind. Hopcrumb splits it into separate tasks.
 • Break it down: each task becomes a short list of small, concrete steps with time estimates.
 • Make it smaller: a step still too big? One tap splits it again.
 • Focus: work one step at a time with a visual timer. It keeps running on the lock screen and in a notification.
-• I'm stuck: get a gentle nudge for the step in front of you.
+• I'm stuck: get an even tinier first step and a gentle 10, 20 or 30 second starter.
 • Done: tick off steps as you go and enjoy a small celebration when the task is finished.
+
+HELP FOR HARD DAYS
+• What now: can't decide where to begin? Hopcrumb suggests one good place to start, plus a smaller plan for low days.
+• Brain weather: say how your energy and mood feel today, and the plan fits your day. Need a break? Take a guilt-free pause day.
+• Focus companion: the little bird works beside you while you focus, with gentle check-ins and optional room sounds.
+• Time you can see: "done around 4:35" on tasks and in Focus, and estimates that learn from how long your steps really take.
+
+ROUTINES AND QUICK CAPTURE
+• Repeat any task every day, on weekdays or on days you choose. Starter routines for mornings, leaving the house, winding down and a weekly reset.
+• Home screen widgets show your next step. A one-tap dump widget, a Quick Settings tile and Share to Hopcrumb catch a thought before it's gone.
 
 STEPS ON EVERY PHONE
 • On supported phones, on-device AI writes the steps on your phone.
@@ -65,30 +76,28 @@ GENTLE BY DESIGN
 
 YOUR TASKS STAY ON YOUR PHONE
 No account. No cloud. No ads.
-Everything you type is stored and processed on your phone. Your tasks, steps and brain dumps are never uploaded. Hopcrumb has no accounts and no servers that receive anything you write, and no analytics or crash-reporting code of our own.
-The network is used only to download the optional helper (a one-way download)[, for purchases through Google Play,] and by Google's ML Kit on phones with a built-in AI model, which sends Google technical measurements about how the feature performs. It does not send what you write.
+Everything you type or say is stored and processed on your phone. Your tasks, steps and brain dumps are never uploaded. Voice brain dump uses only your phone's on-device speech recognition (available on many phones with Android 13 or newer), and Hopcrumb never sends your voice to a cloud service. Hopcrumb has no accounts and no servers that receive anything you write, and no analytics or crash-reporting code of our own.
+The network is used only when you choose to download the optional helper (delivered by Google Play), and by Google's ML Kit on phones with a built-in AI model, which sends Google technical measurements about how the feature performs. It does not send what you write.
 Export everything as JSON or Markdown at any time, free, and import a JSON export on a new phone.
-
-[HOPCRUMB PLUS
-Everything above is free and unlimited. Plus is one payment, no subscription: about 40 more templates in four packs (Home reset, Work and email, Student, Life admin), unlimited saved templates, 4 more themes, 3 more timer faces and more celebration styles.]
 
 PLEASE NOTE
 Hopcrumb is a productivity tool. It is not a medical device. It does not diagnose, treat, cure or prevent ADHD or any other condition, and it does not replace care from a qualified professional. Steps and time estimates are written automatically on your phone and can be wrong. Use your own judgment. If you are in crisis, contact your local emergency services.
 ```
 
-About 2,600 characters with the bracketed text, so there is room to add a line or two. Each bullet was checked
-against the plan's rules:
+3,403 / 4,000 characters. Entered in the Play Console on 2026-11-21 (default listing, en-US, saved as draft). Each part
+was checked against the plan's rules and the code on `main` (`f55c1ee`):
 
 - **"On-device AI on supported phones"** (11.4) instead of naming Gemini Nano.
 - **"Breaks it into tiny steps"** leads the description (11.1 item 18).
-- **"Never uploaded"** is limited to what the user writes. Network use is listed (11.3 Android full statement, item 3
-  kept because the Nano tier ships).
+- **"Never uploaded"** is limited to what the user writes or says. Network use is listed (11.3 Android full statement,
+  item 3 kept because the Nano tier ships). The helper line says Google Play delivers it (Play AI packs).
+- **Voice:** "type or say" plus an explicit on-device-only sentence, because dictation never uses a cloud recognizer
+  (`AndroidSpeechToText`, `IosSpeechToText`). It is not on every phone, hence "available on many phones with
+  Android 13 or newer".
+- **v2 features** use the app's own names (What now, Brain weather, starter routines from `StarterRoutines.kt`).
+  Co-presence ("Focus together") is folded into "Focus companion" and not described as real people.
 - **Disclaimer:** the full text from 11.4, as AC-F13-5 requires in the listing.
-- **Not mentioned:**
-  - Voice, which does not ship.
-  - The home-screen widget, planned for v1.1.
-  - Exact model sizes, which can change. The app shows the size before downloading.
-- **Import:** if import does not ship in v1.0, drop "and import a JSON export on a new phone".
+- **Not mentioned:** Plus (not built), exact model sizes (the app shows the size before downloading), iOS-only parts.
 
 ### Release notes for the first version (500)
 
@@ -96,13 +105,16 @@ against the plan's rules:
 First release. Brain dump, tiny steps, a visual focus timer, gentle reminders and free export. Your tasks stay on your phone.
 ```
 
-### Graphics (to make)
+### Graphics (uploaded 2026-11-21)
 
-| Asset | Spec | Note |
+Made with the app-store-screenshots editor, style "Paper Sticker" (option 3), from real Pixel 6a captures of `main`.
+The editor projects and exports live in the git-ignored `store-screenshots/` folder (`final/` holds the uploaded files).
+
+| Asset | Spec | Uploaded |
 |---|---|---|
-| App icon | 512 × 512 PNG, 32-bit | From `branding/` (other session) |
-| Feature graphic | 1024 × 500 PNG/JPG | Lead with "Break big tasks into tiny steps" |
-| Phone screenshots | 2–8, 9:16, min 1080 px on the short side | Suggested order: Home with tasks → steps of one task → Focus timer → brain dump → Your data (export). Caption the AI screenshot "On supported phones" and show at least one template-written list (plan 11.2 item 5, honest about the fallback) |
+| App icon | 512 × 512 PNG | `branding/logo/png/play-store-icon-512.png` |
+| Feature graphic | 1024 × 500 PNG | Butter paper, icon, "Break big tasks into tiny steps." and the bird on crumb stairs |
+| Phone screenshots | 8 × 1080 × 1920 PNG | 1 Big tasks, tiny steps · 2 From mess to a list (shows Dictate) · 3 A timer you can see · 4 Stuck? Make it smaller · 5 Can't decide? We'll pick · 6 Plans that fit today's brain · 7 Every step counts · 8 Made for ADHD brains (exact privacy line). Steps shown are template-written and no slide calls them AI |
 
 ---
 
