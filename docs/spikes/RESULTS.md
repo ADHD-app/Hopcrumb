@@ -618,3 +618,6 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
   called `removePack(helper_primary)` (Play: `removeModule for package: app.hopcrumb`); user data stayed at about
   733 MB, Settings showed "Ready", and after a cold start the AI wrote the breakdown steps from the moved file. Still to
   see: the next update should not include the pack at all, whenever it is taken.
+- Update to 1.0.2 (build 8), taken minutes after the upload: Play offered 29 MB at once and downloaded 27.8 MB (base,
+  dex metadata, arm64/en/xxhdpi configs; no `helper_primary`), installed in seconds; the helper stayed "Ready". The
+  detached model is no longer part of app updates.
