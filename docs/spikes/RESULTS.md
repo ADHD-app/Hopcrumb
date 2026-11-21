@@ -621,3 +621,7 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
 - Update to 1.0.2 (build 8), taken minutes after the upload: Play offered 29 MB at once and downloaded 27.8 MB (base,
   dex metadata, arm64/en/xxhdpi configs; no `helper_primary`), installed in seconds; the helper stayed "Ready". The
   detached model is no longer part of app updates.
+- Delete → Download on 1.0.2: "Delete helper" freed the space (810 → 78 MB) and called `removePack`; Download fetched
+  the pack from Play (731 MB in about 2.5 min), then the app moved the file and removed the pack again
+  (`removeModule` right after `notifyModuleCompleted`); 810 MB used, "Ready", and a cold-start brain dump gave 4 AI
+  titles in 9 s.
