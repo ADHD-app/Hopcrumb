@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Full LOCAL model state, provided by `:ai:provider-local` (`ModelManager.state`) when that tier is built in. */
 interface LocalModelSource {
@@ -110,8 +111,17 @@ class DefaultAiStatusRepository(
 
     override fun setUpPlatformModel(): Flow<Int> = platformProvider?.setUp() ?: emptyFlow()
 
+    /**
+     * A PLATFORM check that never answers (ML Kit that failed to initialise leaves `checkStatus()` pending forever:
+     * Pixel 6a release build 4) must not hold back LOCAL or the request: after [PLATFORM_CHECK_TIMEOUT_MS] it is
+     * UNKNOWN, which is re-checked at the next resolution anyway.
+     */
     private suspend fun safeCapability(provider: AiProvider): AiCapability = try {
-        provider.capability()
+        if (provider.tier == AiTier.PLATFORM) {
+            withTimeoutOrNull(PLATFORM_CHECK_TIMEOUT_MS) { provider.capability() } ?: AiCapability.unknown(provider.tier)
+        } else {
+            provider.capability()
+        }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Throwable) {
@@ -133,4 +143,8 @@ class DefaultAiStatusRepository(
         installedAt = null,
         measuredTokensPerSec = null,
     )
+
+    internal companion object {
+        const val PLATFORM_CHECK_TIMEOUT_MS = 3_000L
+    }
 }

@@ -68,6 +68,16 @@ android {
         // Plan §0.5: debug builds install side by side as app.hopcrumb.debug.
         getByName("debug") { applicationIdSuffix = ".debug" }
         getByName("release") { signingConfigs.findByName("upload")?.let { signingConfig = it } }
+        // The release R8 output, but debuggable and debug-signed, beside the Play install as app.hopcrumb.r8. Debug
+        // channels (side-load) and logs apply, so LOCAL / ML Kit paths can be run on a device before a Play upload:
+        // `./gradlew :androidApp:installR8check`. Three Play builds in a row crashed on R8-only problems.
+        create("r8check") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".r8"
+            isDebuggable = true
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += "release"
+        }
     }
     if (modelDelivery == "aipack") assetPacks += aiPacks.keys
     buildFeatures {

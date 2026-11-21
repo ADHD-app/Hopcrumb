@@ -586,3 +586,16 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
 - The first generation then aborted the runtime: R8 had renamed Llamatik's `GenStream` callbacks, which
   `libllama_jni.so` looks up by name (`NoSuchMethodError onDelta(Ljava/lang/String;)V`). It fired in the speed check
   right after INSTALLED. Fix in build 4: keep rule in `androidApp/proguard-rules.pro`. Debug builds never showed it.
+- 1.0.1 (build 4) from Play: no crash, the helper stayed INSTALLED across the update, and the update installed in about
+  30 s (the 731 MB pack was not downloaded again). But brain dump and breakdown still never used the helper:
+  - R8 removed `CommonComponentRegistrar.<init>()` (ML Kit discovers components reflectively, like Firebase), ML Kit
+    never initialised and `GenerativeModel.checkStatus()` never answered, so `DefaultAiStatusRepository.resolve()` hung
+    on the PLATFORM check and the tier stayed NONE ("Checking what your phone can do…" forever). Fixes (build 5): keep
+    rule for `ComponentRegistrar` constructors; the PLATFORM check now times out after 3 s as UNKNOWN.
+  - Independent of R8 (debug builds too): `BrainDumpViewModel` opened Review with the dump id only and
+    `ReviewViewModel` re-split the raw text with the rule splitter, discarding the AI titles. The 1.2B model's reply was
+    fine (`{"tasks":[{"title":"Call dentist about tooth"}, …]}`, 7 titles). Fix: the proposal and its split method
+    travel in the `ReviewTasks` key; saved dumps now record AI_LOCAL / AI_PLATFORM.
+- Checked on the Pixel 6a with the new `r8check` build type (release R8 output, debuggable, `app.hopcrumb.r8`, model
+  side-loaded): the sample dump gives 7 tasks in 13–14 s; "Break it down" gives 5 steps in 27 s. One run directly after
+  an install fell back to the rule split after 5 s; not reproduced in five later runs.

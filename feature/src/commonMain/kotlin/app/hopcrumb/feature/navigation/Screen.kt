@@ -1,6 +1,7 @@
 package app.hopcrumb.feature.navigation
 
 import androidx.navigation3.runtime.NavKey
+import app.hopcrumb.core.domain.model.SplitMethod
 import kotlinx.serialization.Serializable
 
 /** One key per screen of plan §7.3. Sheets (T2, F2, R1, X1, P1) are not keys. */
@@ -21,8 +22,16 @@ import kotlinx.serialization.Serializable
 /** D1 */
 @Serializable data object BrainDump : Screen
 
-/** D2 */
-@Serializable data class ReviewTasks(val dumpId: String? = null, val fromTaskId: String? = null) : Screen
+/**
+ * D2. [proposed] / [splitMethod]: what "Sort it out" produced (AI titles or the rule splitter's), shown as they are;
+ * null (the "Split into separate tasks" entry) → the rule splitter over the source text.
+ */
+@Serializable data class ReviewTasks(
+    val dumpId: String? = null,
+    val fromTaskId: String? = null,
+    val proposed: List<String>? = null,
+    val splitMethod: SplitMethod? = null,
+) : Screen
 
 /** T1 */
 @Serializable data class TaskDetail(val taskId: String, val autoBreakdown: Boolean = false) : Screen

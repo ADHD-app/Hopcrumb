@@ -8,6 +8,7 @@ import app.hopcrumb.core.domain.model.PlatformAiStatus
 import app.hopcrumb.core.domain.model.Settings
 import app.hopcrumb.core.domain.port.NotEligibleReason
 import app.hopcrumb.core.testing.FakeAiProvider
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -236,6 +237,19 @@ class DefaultAiStatusRepositoryTest {
         repo.refresh()
         assertEquals(PlatformAiStatus.UNKNOWN, repo.modelState.value.platform)
         assertEquals(AiTier.NONE, repo.activeTier.value)
+    }
+
+    @Test
+    fun aPlatformCheckThatNeverAnswers_isUnknownAndLocalStillServes() = runTest {
+        val hanging = object : AiProvider {
+            override val tier = AiTier.PLATFORM
+            override suspend fun capability(): AiCapability = awaitCancellation()
+        }
+        val local = FakeAiProvider(AiTier.LOCAL)
+        val repo = DefaultAiStatusRepository(listOf(hanging, local), TierResolver(true), AiGuardStore(), virtualClock(), InMemorySettings())
+        repo.refresh()
+        assertEquals(PlatformAiStatus.UNKNOWN, repo.modelState.value.platform)
+        assertEquals(AiTier.LOCAL, repo.activeTier.value)
     }
 
     @Test

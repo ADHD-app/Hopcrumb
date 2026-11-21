@@ -23,8 +23,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * D2 Review tasks (F3). Proposed titles come from the rule splitter over the stored dump (NONE, AC-F3-4) or over the
- * task title for "Split into separate tasks" (AC-F3-11); rows are edited, split, merged and deleted (Undo 5 s) in
+ * D2 Review tasks (F3). Proposed titles are the ones "Sort it out" produced ([ReviewTasks.proposed]: AI titles, or the
+ * rule splitter's on NONE / fallback), else the rule splitter over the stored dump or over the task title for "Split
+ * into separate tasks" (AC-F3-11); rows are edited, split, merged and deleted (Undo 5 s) in
  * memory and saved with [SaveReviewedTasks] (AC-F3-6..8), then the user lands on H1.
  */
 class ReviewViewModel(
@@ -50,6 +51,15 @@ class ReviewViewModel(
     }
 
     private suspend fun load() {
+        val proposed = key.proposed?.map(TaskRules::cleanTitle)?.filter { it.isNotEmpty() }?.distinct().orEmpty()
+        if (proposed.isNotEmpty()) {
+            state.value = ReviewUiState(
+                rows = proposed.map { ReviewRow(++nextKey, it) },
+                streaming = false,
+                nothingDetected = proposed.size <= 1,
+            )
+            return
+        }
         val source = when {
             key.fromTaskId != null -> tasks.getTask(TaskId(key.fromTaskId))?.title
             key.dumpId != null -> dumps.get(BrainDumpId(key.dumpId))?.rawText
@@ -139,7 +149,7 @@ class ReviewViewModel(
                 tasks.upsertTask(fromTask.copy(title = TaskRules.cleanTitle(titles.first())).touched(now))
                 saveReviewedTasks(fromTask.brainDumpId, titles.drop(1), SplitMethod.RULES)
             } else {
-                saveReviewedTasks(key.dumpId?.let(::BrainDumpId), titles, SplitMethod.RULES)
+                saveReviewedTasks(key.dumpId?.let(::BrainDumpId), titles, key.splitMethod ?: SplitMethod.RULES)
             }
             nav.send(NavAction.PopToHome)
         }

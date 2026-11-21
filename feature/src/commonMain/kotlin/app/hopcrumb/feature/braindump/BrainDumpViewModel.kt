@@ -301,7 +301,12 @@ class BrainDumpViewModel(
                 submittedText = text
                 nav.send(NavAction.ReplaceTop(TaskDetail(progress.taskId.value, autoBreakdown = progress.startBreakdown)))
             }
-            is DumpProgress.Proposed -> nav.send(NavAction.Push(ReviewTasks(dumpId = progress.dumpId.value)))
+            // The proposal travels with the key: Review must show the AI titles, not split the text again.
+            is DumpProgress.Proposed -> nav.send(
+                NavAction.Push(
+                    ReviewTasks(dumpId = progress.dumpId.value, proposed = progress.titles, splitMethod = progress.splitMethod),
+                ),
+            )
             is DumpProgress.NothingToSort -> {
                 submittedText = text
                 support.show(nothingLeftToSort = true)
