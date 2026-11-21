@@ -612,3 +612,9 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
   (a rename on the same partition) and calls `removePack`, so the pack is no longer installed and app updates skip it.
   Expected: the update to build 7 may still download it (the pack is still installed under build 5/6); the update
   after build 7 has started once should be about 28 MB. Check that on the next update.
+- Update to build 7 (2026-11-22): Play showed 759 MB for about 15 minutes after the upload, then 20 MB; updating then
+  downloaded 19.6 MB (base + arm64 config, no pack) and installed in seconds. So patches are built some time after
+  a release, and an update taken before that downloads the full pack. At the first start, build 7 moved the GGUF and
+  called `removePack(helper_primary)` (Play: `removeModule for package: app.hopcrumb`); user data stayed at about
+  733 MB, Settings showed "Ready", and after a cold start the AI wrote the breakdown steps from the moved file. Still to
+  see: the next update should not include the pack at all, whenever it is taken.
