@@ -186,7 +186,7 @@ Record what you find in this file, next to the answer it changes.
 | **Government app / financial features** | No / "My app doesn't provide any financial features" | |
 | **Data deletion (account)** | Not applicable: no accounts | 11.2 item 8 |
 | **Exact alarm** (if the Console asks) | Core function: a user-started focus timer that must end on time, plus reminders the user sets. `SCHEDULE_EXACT_ALARM` only, never `USE_EXACT_ALARM` | 11.1 item 9 |
-| **Foreground service** | None declared (the helper download uses a user-initiated data transfer job, not a foreground service; D-23) | 11.1 item 10 |
+| **Foreground service** | `FOREGROUND_SERVICE_DATA_SYNC` comes from Google's asset-delivery library (Play AI packs), for Play's own `ExtractionForegroundService`, which ships disabled and only the Play Store enables. If the Console asks: task **"User-initiated download of the optional on-device helper model (Play AI pack)"**; the user taps Download on the helper card; impact if deferred: the helper model would not finish unpacking. Our own code starts no foreground service (D-23 holds for app code; owner decision 2026-11-21) | 11.1 item 10 |
 | **Store listing contact** | A support email address (needed). Website: optional. Phone: optional (personal account) | OD-7 |
 
 ## 4. Review notes (if Play asks for testing instructions)

@@ -287,4 +287,19 @@ class DeliveryChoiceTest {
         assertEquals(DeliveryChoice.NONE, DeliveryChoice.from(config(false, aiPack, "https://cdn.example/v1/"), m))
         assertEquals(DeliveryChoice.SIDE_LOAD, DeliveryChoice.from(null, m))
     }
+
+    @Test
+    fun aiPack_onlyInAReleaseBuildOnAPlatformWithPacks() {
+        val m = ModelManifest.CURRENT
+        val aiPack = app.hopcrumb.core.common.ModelDelivery.AI_PACK
+        assertEquals(DeliveryChoice.AI_PACK, DeliveryChoice.from(config(false, aiPack, null), m, aiPackAvailable = true))
+        // iOS (no packs yet) release: no channel.
+        assertEquals(DeliveryChoice.NONE, DeliveryChoice.from(config(false, aiPack, null), m, aiPackAvailable = false))
+        // Debug builds are sideloaded and get no packs: the local test server, else the side-load.
+        assertEquals(DeliveryChoice.SIDE_LOAD, DeliveryChoice.from(config(true, aiPack, null), m, aiPackAvailable = true))
+        assertEquals(
+            DeliveryChoice.HTTP,
+            DeliveryChoice.from(config(true, aiPack, "http://127.0.0.1:8765/v1/"), m, aiPackAvailable = true),
+        )
+    }
 }

@@ -39,7 +39,7 @@ llamatik              = "2.4.0"           # 03 §1.2; upgraded 2026-11-19 (llama
 
 # ── Android-only ──────────────────────────────────────────────────────────
 play-billing          = "9.1.0"           # 04 §3
-play-ai-delivery      = "0.1.1-alpha01"   # 01 §6.1; only if S5 passes
+play-ai-delivery      = "0.2.0-beta01"    # Play for On-device AI (AI packs); latest on Google Maven 2026-11-21
 workmanager           = "2.12.0"          # 04 §2
 glance                = "1.2.0"           # 04 §2; v1.1 widget
 activity-compose      = "1.13.0"          # S0: latest stable on Google Maven (2026-11-13)
@@ -135,7 +135,7 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-m
 android-application   = { id = "com.android.application", version.ref = "agp" }
 android-kmp-library   = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-library       = { id = "com.android.library", version.ref = "agp" }       # :ai:provider-mlkit only
-android-ai-pack       = { id = "com.android.ai-pack", version.ref = "agp" }       # only if S5 passes
+android-ai-pack       = { id = "com.android.ai-pack", version.ref = "agp" }       # :aipack-helper-* (plan §6.8 channel A)
 ksp                   = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 room3                 = { id = "androidx.room3", version.ref = "room3" }
 roborazzi             = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

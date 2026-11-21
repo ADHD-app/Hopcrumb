@@ -2,7 +2,8 @@
 # Plan §13.2 / §3.3. Fails when:
 #  1. :androidApp releaseRuntimeClasspath contains a denied library (analytics, crash, ads, remote config, …);
 #  2. the release APK's permissions differ from androidApp/permissions-allowlist.txt;
-#  3. the merged manifest declares a foregroundServiceType or USE_EXACT_ALARM;
+#  3. the merged manifest declares USE_EXACT_ALARM, or a foregroundServiceType on anything but Play's asset-pack
+#     extraction service (Play AI packs);
 #  4. any Swift file or entitlement in iosApp mentions PrivateCloudCompute.
 # Usage: scripts/check-privacy.sh [path/to/release.apk]   (builds :androidApp:assembleRelease when no APK is given)
 set -euo pipefail
@@ -60,9 +61,15 @@ else
   echo "OK: $(wc -l <<<"$actual" | tr -d ' ') permissions match the allow-list"
 fi
 manifest="$("$AAPT2" dump xmltree --file AndroidManifest.xml "$APK")"
-for forbidden in foregroundServiceType android.permission.USE_EXACT_ALARM; do
-  if grep -q "$forbidden" <<<"$manifest"; then echo "FORBIDDEN in merged manifest: $forbidden"; fail=1; fi
-done
+if grep -q android.permission.USE_EXACT_ALARM <<<"$manifest"; then echo "FORBIDDEN in merged manifest: USE_EXACT_ALARM"; fail=1; fi
+# A foregroundServiceType is allowed only on Play's asset-pack extraction service (merged from asset-delivery for Play
+# AI packs, owner decision 2026-11-21). Any other component with one fails (D-23).
+ALLOWED_FGS='com.google.android.play.core.assetpacks.ExtractionForegroundService'
+fgs_owners="$(awk '/E: (service|activity|receiver|provider)/{name=""} /android:name\(/{if(name=="" && match($0,/"[^"]*"/)) name=substr($0,RSTART+1,RLENGTH-2)} /android:foregroundServiceType\(/{print name}' <<<"$manifest" | sort -u)"
+while read -r owner; do
+  [[ -z "$owner" || "$owner" == "$ALLOWED_FGS" ]] && continue
+  echo "FORBIDDEN in merged manifest: foregroundServiceType on $owner"; fail=1
+done <<<"$fgs_owners"
 
 # 4. iOS: no Private Cloud Compute
 echo "== iOS Private Cloud Compute"

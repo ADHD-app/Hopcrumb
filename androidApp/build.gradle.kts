@@ -10,6 +10,12 @@ plugins {
 val includeNano = providers.gradleProperty("hopcrumb.includeNano").map(String::toBoolean).getOrElse(true)
 val localTierEnabled = providers.gradleProperty("hopcrumb.localTierEnabled").map(String::toBoolean).getOrElse(true)
 val modelDelivery = providers.gradleProperty("hopcrumb.modelDelivery").getOrElse("http")
+// Plan §6.8 channel A: the helper models ship as on-demand Play AI packs inside the AAB, so the base download stays
+// small and the user fetches a model from Play only when they ask for the helper. Module → model file in its assets.
+val aiPacks = mapOf(
+    ":aipack-helper-primary" to "LFM2.5-1.2B-Instruct-Q4_K_M.gguf",
+    ":aipack-helper-small" to "LFM2.5-350M-Q4_K_M.gguf",
+)
 // Plan §6.8 channel B: folder URL of the model files (the owner's R2 bucket). Empty → no helper download in release.
 val modelBaseUrl = providers.gradleProperty("hopcrumb.modelBaseUrl").getOrElse("").trim()
 require(modelBaseUrl.isEmpty() || modelBaseUrl.startsWith("https://") || modelBaseUrl.startsWith("http://127.0.0.1")) {
@@ -63,6 +69,7 @@ android {
         getByName("debug") { applicationIdSuffix = ".debug" }
         getByName("release") { signingConfigs.findByName("upload")?.let { signingConfig = it } }
     }
+    if (modelDelivery == "aipack") assetPacks += aiPacks.keys
     buildFeatures {
         compose = true
         buildConfig = true
@@ -90,6 +97,22 @@ androidComponents {
         llamatikLibs.forEach { v.packaging.jniLibs.excludes.add("lib/x86_64/$it") }
     }
 }
+
+// A release AAB with AI-pack delivery must carry the model files, or Play would serve empty packs.
+val checkAiPackModels by tasks.registering {
+    group = "verification"
+    description = "Fails when an AI pack module lacks its model file (run scripts/fetch-models.sh --aipacks)."
+    val files = aiPacks.map { (module, file) -> rootProject.file("${module.removePrefix(":")}/src/main/assets/$file") }
+    val enabled = modelDelivery == "aipack"
+    doLast {
+        if (!enabled) return@doLast
+        val missing = files.filterNot { it.isFile && it.length() > 0L }
+        if (missing.isNotEmpty()) {
+            throw GradleException("AI pack model files missing: ${missing.map { it.relativeTo(rootDir) }}. Run scripts/fetch-models.sh --aipacks")
+        }
+    }
+}
+tasks.matching { it.name == "bundleRelease" }.configureEach { dependsOn(checkAiPackModels) }
 
 dependencies {
     implementation(projects.shared)

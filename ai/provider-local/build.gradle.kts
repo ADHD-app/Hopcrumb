@@ -16,6 +16,10 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)
+            // Plan §6.8 channel A: Play AI packs (PlayAiPackDelivery). Its confirmation dialog takes an Activity Result
+            // launcher, so androidx.activity is on the compile classpath (same pin as activity-compose).
+            implementation(libs.play.ai.delivery)
+            implementation("androidx.activity:activity:${libs.versions.activity.compose.get()}")
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)

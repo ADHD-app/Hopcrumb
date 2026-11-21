@@ -550,3 +550,24 @@ Pixel 6a (Android 17, `app.hopcrumb.debug`), iPhone 11 (iOS 26, personal team).
   side-loading), and 40-hex pinned commit (left `"TODO"`) for `LiquidAI/LFM3-1.7B-GGUF`. An eval
   run is needed before this can replace the primary. `Lfm3ManifestTest` pins the alternative's
   shape and the unchanged `CURRENT`.
+
+## S5 · Play AI packs wired for the internal release (2026-11-21)
+
+### VERIFIED
+- `com.android.ai-pack` from AGP 9.3.3 builds both on-demand packs; `bundleRelease` gives a 975 MB AAB with
+  `helper_primary/assets/LFM2.5-1.2B-Instruct-Q4_K_M.gguf` and `helper_small/assets/LFM2.5-350M-Q4_K_M.gguf`. The base
+  module holds no model.
+- `com.google.android.play:ai-delivery:0.2.0-beta01` (latest on Google Maven, Aug 2026; minSdk 24). API checked with
+  javap: `AiPackManagerFactory.getInstance(Context)`, `fetch`, `getPackLocation(..).assetsPath()`, `removePack`,
+  `cancel`, `registerListener`, `showConfirmationDialog(ActivityResultLauncher<IntentSenderRequest>)`.
+- Merged-manifest facts (step 3): ai-delivery depends on `asset-delivery:2.3.0`, which adds `FOREGROUND_SERVICE`,
+  `FOREGROUND_SERVICE_DATA_SYNC`, `WAKE_LOCK`, the disabled `AssetPackExtractionService` and
+  `ExtractionForegroundService` (dataSync), and `SessionStateBroadcastReceiver` (guarded by INSTALL_PACKAGES). Nothing
+  in the library enables the services; the Play Store does. No `AD_ID`, no new `INTERNET` source.
+- Owner decision: accept those three permissions and that one service; check-privacy.sh allows a foregroundServiceType
+  on `ExtractionForegroundService` only.
+
+### NOT YET VERIFIED
+- Download on a device. Local `bundletool --local-testing` was skipped (the standalone bundletool jar could not be
+  fetched in that session); the first check is the internal testing track on the Pixel 6a: Download → progress →
+  INSTALLED → a breakdown on LOCAL; Wi-Fi-only waiting; Pause/Resume (cancel + fetch again); Delete (`removePack`).

@@ -48,8 +48,9 @@ internal object UnknownDeviceInfo : DeviceInfo {
  * - [ModelDownloadObserver], created at start: drives the [ModelDownloadSurface] (Android download notification) and
  *   re-resolves the tier when a download finishes,
  * - [LlamatikEngine] as [LocalLlmEngine], [MemoryPressureSource] and [NetworkStatus] per platform,
- * - the [ModelDelivery] picked by [DeliveryChoice]: [HttpModelDelivery] when a download URL is configured, else the
- *   debug side-load ([DebugModelDelivery]); a release build with no channel turns LOCAL off (no download offer).
+ * - the [ModelDelivery] picked by [DeliveryChoice]: Play AI packs in an Android release build with
+ *   hopcrumb.modelDelivery=aipack, [HttpModelDelivery] when a download URL is configured, else the debug side-load
+ *   ([DebugModelDelivery]); a release build with no channel turns LOCAL off (no download offer).
  *
  * Needs: `AiGuardStore`, `PromptCatalog` (`:ai:core`), [AppPaths] and [Clock] (`:platform`). Uses when bound:
  * [DeviceInfo] (else LOCAL is not eligible), [AppForegroundState], [DeviceStateRepository] (persisted model state),
@@ -61,10 +62,12 @@ val localProviderModule: Module = module {
     single { ModelManifest.CURRENT }
     single { LocalAiScope((getOrNull<AppDispatchers>() ?: AppDispatchers()).default) }
     single<LocalLlmEngine> { LlamatikEngine((getOrNull<AppDispatchers>() ?: AppDispatchers()).io.limitedParallelism(1)) }
-    single { DeliveryChoice.from(getOrNull<AppConfig>(), get<ModelManifest>()) }
+    single { DeliveryChoice.from(getOrNull<AppConfig>(), get<ModelManifest>(), aiPackAvailable = platformAiPackAvailable) }
     single<ModelDelivery> {
         val modelsDir = get<AppPaths>().modelsDir.toPath()
         when (get<DeliveryChoice>()) {
+            DeliveryChoice.AI_PACK -> platformAiPackDelivery()
+                ?: DebugModelDelivery(searchDirs = listOf(modelsDir), fileSystem = FileSystem.SYSTEM)
             DeliveryChoice.HTTP -> platformHttpDelivery(
                 urlFor = { entry -> HttpModelDelivery.urlFor(entry, getOrNull<AppConfig>()?.modelBaseUrl) },
                 dir = modelsDir,
@@ -126,21 +129,27 @@ val localProviderModule: Module = module {
 }
 
 /**
- * Which [ModelDelivery] the build uses (plan §6.8). AI packs (S5) and Apple-hosted Background Assets (S5b) are not built
- * yet: they need a Play Console / paid Apple account. Until then:
+ * Which [ModelDelivery] the build uses (plan §6.8):
+ * - [AI_PACK]: an Android release build with `modelDelivery = AI_PACK`; Play delivers the on-demand AI packs
+ *   `helper_primary` / `helper_small` (the AAB carries them, the base download stays small). Debug builds are
+ *   sideloaded APKs, which have no packs, so they fall through to HTTP or the side-load.
  * - [HTTP]: `modelDelivery = HTTP` and a URL for the primary model (`AppConfig.modelBaseUrl` or a manifest `Http` source),
  * - [SIDE_LOAD]: a debug build without a URL (adb push, docs/spikes/RESULTS.md S1),
  * - [NONE]: a release build without a usable channel; LOCAL reports NOT_ELIGIBLE, so no screen offers the download.
  */
 enum class DeliveryChoice {
-    HTTP, SIDE_LOAD, NONE;
+    AI_PACK, HTTP, SIDE_LOAD, NONE;
 
     companion object {
-        fun from(config: AppConfig?, manifest: ModelManifest): DeliveryChoice {
+        fun from(config: AppConfig?, manifest: ModelManifest, aiPackAvailable: Boolean = false): DeliveryChoice {
+            val aiPack = config?.modelDelivery == DeliveryChannel.AI_PACK && !config.isDebug && aiPackAvailable &&
+                listOf(manifest.primary, manifest.lowRam).all { e -> e.sources.any { it is ModelSource.PlayAiPack } }
             val http = config?.modelDelivery == DeliveryChannel.HTTP &&
                 HttpModelDelivery.urlFor(manifest.primary, config.modelBaseUrl) != null
+            val debugHttp = config?.isDebug == true && HttpModelDelivery.urlFor(manifest.primary, config.modelBaseUrl) != null
             return when {
-                http -> HTTP
+                aiPack -> AI_PACK
+                http || debugHttp -> HTTP
                 config == null || config.isDebug -> SIDE_LOAD
                 else -> NONE
             }

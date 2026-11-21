@@ -11,7 +11,14 @@
 # RECORD_AUDIO (2026-11-19, research v2): voice brain dump. AndroidSpeechToText gates on
 # SpeechRecognizer.isOnDeviceRecognitionAvailable() (API 33+), so no audio ever leaves the device. Prompted only when
 # the user taps Dictate.
+# FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, WAKE_LOCK (2026-11-21, owner decision): merged from
+# com.google.android.play:asset-delivery, which Play AI packs (hopcrumb.modelDelivery=aipack) depend on. They serve
+# Play's ExtractionForegroundService (dataSync), shipped disabled and enabled only by the Play Store when it has the app
+# unpack a pack. Our own code still starts no foreground service; check-privacy.sh allows that one service only.
 android.permission.ACCESS_NETWORK_STATE
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_DATA_SYNC
+android.permission.WAKE_LOCK
 android.permission.RECORD_AUDIO
 android.permission.INTERNET
 android.permission.POST_NOTIFICATIONS

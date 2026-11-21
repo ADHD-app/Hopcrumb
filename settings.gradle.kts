@@ -49,4 +49,7 @@ include(":platform")
 include(":feature")
 include(":shared")
 include(":androidApp")
+// Plan §6.8 channel A: on-demand Play AI packs with the helper models (files placed by scripts/fetch-models.sh --aipacks).
+include(":aipack-helper-primary")
+include(":aipack-helper-small")
 include(":tools:eval-report")

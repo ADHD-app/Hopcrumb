@@ -1,5 +1,12 @@
 # Hosting the helper model (owner steps)
 
+> **Android, since 2026-11-21: Google Play hosts the models.** `hopcrumb.modelDelivery=aipack`: the release AAB carries
+> two on-demand Play AI packs (`:aipack-helper-primary` 731 MB, `:aipack-helper-small` 229 MB). The install stays small;
+> Play downloads one pack when the user taps Download for the helper. Before `./gradlew :androidApp:bundleRelease`, run
+> `scripts/fetch-models.sh --aipacks` (puts the verified files in the pack modules; the build fails without them).
+> Packs exist only in installs from Play (any test track) or `bundletool build-apks --local-testing`; debug APKs keep the
+> side-load or `hopcrumb.modelBaseUrl`. The R2 steps below still apply to iOS and as an Android fallback (`=http`).
+
 The helper download (LOCAL tier) needs the model files on an HTTPS server. Until AI packs (Play) and Background Assets
 (Apple) can be tested, which needs the store accounts, the app downloads from your own bucket (plan §6.8 channels B
 and D). Neither a Play Console nor an Apple Developer account is needed for this.
